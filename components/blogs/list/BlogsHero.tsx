@@ -2,6 +2,7 @@
 
 import { AnimatePresence, m, useMotionSafe } from "@/components/motion";
 import type { BlogsListTab } from "@/lib/constants/blogsList";
+import { cn } from "@/lib/utils";
 
 interface BlogsHeroProps {
   activeTab: BlogsListTab;
@@ -18,8 +19,9 @@ const tabCaptions: Record<BlogsListTab, string> = {
   certifications: "Stuff that (supposedly) validates my expertise.",
 };
 
-const titleClassName =
-  "font-serif text-6xl leading-[1] tracking-tight text-foreground md:text-8xl";
+const titleClassName = cn(
+  "min-w-0 max-w-none break-normal font-serif text-[length:var(--text-display)] leading-[1.1] tracking-tight text-foreground [text-wrap:wrap] md:text-8xl",
+);
 const captionClassName =
   "font-sans text-base leading-relaxed text-muted-foreground md:text-lg";
 
@@ -31,18 +33,18 @@ export const BlogsHero = ({ activeTab, meta }: BlogsHeroProps) => {
   const fadeTransition = { duration: 0.3, ease: [0.25, 0.1, 0.25, 1] };
 
   return (
-    <header className="mb-8 w-full md:mb-10">
+    <header className="mb-8 w-full min-w-0 md:mb-10">
       <div className="mb-4 flex items-start justify-between font-mono text-xs text-muted-foreground md:text-sm">
         <p>Blog & Certifications</p>
         {meta && <p className="hidden md:block">{meta}</p>}
       </div>
 
-      <div className="relative mb-4">
-        <div className="invisible grid" aria-hidden>
+      <div className="relative mb-4 min-w-0">
+        <div className="invisible grid min-w-0" aria-hidden>
           {Object.values(tabTitles).map((title) => (
             <span
               key={title}
-              className={`col-start-1 row-start-1 ${titleClassName}`}
+              className={cn("col-start-1 row-start-1 min-w-0", titleClassName)}
             >
               {title}
             </span>
@@ -55,7 +57,7 @@ export const BlogsHero = ({ activeTab, meta }: BlogsHeroProps) => {
             animate={{ opacity: 1 }}
             exit={titleExit}
             transition={titleInitial ? fadeTransition : { duration: 0 }}
-            className={`absolute inset-0 ${titleClassName}`}
+            className={cn("absolute inset-x-0 top-0 h-full", titleClassName)}
           >
             {tabTitles[activeTab]}
           </m.h1>
