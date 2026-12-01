@@ -2,44 +2,63 @@
 
 > AI enthusiast and problem solver with a background in math, stats, and machine learning. I build practical tools, explore weird ideas, and make complex stuff a little more approachable.
 
-- **Build version:** v2026.07.16-b
+- **Build version:** v2026.10.23
 
-Hey, I'm Dennis. I like taking ideas apart, figuring out how they tick, and putting them back together in a way that feels a little smarter. I studied Business Mathematics, but these days my curiosity leans more toward data, AI, and building systems that make life flow a bit smoother. I like when logic meets intuition, when something just clicks and works better than it has any right to.
+## Hello
 
-I've built and shipped ML apps, orchestrated chatbots, and pieced together tools that turn chaos into clarity. I'm drawn to projects that live in the messy space between idea and execution, where a rough sketch becomes something people actually use. I care less about chasing hype and more about quiet, useful progress: automations that save time, systems that scale well, and ideas that grow legs on their own.
+Hey, I'm Dennis. I studied business mathematics and ended up building AI for a living. I like taking things apart to see how they work, then putting them back together a little smarter. Sometimes that's a model, sometimes a messy process, sometimes a question I can't leave alone. My favorite moment is when the math and my gut agree, and something just clicks.
 
-Outside of work, I'm usually buried in ML papers I only half understand (for now), sketching side projects that may or may not see daylight, or running laps in a sim rig like there's a trophy at stake. I love comics, science books, and strange ideas that don't fit anywhere yet. For me, building isn't just about utility, it's about curiosity, rhythm, and play.
+## Craft
+
+I build production AI. Right now that is a WhatsApp customer service chatbot handling about 10,000 conversations a month, from RAG answers to bills, tickets, and appointments. Before that, document AI at 90%+ accuracy and a summarizer that turned hours of review into minutes. I care about the parts that make it hold up: speed, cost, and failing gracefully. On the side I design clean, minimal websites.
+
+## Interests
+
+Off the clock I'm shooting buildings and strangers, editing in Lightroom Classic, or reading comics, from Daredevil and Batman to horror. I play Skate, sim racing and management games.
+I follow the Lakers through good seasons and bad, and I'll watch most things with engines, from MotoGP and rally to endurance racing, plus F1 when the racing doesn't suck.
+And I tinker with AI papers and side projects.
 
 ## Work Experience
 
-### AI/ML Engineer at Sinar Mas Land (February 2024 - Now)
+### AI/ML Engineer at Sinar Mas Land (February 2024 to Now)
 
-- Spearheaded optimization of OCR pipelines and developed self-service AI platform, achieving high-accuracy document processing for 2,000+ daily requests.
-- Engineered a robust enterprise agentic chatbot utilizing LangChain and OpenAI, effectively streamlining internal communications across diverse departments. It uses RAG and ReAct to provide accurate and up-to-date information to employees.
-- Built a scalable WhatsApp call analysis system that automatically evaluates and grades customer service agent performance across ~1,000 customer interactions per month. The solution streamlines quality assurance by analyzing conversations for service quality, consistency, and compliance, enabling faster feedback loops, performance benchmarking, and improved customer support operations.
+- Built and own a production AI customer service chatbot on WhatsApp that handles about 10,000 conversations a month, averaging 20 messages each. An orchestrator routes every message to specialised sub-agents for knowledge base answers (RAG), bills, ticket requests and status, agent handovers, and in-person appointment booking, hardened with burst merging, idempotent replies, tiered models, cross-session memory, and AI ticket creation.
+- Built a scalable WhatsApp call analysis system on Gemini audio models that grades customer service agents across about 1,000 customer interactions per month, cutting the time to judge a 15-minute call to about 1 to 2 minutes.
+- Built a document rotation classifier that lifted downstream OCR accuracy by a further 25%.
+- Took end-to-end ownership of the company's OCR pipelines and built a self-service document AI platform on top, scaling to 2,000+ requests per day across tax, vehicle, survey, and finance documents at 90%+ accuracy.
+- Created a sales letter summarizer combining OCR and generative AI that cut review time from 1 to 2 hours to about 5 to 10 minutes.
 
-### AI/ML Developer Intern at Sinar Mas Land (November 2023 - January 2024)
+### AI/ML Developer & Tester Intern at Sinar Mas Land (November 2023 to January 2024)
 
-- Actively contributed to the maintenance and advancement of the company's proprietary machine learning pipelines, with a primary focus on OCR systems for document information detection and extraction.
-- Collaborated in the creation of novel OCR pipelines specifically designed for Vehicle Registration Number (VRN) detection and extraction.
+- Built OCR extraction for specific Indonesian document types, reaching around 90% accuracy on ID cards (KTP) and tax ID cards (NPWP).
+- Co-created a new OCR pipeline for Vehicle Registration Number (VRN) detection and extraction at around 90% accuracy, now used in the company's internal vehicle registration app.
 
-### Business Intelligence Intern at Vidio.com (August - December 2022)
+### Business Intelligence Analyst Intern at Vidio.com (August to December 2022)
 
-- Played a key role in generating actionable insights and fostering a deeper understanding of platform user behaviors and product analytics through SQL and advanced visualization tools.
-- Conducted in-depth research on user funneling progression, customer retention strategies, and cancellation patterns.
+- Selected through the Magang Merdeka programme to analyze user behavior and product analytics for one of Indonesia's largest streaming platforms using SQL, Metabase, and Excel.
+- Researched user funnel progression, retention, and cancellation patterns to find optimisation opportunities.
 
-### Marketing Research Intern at Universitas Prasetiya Mulya (January - February 2020)
+### Marketing Research Intern at Universitas Prasetiya Mulya (January to February 2020)
 
-- Assisted in identifying and evaluating potential strategic partners for the successful launch of Universitas Prasetiya Mulya's Master's program in Business Analytics.
-- Performed comprehensive competitor research to pinpoint opportunities for enhancing and optimizing marketing initiatives.
+- Researched the launch of the Master's program in Business Analytics, identifying strategic partners and 200+ potential candidates.
+- Performed competitor research to sharpen positioning and marketing for the launch.
 
-### Bachelor of Mathematics at Universitas Prasetiya Mulya (August 2019 - August 2023)
+### Bachelor of Mathematics (Business Mathematics) at Universitas Prasetiya Mulya (August 2019 to August 2023)
 
-- Graduated with a distinguished GPA of 3.88.
-- Authored a thesis on "Predictive Modelling of Changes in GOTO Stock Prices using Historical and Exogenous Data with LSTM and SARIMAX".
-- Honored as a beneficiary of the prestigious Young Scholar Indonesia Scholarship.
+- Graduated with a GPA of 3.88 and Honours.
+- Wrote a thesis on "Predictive Modelling of Changes in GOTO Stock Prices using Historical and Exogenous Data with LSTM and SARIMAX".
+- Beneficiary of the Young Scholar Indonesia Scholarship.
 
 ## Projects
+
+### Shot Log
+A Little Home for My Photos
+**Links:**
+- Give it a look!: https://dennisjooo-shots.vercel.app/
+- Foto: https://the.fotoapp.co/dennisjooo
+- Portfolio: https://dennisjooo.vercel.app/blogs/shot-log
+
+---
 
 ### Get Ducked
 A Silly Landing Page for a Rubber Duck Company
@@ -53,20 +72,20 @@ A Silly Landing Page for a Rubber Duck Company
 ### Reality Check
 Animating Financial Delusion
 **Links:**
-- Give it a try: https://reality-check-tawny.vercel.app/?q=IDRUSD%3DX&speed=5&type=line&interval=1d
+- Give it a try: https://reality-check-plum.vercel.app/?q=IDRUSD%3DX&speed=5&type=line&interval=1d
 - Github: https://github.com/dennisjooo/reality-check
 - Portfolio: https://dennisjooo.vercel.app/blogs/reality-check-animating-financial-delusion
 
 ---
 
 ### A Journey In Losing Money
-Lessons I had from trying to make my own trading-bot
+An LLM trading agent on Hyperliquid, and the lessons that cost me money
 - Portfolio: https://dennisjooo.vercel.app/blogs/babonie-trade-men
 
 ---
 
 ### MoodList
-Turn your mood into playlists, vibes, and more
+Describe a mood, get a Spotify playlist, powered by a LangGraph multi-agent workflow
 **Links:**
 - Live Demo: https://moodlist-music.vercel.app
 - Github: https://github.com/dennisjooo/moodlist
@@ -75,7 +94,7 @@ Turn your mood into playlists, vibes, and more
 ---
 
 ### Straightening the Mess
-Sometimes a slight nudge is all it takes to get documents straight
+A tiny MobileNetV3 model that straightens documents before OCR, built for work
 **Links:**
 - Github: https://github.com/dennisjooo/rotation-model
 - Portfolio: https://dennisjooo.vercel.app/blogs/straightening-the-mess
@@ -91,7 +110,7 @@ Teaching AI to act human? Spoiler alert: it's beautifully chaotic.
 ---
 
 ### What is that Bird we're looking at?
-Ever wondered what bird you're looking at? This classifier has over 100k downloads on HuggingFace's model hub.
+Ever wondered what bird you're looking at? This classifier has over 110k downloads on Hugging Face.
 **Links:**
 - Github: https://github.com/dennisjooo/Birds-Classifier-EfficientNetB2
 - HuggingFace: https://huggingface.co/dennisjooo/Birds-Classifier-EfficientNetB2
@@ -116,7 +135,7 @@ Teaching machines to forge handwritten digits so convincingly, even other machin
 ---
 
 ### Finding Anomalies using Things We Already Know
-Hunting down financial criminals with machine learning. AutoEncoders won this round with 93% accuracy.
+Hunting fraud with unsupervised learning. AutoEncoders won with 0.93 AUC.
 **Links:**
 - Github: https://github.com/dennisjooo/Credit-Fraud-Detector
 - Portfolio: https://dennisjooo.vercel.app/blogs/finding-anomalies-using-things-we-already-know
@@ -139,6 +158,11 @@ Can machine learning predict basketball greatness? Training models to forecast A
 
 ## Blog Posts
 
+### Lessons I've Learned from Making a Chatbot
+What I learned building a production customer service chatbot
+
+- Read: https://dennisjooo.vercel.app/blogs/lessons-i-ve-learned-from-making-a-chatbot
+
 ### An Inspired Rennovation
 A personal exploration of modern web design. What inspired it, what broke, and what I learned while rebuilding my portfolio from the ground up.
 
@@ -146,18 +170,19 @@ A personal exploration of modern web design. What inspired it, what broke, and w
 
 ## Skills & Technologies
 
-- **Languages:** Python, TypeScript, JavaScript, C++, HTML5
-- **AI & Machine Learning:** PyTorch, TensorFlow, Scikit-learn, HuggingFace, LangChain, OpenCV, Pandas, Lightning, Keras, OpenAI
-- **Web & Frameworks:** React, Next.js, FastAPI, Flask, TailwindCSS, Streamlit, ShadcnUI
-- **Backend & Tools:** PostgreSQL, MongoDB, Docker, Git, GitHub, Upstash
+- **Languages:** Python, TypeScript, JavaScript, C++
+- **Web & Frameworks:** React, Next.js, FastAPI, Tailwind CSS, shadcn/ui, Framer, Flask, Streamlit
+- **AI & Machine Learning:** PyTorch, LangChain, LangGraph, Hugging Face, Pandas, Scikit-learn, TensorFlow, PyTorch Lightning, Keras, OpenCV
+- **Backend & Data:** PostgreSQL, MongoDB, Redis
+- **Cloud & DevOps:** Git, Docker, Vercel, Cloudflare, OpenTelemetry, Sentry
 
 ## Certifications
 
-- **Mastering AI Bootcamp** - Ruangguru Engineering Academy (2023): A 2-month bootcamp covering practical Machine Learning and deployment using Fast.API and Gradio. — https://drive.google.com/drive/folders/1ZhPL2rmv7qES_NUtJy53kmB0AfFgfdQS?usp=sharing
-- **DataCamp Courses** - DataCamp (2023): Completed courses on Big Data with PySpark, Deep Learning with Python, and Applied Finance in Python. — https://drive.google.com/file/d/1Z0oWPLLrxiswjgU1D2YLkz4_8Bup5uU2/view?usp=sharing
-- **Deep Learning Specialization** - DeepLearning.AI (2022): Comprehensive course on Neural Networks and their architectures. — https://drive.google.com/drive/folders/1dR0Id6HJRQvMP2OZdYzTBjJwgvfRIuFw?usp=sharing
-- **DataQuest Tracks** - DataQuest (2021): Completed tracks: Data Scientist in Python, Data Engineer in Python, and Data Analyst in R. — https://drive.google.com/drive/folders/1iQiY_0XJAm0dwE9q-IYNedT-ZDhaTWCJ?usp=sharing
-- **Python for Everybody** - Coursera (2020): First online course series, covering Python basics, Web APIs, and web scraping. — https://drive.google.com/drive/folders/1gpnY9sZo-KbcK-G-oA4yG1eLQzRVoqnv?usp=sharing
+- **Mastering AI Bootcamp** - Ruangguru Engineering Academy (2023): A 2-month bootcamp covering practical Machine Learning and deployment using Fast.API and Gradio. — https://1s82jmgeo0ib5jco.public.blob.vercel-storage.com/certifications/ff724903-a471-494a-9055-6ea2fe7bb411/certificates.zip
+- **DataCamp Courses** - DataCamp (2023): Completed courses on Big Data with PySpark, Deep Learning with Python, and Applied Finance in Python. — https://1s82jmgeo0ib5jco.public.blob.vercel-storage.com/certifications/abd99f03-485a-4d8d-bbfc-5c299764d6dd/Big%20Data%20with%20PySpark.pdf
+- **Deep Learning Specialization** - DeepLearning.AI (2022): Comprehensive course on Neural Networks and their architectures. — https://1s82jmgeo0ib5jco.public.blob.vercel-storage.com/certifications/1f08d9f5-60b5-40a9-8b45-ad3c0a6d069e/certificates.zip
+- **DataQuest Tracks** - DataQuest (2021): Completed tracks: Data Scientist in Python, Data Engineer in Python, and Data Analyst in R. — https://1s82jmgeo0ib5jco.public.blob.vercel-storage.com/certifications/97bbdae5-6112-450c-a099-754087cfffd4/certificates.zip
+- **Python for Everybody** - Coursera (2020): First online course series, covering Python basics, Web APIs, and web scraping. — https://1s82jmgeo0ib5jco.public.blob.vercel-storage.com/certifications/0f9f1322-4a97-420b-8053-e7e0af2a8edd/certificates.zip
 
 ## Contact
 
@@ -169,4 +194,4 @@ A personal exploration of modern web design. What inspired it, what broke, and w
 
 - [Homepage](https://dennisjooo.vercel.app/): Okay Developer & Human Being
 - [Projects & Certifications](https://dennisjooo.vercel.app/blogs): Full project list and certification cards
-- [Skills Section](https://dennisjooo.vercel.app/#skills): Interactive skills marquee
+- [Skills Section](https://dennisjooo.vercel.app/#skills): Skills listed by category
