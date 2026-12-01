@@ -10,7 +10,7 @@ export const defaultAboutContent: AboutContent = [
   {
     id: "hello",
     title: "Hello",
-    body: `Hey, I'm Dennis. I take ideas apart, figure out how they tick, and put them back together a little smarter. Business Mathematics by training; data, AI, and systems that make life flow by obsession. I like when logic meets intuition — when something just clicks.`,
+    body: `Hey, I'm Dennis. I take ideas apart, figure out how they tick, and put them back together a little smarter. Business Mathematics by training; data, AI, and systems that make life flow by obsession. I like when logic meets intuition, when something just clicks.`,
   },
   {
     id: "craft",
@@ -20,7 +20,7 @@ export const defaultAboutContent: AboutContent = [
   {
     id: "play",
     title: "Play",
-    body: `Off the clock I'm half-lost in papers I only half understand, sketching side projects that may never ship, or running laps in a sim rig like there's a trophy at stake. Comics, science books, strange ideas. Building isn't just utility — it's curiosity, rhythm, and play.`,
+    body: `Off the clock I'm half-lost in papers I only half understand, sketching side projects that may never ship, or running laps in a sim rig like there's a trophy at stake. Comics, science books, strange ideas. Building isn't just utility: it's curiosity, rhythm, and play.`,
   },
 ];
 

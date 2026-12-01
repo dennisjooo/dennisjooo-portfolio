@@ -77,7 +77,7 @@ export function RecentActivity() {
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-card">
       <h3 className="border-b border-border/50 px-6 py-4 font-mono text-xs text-muted-foreground">
-        02 — Recent Activity
+        02. Recent Activity
       </h3>
 
       <div className="max-h-[240px] divide-y divide-border/30 overflow-y-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-border/40">

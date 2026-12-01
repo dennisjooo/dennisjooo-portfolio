@@ -16,7 +16,7 @@ export function SystemAnalytics({
     <div className="overflow-hidden rounded-lg border border-border bg-card">
       <div className="flex items-center justify-between border-b border-border/50 px-6 py-4">
         <h3 className="font-mono text-xs text-muted-foreground">
-          03 — System Status
+          03. System Status
         </h3>
         <div className="flex items-center gap-3">
           {statusData?.timestamp && (

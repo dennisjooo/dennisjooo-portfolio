@@ -4,8 +4,7 @@ import "react-photo-view/dist/react-photo-view.css";
 
 export const metadata: Metadata = {
   title: "Blog & Certifications",
-  description:
-    "Explore Dennis' projects, blog posts, and professional certifications.",
+  description: "Dennis' projects, blog posts, and professional certifications.",
   alternates: {
     canonical: "/blogs",
   },

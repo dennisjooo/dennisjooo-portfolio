@@ -69,7 +69,7 @@ export function ContentStats() {
   return (
     <div className="space-y-3">
       <h3 className="font-mono text-xs text-muted-foreground">
-        01 — Content Pipeline
+        01. Content Pipeline
       </h3>
       <div className="flex flex-wrap items-center gap-6">
         <StatPill
