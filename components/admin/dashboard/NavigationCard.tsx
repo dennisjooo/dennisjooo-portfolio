@@ -39,7 +39,7 @@ export function NavigationCard({
 
           <div className="mt-4 border-t border-border/50 pt-4">
             {stat === undefined ? (
-              <div className="h-3 w-16 animate-pulse rounded bg-muted/40" />
+              <div className="h-3 w-16 animate-pulse rounded-lg bg-muted/40" />
             ) : (
               <span className="font-mono text-xs text-muted-foreground">
                 {stat}

@@ -13,7 +13,7 @@ export function CertificationCardSkeleton() {
       <SkeletonBlock className="h-7 w-full md:h-8" />
       <SkeletonBlock className="h-4 w-full" />
       <SkeletonBlock className="h-4 w-3/4" />
-      <SkeletonBlock className="h-4 w-4 rounded-full" />
+      <SkeletonBlock className="h-4 w-4" />
     </div>
   );
 }
