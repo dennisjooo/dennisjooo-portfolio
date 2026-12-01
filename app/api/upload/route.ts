@@ -3,6 +3,11 @@ import { NextResponse } from "next/server";
 import sharp from "sharp";
 import { requireAuth, isAuthError, errorResponse } from "@/lib/api/apiHelpers";
 import { PROFILE_IMAGE_FILENAME } from "@/lib/constants/site";
+import {
+  blobUploadContentType,
+  blobUploadExtension,
+  detectBlobUploadKind,
+} from "@/lib/utils/blobFileKind";
 
 export async function POST(request: Request) {
   const authResult = await requireAuth();
@@ -27,29 +32,37 @@ export async function POST(request: Request) {
   try {
     const arrayBuffer = await request.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
+    const kind = detectBlobUploadKind(
+      buffer,
+      originalFilename,
+      request.headers.get("content-type"),
+    );
 
-    const optimizedBuffer = await sharp(buffer)
-      .webp({ quality: 80 })
-      .toBuffer();
+    const body =
+      kind === "image"
+        ? await sharp(buffer).webp({ quality: 80 }).toBuffer()
+        : buffer;
+    const extension = blobUploadExtension(kind);
 
-    let webpFilename;
+    let storedFilename;
     if (originalFilename === PROFILE_IMAGE_FILENAME) {
-      webpFilename = PROFILE_IMAGE_FILENAME;
+      storedFilename = PROFILE_IMAGE_FILENAME;
     } else if (normalizedHash) {
       const baseName = originalFilename.replace(/\.[^.]+$/, "");
-      webpFilename = `${baseName}-${normalizedHash}.webp`;
+      storedFilename = `${baseName}-${normalizedHash}${extension}`;
     } else {
       const baseName = originalFilename.replace(/\.[^.]+$/, "");
       const uniqueId = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
-      webpFilename = `${baseName}-${uniqueId}.webp`;
+      storedFilename = `${baseName}-${uniqueId}${extension}`;
     }
 
-    const pathname = folder ? `${folder}/${webpFilename}` : webpFilename;
+    const pathname = folder ? `${folder}/${storedFilename}` : storedFilename;
 
-    const blob = await put(pathname, optimizedBuffer, {
+    const blob = await put(pathname, body, {
       access: "public",
+      contentType: blobUploadContentType(kind),
       addRandomSuffix:
-        webpFilename !== PROFILE_IMAGE_FILENAME && !normalizedHash,
+        storedFilename !== PROFILE_IMAGE_FILENAME && !normalizedHash,
     });
 
     return NextResponse.json(blob);
