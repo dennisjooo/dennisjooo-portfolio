@@ -29,7 +29,7 @@ const signInAppearance = {
     dividerText: "text-muted-foreground font-sans text-xs",
     formFieldLabel: "text-foreground font-sans",
     formFieldInput:
-      "bg-input border-border text-foreground placeholder:text-muted-foreground focus:ring-accent focus:border-accent rounded-lg font-sans",
+      "bg-input border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-accent focus-visible:border-accent rounded-lg font-sans",
     formButtonPrimary:
       "bg-primary hover:bg-primary/90 text-primary-foreground font-sans font-medium transition-colors duration-200 rounded-lg",
     footerActionLink:

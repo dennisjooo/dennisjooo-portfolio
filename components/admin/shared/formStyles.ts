@@ -1,10 +1,10 @@
 export const formStyles = {
   input:
-    "w-full rounded-sm border border-border bg-background p-3 outline-none transition-colors focus:border-foreground focus:ring-2 focus:ring-[var(--color-focus)]",
+    "w-full rounded-sm border border-border bg-background p-3 outline-none transition-colors focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]",
   searchInput:
-    "w-full rounded-sm border border-border bg-background py-2 pl-9 pr-3 text-sm outline-none transition-colors focus:border-foreground focus:ring-2 focus:ring-[var(--color-focus)]",
+    "w-full rounded-sm border border-border bg-background py-2 pl-9 pr-3 text-sm outline-none transition-colors focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]",
   select:
-    "rounded-sm border border-border bg-background px-3 py-2 text-sm outline-none transition-colors focus:ring-2 focus:ring-[var(--color-focus)]",
+    "rounded-sm border border-border bg-background px-3 py-2 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]",
   label: "mb-1.5 block text-sm font-medium text-muted-foreground",
   panel: "rounded-sm border border-border bg-background p-8",
   cancelButton:
