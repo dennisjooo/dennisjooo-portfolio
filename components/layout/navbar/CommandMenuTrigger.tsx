@@ -26,7 +26,7 @@ export const CommandMenuTrigger = ({
   };
 
   const BASE_CLASSES =
-    "hidden md:flex items-center gap-2 px-3 py-1.5 rounded-sm transition-colors duration-200 ease-out cursor-pointer group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]";
+    "flex size-11 items-center justify-center rounded-sm transition-colors duration-200 ease-out group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] md:h-auto md:w-auto md:gap-2 md:px-3 md:py-1.5";
   const hoverClass = "hover:bg-secondary";
 
   return (

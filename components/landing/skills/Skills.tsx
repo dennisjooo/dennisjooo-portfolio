@@ -51,6 +51,8 @@ function SkillList({
             <img
               src={`https://cdn.simpleicons.org/${getIconSlug(skill)}`}
               alt=""
+              width={16}
+              height={16}
               className="h-full w-full object-contain transition-[filter] duration-200 dark:invert dark:group-hover:invert-0"
               loading="lazy"
               onError={(e) => {
@@ -95,7 +97,7 @@ const Skills: React.FC = () => {
                   "w-full py-5 text-left font-serif text-3xl leading-tight tracking-tight transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]",
                   open
                     ? "text-foreground"
-                    : "text-muted-foreground/50 hover:text-foreground",
+                    : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 <CategoryLabel
@@ -125,7 +127,7 @@ const Skills: React.FC = () => {
                   "cursor-pointer text-left font-serif text-3xl leading-tight tracking-tight transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] md:text-4xl lg:text-5xl",
                   i === desktopActive
                     ? "text-foreground"
-                    : "text-muted-foreground/50 hover:text-foreground",
+                    : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 <CategoryLabel
