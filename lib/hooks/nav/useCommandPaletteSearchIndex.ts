@@ -8,6 +8,34 @@ import {
   type ProcessedWorkExperience,
 } from "@/lib/command-palette/utils";
 
+type ProjectRow = {
+  title: string;
+  description: string;
+  slug?: string | null;
+  type: string;
+  blogPost?: string;
+};
+
+type SearchIndexPayload = {
+  success?: boolean;
+  data?: {
+    projects?: ProjectRow[];
+    workExperience?: ProcessedWorkExperience[];
+  };
+};
+
+type ListPayload = {
+  data?: ProjectRow[] | ProcessedWorkExperience[];
+};
+
+async function readJson<T>(res: Response): Promise<T | null> {
+  try {
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
 export function useCommandPaletteSearchIndex(open: boolean) {
   const [projects, setProjects] = React.useState<ProcessedProject[]>([]);
   const [workExperience, setWorkExperience] = React.useState<
@@ -21,37 +49,35 @@ export function useCommandPaletteSearchIndex(open: boolean) {
     }
     loadAttempted.current = true;
 
-    fetch("/api/search-index")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success) {
-          setProjects(processProjects(data.data.projects));
-          setWorkExperience(processWorkExperience(data.data.workExperience));
+    void (async () => {
+      try {
+        const index = await readJson<SearchIndexPayload>(
+          await fetch("/api/search-index"),
+        );
+        if (index?.success && index.data) {
+          setProjects(processProjects(index.data.projects ?? []));
+          setWorkExperience(
+            processWorkExperience(index.data.workExperience ?? []),
+          );
           return;
         }
-        throw new Error("Search index payload missing success flag");
-      })
-      .catch((err) => {
-        console.error("Failed to fetch search index for command palette", err);
-        Promise.all([
-          fetch("/api/blogs").then((res) => res.json()),
-          fetch("/api/work-experience").then((res) => res.json()),
-        ])
-          .then(([blogsData, workData]) => {
-            if (blogsData?.data) {
-              setProjects(processProjects(blogsData.data));
-            }
-            if (workData?.success && workData?.data) {
-              setWorkExperience(processWorkExperience(workData.data));
-            }
-          })
-          .catch((fallbackError) => {
-            console.error(
-              "Failed to fetch fallback command palette data",
-              fallbackError,
-            );
-          });
-      });
+
+        const [blogsData, workData] = await Promise.all([
+          readJson<ListPayload>(await fetch("/api/blogs")),
+          readJson<ListPayload>(await fetch("/api/work-experience")),
+        ]);
+        if (Array.isArray(blogsData?.data)) {
+          setProjects(processProjects(blogsData.data as ProjectRow[]));
+        }
+        if (Array.isArray(workData?.data)) {
+          setWorkExperience(
+            processWorkExperience(workData.data as ProcessedWorkExperience[]),
+          );
+        }
+      } catch {
+        // Palette still works for navigation without indexed posts.
+      }
+    })();
   }, [open]);
 
   return { projects, workExperience };
