@@ -4,10 +4,13 @@ import type { Certification } from "@/lib/db/schema";
 import { formStyles } from "@/components/admin/shared/formStyles";
 import { FormActions } from "@/components/admin/shared/FormActions";
 import { FormField } from "@/components/admin/shared/FormField";
+import { useImageUpload } from "@/lib/hooks/domain/useImageUpload";
+import { certificationsBlobFolder } from "@/lib/utils/blobPaths";
 import {
   useAdminEntityForm,
   useAdminSubmitHandler,
 } from "@/components/admin/hooks";
+import { CertificateFileField } from "./CertificateFileField";
 
 interface CertificationFormProps {
   initialData?: Certification;
@@ -34,6 +37,18 @@ export default function CertificationForm({
     link: initialData?.link,
   });
   const { submitting, handleFormSubmit } = useAdminSubmitHandler(onSubmit);
+
+  const { uploading, upload } = useImageUpload({
+    folder: certificationsBlobFolder(),
+    onSuccess: (url) => setFormData((prev) => ({ ...prev, link: url })),
+  });
+
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    await upload(file);
+  };
 
   return (
     <form
@@ -82,18 +97,14 @@ export default function CertificationForm({
           </FormField>
         </div>
 
-        <FormField label="Certificate URL">
-          <input
-            type="url"
-            required
-            className={formStyles.input}
-            placeholder="https://..."
-            value={formData.link}
-            onChange={(e) =>
-              setFormData((prev) => ({ ...prev, link: e.target.value }))
-            }
-          />
-        </FormField>
+        <CertificateFileField
+          link={formData.link}
+          uploading={uploading}
+          onLinkChange={(url) =>
+            setFormData((prev) => ({ ...prev, link: url }))
+          }
+          onUpload={handleUpload}
+        />
 
         <FormField label="Description">
           <textarea
@@ -110,7 +121,7 @@ export default function CertificationForm({
       </div>
 
       <FormActions
-        loading={submitting}
+        loading={submitting || uploading}
         submitLabel={initialData ? "Update Record" : "Create Record"}
       />
     </form>
