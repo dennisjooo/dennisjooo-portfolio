@@ -32,7 +32,7 @@ export const ThemeToggle = ({
     return (
       <button
         className={cn(
-          "relative flex h-10 w-10 items-center justify-center rounded-sm transition-colors duration-200",
+          "relative flex h-11 w-11 items-center justify-center rounded-sm transition-colors duration-200",
           focusClasses,
         )}
         aria-label="Toggle theme"
@@ -47,7 +47,7 @@ export const ThemeToggle = ({
       ref={buttonRef}
       onClick={toggleTheme}
       className={cn(
-        "relative flex h-10 w-10 items-center justify-center rounded-sm transition-colors duration-200 ease-out",
+        "relative flex h-11 w-11 items-center justify-center rounded-sm transition-colors duration-200 ease-out",
         focusClasses,
         hoverClass,
         className,

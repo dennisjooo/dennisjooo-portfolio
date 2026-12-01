@@ -58,7 +58,7 @@ export function AdminSidebarFooter({
 
       <button
         onClick={onToggle}
-        className={`flex w-full items-center rounded py-1.5 text-muted-foreground/50 transition-colors hover:text-muted-foreground ${
+        className={`flex w-full items-center rounded py-1.5 text-muted-foreground transition-colors hover:text-foreground ${
           isCollapsed ? "justify-center px-0" : "gap-3 pl-[10px] pr-3"
         }`}
         aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}

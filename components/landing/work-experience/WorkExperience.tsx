@@ -1,4 +1,5 @@
 import type { TimelineItemData } from "@/lib/types/workExperience";
+import { EmptyState } from "@/components/shared/list/EmptyState";
 import { SectionHeader } from "@/components/shared/layout/SectionHeader";
 import { SectionShell } from "@/components/shared/layout/SectionShell";
 import { DesktopTimeline } from "./Timeline/DesktopTimeline";
@@ -21,8 +22,14 @@ export default function WorkExperience({
     <SectionShell id="work">
       <SectionHeader number="03." title="Work Experience" className="mb-16" />
 
-      <DesktopTimeline items={items} />
-      <MobileTimeline items={items} />
+      {items.length > 0 ? (
+        <>
+          <DesktopTimeline items={items} />
+          <MobileTimeline items={items} />
+        </>
+      ) : (
+        <EmptyState message="No roles listed yet. Published experience appears here." />
+      )}
     </SectionShell>
   );
 }

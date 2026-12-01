@@ -77,36 +77,40 @@ export const NavLogo = ({ onNavigate, showCircle }: NavLogoProps) => {
   };
 
   return (
-    <div className="relative shrink-0">
-      {hasCrown ? (
-        <div
-          className="pointer-events-none absolute inset-x-0 -top-2.5 flex justify-center"
-          aria-hidden
-        >
-          <Crown
-            className={`h-3.5 w-5 text-accent ${
-              animateCrown ? "animate-fade-in-down" : ""
-            }`}
-          />
-        </div>
-      ) : null}
-      <button
-        onClick={handleClick}
-        aria-label="Navigate to home"
-        className={cn(
-          "grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors duration-200 ease-out",
-          showCircle ? "bg-foreground" : "bg-transparent",
-        )}
-      >
+    <button
+      onClick={handleClick}
+      aria-label="Navigate to home"
+      className="grid size-11 shrink-0 place-items-center"
+    >
+      <span className="relative grid h-8 w-8 place-items-center">
+        {hasCrown ? (
+          <span
+            className="pointer-events-none absolute inset-x-0 -top-2.5 flex justify-center"
+            aria-hidden
+          >
+            <Crown
+              className={`h-3.5 w-5 text-accent ${
+                animateCrown ? "animate-fade-in-down" : ""
+              }`}
+            />
+          </span>
+        ) : null}
         <span
           className={cn(
-            "-translate-y-px font-serif text-xs leading-none tracking-tight transition-colors duration-200 ease-out",
-            showCircle ? "text-background" : "text-foreground",
+            "grid h-8 w-8 place-items-center rounded-full transition-colors duration-200 ease-out",
+            showCircle ? "bg-foreground" : "bg-transparent",
           )}
         >
-          {SITE_MARK}
+          <span
+            className={cn(
+              "-translate-y-px font-serif text-xs leading-none tracking-tight transition-colors duration-200 ease-out",
+              showCircle ? "text-background" : "text-foreground",
+            )}
+          >
+            {SITE_MARK}
+          </span>
         </span>
-      </button>
-    </div>
+      </span>
+    </button>
   );
 };

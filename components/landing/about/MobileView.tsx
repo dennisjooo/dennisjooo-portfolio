@@ -25,8 +25,8 @@ export const MobileView: React.FC<MobileViewProps> = ({
           className="flex h-full shrink-0 flex-col items-center justify-center gap-6 px-8"
           style={{ width: panelWidth }}
         >
-          <span className="font-mono text-xs text-muted-foreground opacity-50">
-            Swipe to Explore
+          <span className="font-mono text-xs text-muted-foreground">
+            Swipe for the next slide
           </span>
           <ProfileImage imageUrl={profileImageUrl} />
           <ProfileMetadata nameClassName="text-4xl" />
