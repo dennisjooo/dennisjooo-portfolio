@@ -1,6 +1,7 @@
 import { forwardRef } from "react";
 import { cn } from "@/lib/utils";
 import { HoverGlow } from "@/components/shared/HoverGlow";
+import { ViewfinderFrame } from "@/components/shared/layout/ScaffoldMark";
 
 export type HoverImageFrameProps = {
   children: React.ReactNode;
@@ -25,17 +26,19 @@ export const HoverImageFrame = forwardRef<HTMLDivElement, HoverImageFrameProps>(
     return (
       <div className={cn("group relative", className)}>
         <HoverGlow rounded={rounded} />
-        <div
-          ref={ref}
-          {...frameProps}
-          className={cn(
-            "relative overflow-hidden border border-border bg-muted",
-            roundedClass,
-            frameClassName,
-          )}
-        >
-          {children}
-        </div>
+        <ViewfinderFrame>
+          <div
+            ref={ref}
+            {...frameProps}
+            className={cn(
+              "relative overflow-hidden border border-border bg-muted",
+              roundedClass,
+              frameClassName,
+            )}
+          >
+            {children}
+          </div>
+        </ViewfinderFrame>
       </div>
     );
   },
