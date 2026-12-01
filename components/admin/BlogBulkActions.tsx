@@ -81,7 +81,7 @@ export function BlogBulkActions({
         <select
           value={bulkStatus}
           onChange={(e) => setBulkStatus(e.target.value)}
-          className="rounded-md border border-border bg-background px-2.5 py-1.5 text-xs outline-none transition-colors focus:ring-2 focus:ring-accent/20"
+          className="rounded-md border border-border bg-background px-2.5 py-1.5 text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent/20"
         >
           <option value="">Set status...</option>
           {BLOG_STATUSES.map((status) => (
@@ -95,7 +95,7 @@ export function BlogBulkActions({
             type="datetime-local"
             value={bulkPublishAt}
             onChange={(e) => setBulkPublishAt(e.target.value)}
-            className="rounded-md border border-border bg-background px-2.5 py-1.5 text-xs outline-none transition-colors focus:ring-2 focus:ring-accent/20"
+            className="rounded-md border border-border bg-background px-2.5 py-1.5 text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent/20"
           />
         )}
         <button
