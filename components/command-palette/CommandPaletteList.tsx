@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { SearchX } from "lucide-react";
-import { CommandList } from "@/components/ui/command";
+import { CommandEmpty, CommandList } from "@/components/ui/command";
 import type {
   FilteredProject,
   FilteredWorkExperience,
@@ -86,8 +86,9 @@ export function CommandPaletteList({
 
   return (
     <CommandList className="max-h-[340px] overflow-y-auto overflow-x-hidden pb-2 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-border/50 hover:scrollbar-thumb-muted-foreground/30">
-      {searchTerm && !hasSearchResults && (
-        <div className="py-10 text-center">
+      {/* CommandEmpty covers the static commands; forceMount results aren't in its count. */}
+      {!hasSearchResults && (
+        <CommandEmpty className="py-10 text-center">
           <SearchX className="mx-auto mb-3 h-8 w-8 text-muted-foreground/70" />
           <p className="text-sm font-medium text-muted-foreground">
             No results found
@@ -95,7 +96,7 @@ export function CommandPaletteList({
           <p className="mt-1 font-mono text-xs text-muted-foreground/80">
             Try adjusting your search or filters
           </p>
-        </div>
+        </CommandEmpty>
       )}
 
       <NavigationGroup onSelect={onSelect} onNavigate={onNavigate} />
