@@ -42,7 +42,7 @@ export const MobileView: React.FC<MobileViewProps> = ({
               {section.title}
             </h2>
             <div className="h-px w-full bg-border" />
-            <p className="text-lg leading-relaxed text-muted-foreground">
+            <p className="whitespace-pre-line text-lg leading-relaxed text-muted-foreground">
               {section.body}
             </p>
           </div>
