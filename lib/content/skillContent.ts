@@ -22,6 +22,8 @@ export const skillCategories = [
       "PyTorch",
       "LangChain",
       "LangGraph",
+      "RAG",
+      "OCR",
       "Hugging Face",
       "Pandas",
       "Scikit-learn",
@@ -30,6 +32,10 @@ export const skillCategories = [
       "Keras",
       "OpenCV",
     ],
+  },
+  {
+    title: "LLM Providers",
+    skills: ["OpenAI", "Google Gemini", "Groq", "DeepSeek", "OpenRouter"],
   },
   {
     title: "Backend & Data",
@@ -42,6 +48,7 @@ export const skillCategories = [
       "Docker",
       "Vercel",
       "Cloudflare",
+      "Azure",
       "OpenTelemetry",
       "Sentry",
     ],
