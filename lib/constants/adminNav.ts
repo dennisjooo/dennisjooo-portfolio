@@ -110,7 +110,7 @@ export function formatMobileNavGroupLabel(label: string | null): string | null {
   const labeled = adminNavGroups.filter((group) => group.label);
   const index = labeled.findIndex((group) => group.label === label);
   if (index === -1) return label;
-  return `${String(index + 1).padStart(2, "0")} — ${label}`;
+  return `${String(index + 1).padStart(2, "0")}. ${label}`;
 }
 
 export const adminNavItems = adminNavGroups.flatMap((group) => group.items);
