@@ -5,7 +5,7 @@ import {
   User,
   Landmark,
   Folder,
-  Zap,
+  Layers,
   AtSign,
   ArrowUpRight,
   Feather,
@@ -179,7 +179,7 @@ export function getIconForId(id: string) {
     case "projects":
       return Folder;
     case "skills":
-      return Zap;
+      return Layers;
     case "contact":
       return AtSign;
     case "blogs":
