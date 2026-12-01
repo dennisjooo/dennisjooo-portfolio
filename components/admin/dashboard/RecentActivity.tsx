@@ -47,10 +47,10 @@ function SkeletonRow() {
     <div className="flex animate-pulse items-center gap-3 px-4 py-3">
       <div className="h-8 w-8 rounded-lg bg-muted/40" />
       <div className="flex-1 space-y-1.5">
-        <div className="h-3.5 w-3/5 rounded bg-muted/40" />
-        <div className="h-2.5 w-2/5 rounded bg-muted/30" />
+        <div className="h-3.5 w-3/5 rounded-lg bg-muted/40" />
+        <div className="h-2.5 w-2/5 rounded-lg bg-muted/30" />
       </div>
-      <div className="h-2.5 w-12 rounded bg-muted/30" />
+      <div className="h-2.5 w-12 rounded-lg bg-muted/30" />
     </div>
   );
 }
