@@ -44,6 +44,18 @@ a {
   text-underline-offset: 0.16em;
 }
 
+a[href],
+button:not(:disabled),
+summary,
+select:not(:disabled),
+label[for] {
+  cursor: pointer;
+}
+
+:disabled {
+  cursor: not-allowed;
+}
+
 h1,
 h2,
 h3 {

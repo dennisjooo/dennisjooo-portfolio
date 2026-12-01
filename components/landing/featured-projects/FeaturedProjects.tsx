@@ -1,4 +1,5 @@
 import type { BlogListItem } from "@/lib/types/blogList";
+import { EmptyState } from "@/components/shared/list/EmptyState";
 import { SectionHeader } from "@/components/shared/layout/SectionHeader";
 import { SectionShell } from "@/components/shared/layout/SectionShell";
 import { PostsBento } from "@/components/blogs/list/PostsBento";
@@ -23,9 +24,14 @@ export default function FeaturedProjects({ projects }: FeaturedProjectsProps) {
   return (
     <SectionShell id="projects" spacing="compact">
       <SectionHeader number="04." title="Blog" className="mb-12" />
-      {projects.length > 0 && (
+      {projects.length > 0 ? (
         <>
           <PostsBento posts={projects.map(toCardProps)} priority={false} />
+          <ViewAllButton />
+        </>
+      ) : (
+        <>
+          <EmptyState message="Nothing featured yet. Published posts appear on the blog." />
           <ViewAllButton />
         </>
       )}
