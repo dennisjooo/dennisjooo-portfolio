@@ -52,13 +52,36 @@
   }
 }
 
+@keyframes hero-settle {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hero-settle {
+  animation: hero-settle var(--dur-long) var(--ease-out) both;
+}
+
+.hero-settle-delay {
+  animation-delay: 60ms;
+}
+
 .page-transition-enter {
   animation: page-transition-in 0.3s ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-transition-enter {
-    animation: none;
+  .page-transition-enter,
+  .hero-settle,
+  .hero-settle-delay {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 
   .animate-fade-in,

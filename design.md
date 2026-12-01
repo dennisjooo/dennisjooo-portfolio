@@ -42,9 +42,13 @@ The spacing scale, the type scale, the easings and the durations live in `tokens
 - Primary: ink fill, paper type · 2px radius · 40px (app) / 48px (public)
 - Secondary: 1px rule · same radius and height
 
+## Identity Motif
+
+- Optical viewfinder on the home name lockup (`ViewfinderFrame`, type-skeleton `TypeGuides`, rule-of-thirds, static `FocusReticle`). Crop corners on photographs (About portrait, `TileImage`, `HoverImageFrame`). Section rules, certs, Contact, footer, `/blogs` headings, and 404/500 stay clean. Zero fake camera HUD telemetry.
+
 ## Motion
 
-- Character: still on the first screen; peel and About pin stay as scroll stories; under reduced motion everything ends at once.
+- Character: one quiet entrance settle on load; peel and About pin stay as scroll stories; under reduced motion everything ends at once.
 
 ## Exports
 

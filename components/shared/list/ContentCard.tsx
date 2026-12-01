@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { m, useFadeUpInView } from "@/components/motion";
 import { cn } from "@/lib/utils";
+import { ViewfinderFrame } from "@/components/shared/layout/ScaffoldMark";
 import { getBlogTypeLabel } from "@/lib/utils/projectFormatting";
 
 interface ContentCardProps {
@@ -42,38 +43,37 @@ export function TileImage({
   }, []);
 
   return (
-    <div
-      className={cn(
-        "relative w-full min-w-0 overflow-hidden rounded-sm bg-muted",
-        className,
-      )}
+    <ViewfinderFrame
+      className={cn("w-full min-w-0 rounded-sm bg-muted", className)}
     >
-      {imageUrl ? (
-        <Image
-          ref={imgRef}
-          src={imageUrl}
-          alt={title}
-          fill
-          priority={priority}
-          loading={priority ? undefined : "lazy"}
-          onLoad={() => setLoaded(true)}
-          className={cn(
-            "object-cover transition-opacity duration-500 ease-out",
-            loaded ? "opacity-100" : "opacity-0",
-          )}
-          sizes={sizes}
-        />
-      ) : (
-        <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-muted">
-          <span
-            aria-hidden
-            className="select-none font-serif text-[10rem] leading-none text-foreground/10 transition-transform duration-500 group-hover:scale-110"
-          >
-            {title.charAt(0)}
-          </span>
-        </div>
-      )}
-    </div>
+      <div className="relative h-full min-h-full w-full overflow-hidden rounded-sm bg-muted">
+        {imageUrl ? (
+          <Image
+            ref={imgRef}
+            src={imageUrl}
+            alt={title}
+            fill
+            priority={priority}
+            loading={priority ? undefined : "lazy"}
+            onLoad={() => setLoaded(true)}
+            className={cn(
+              "object-cover transition-opacity duration-500 ease-out",
+              loaded ? "opacity-100" : "opacity-0",
+            )}
+            sizes={sizes}
+          />
+        ) : (
+          <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-muted">
+            <span
+              aria-hidden
+              className="select-none font-serif text-[10rem] leading-none text-foreground/10 transition-transform duration-500 group-hover:scale-110"
+            >
+              {title.charAt(0)}
+            </span>
+          </div>
+        )}
+      </div>
+    </ViewfinderFrame>
   );
 }
 
