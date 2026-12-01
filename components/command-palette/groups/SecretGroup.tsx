@@ -1,6 +1,5 @@
 "use client";
 
-import { Sparkles } from "lucide-react";
 import { CommandItemLabel } from "../CommandItemLabel";
 import {
   CommandGroup,
@@ -42,7 +41,6 @@ export function SecretGroup({ secrets, onSelect }: SecretGroupProps) {
               <CommandItemLabel className="text-display">
                 {secret.label}
               </CommandItemLabel>
-              <Sparkles className="ml-auto h-3 w-3 animate-pulse text-accent" />
             </CommandItem>
           );
         })}
