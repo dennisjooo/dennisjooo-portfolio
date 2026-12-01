@@ -41,9 +41,11 @@ export const DesktopView: React.FC<DesktopViewProps> = ({
           </div>
 
           <div className="about-body max-w-2xl">
-            <p className="whitespace-pre-line border-t border-border pt-6 text-lg leading-relaxed text-muted-foreground xl:text-xl">
-              {section.body}
-            </p>
+            <div className="space-y-5 border-t border-border pt-6 text-lg leading-relaxed text-muted-foreground xl:text-xl">
+              {section.body.split(/\n+/).map((paragraph, i) => (
+                <p key={i}>{paragraph}</p>
+              ))}
+            </div>
           </div>
         </div>
       ))}

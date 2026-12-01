@@ -42,9 +42,11 @@ export const MobileView: React.FC<MobileViewProps> = ({
               {section.title}
             </h2>
             <div className="h-px w-full bg-border" />
-            <p className="whitespace-pre-line text-lg leading-relaxed text-muted-foreground">
-              {section.body}
-            </p>
+            <div className="space-y-4 text-lg leading-relaxed text-muted-foreground">
+              {section.body.split(/\n+/).map((paragraph, i) => (
+                <p key={i}>{paragraph}</p>
+              ))}
+            </div>
           </div>
         ))}
       </div>
