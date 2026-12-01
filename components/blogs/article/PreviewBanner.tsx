@@ -33,10 +33,10 @@ export function PreviewBanner({ status, slug }: PreviewBannerProps) {
   }, [isTemporaryPreview, deletePreview]);
 
   return (
-    <div className="fixed left-0 right-0 top-0 z-50 flex items-center justify-center gap-2 bg-amber-500/90 px-4 py-2 text-sm font-medium text-black backdrop-blur-sm">
+    <div className="fixed left-0 right-0 top-0 z-50 flex items-center justify-center gap-2 bg-foreground px-4 py-2 text-sm font-medium text-background">
       <EyeIcon className="h-4 w-4" />
       <span>
-        Preview mode — this post is currently{" "}
+        Preview mode: this post is currently{" "}
         <strong>
           {isBlogStatus(status) ? BLOG_STATUS_LABELS[status] : status}
         </strong>{" "}

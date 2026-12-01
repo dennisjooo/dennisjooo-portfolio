@@ -47,7 +47,7 @@ export default function TableOfContents({ headings }: TableOfContentsProps) {
         onMouseLeave={() => setIsHovered(false)}
         className={`relative rounded-sm p-3 transition-colors duration-200 ${
           isHovered
-            ? "w-[280px] border border-border bg-muted/80 shadow-lg backdrop-blur-md"
+            ? "w-[280px] border border-border bg-background"
             : "border border-transparent bg-transparent"
         }`}
       >
