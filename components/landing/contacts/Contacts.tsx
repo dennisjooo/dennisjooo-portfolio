@@ -61,8 +61,8 @@ const Contacts: React.FC<ContactsProps> = ({ contacts }) => {
             variants={fadeUp}
             className="mt-6 font-sans text-base leading-relaxed text-muted-foreground md:text-lg"
           >
-            Have a cool idea? Want to geek out over AI, or just want to say hi?
-            Drop a line.
+            AI ideas, half-finished side projects, sim racing lap times, or a
+            good comic recommendation. My inbox is open.
           </m.p>
         </m.div>
 

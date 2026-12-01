@@ -170,7 +170,7 @@ The same content entity uses different names by layer. Use this table when namin
 - Easter egg secrets live in `lib/easter-eggs/` registry with `localStorage` unlock tracking
 - Sonner `theme` must sync with next-themes `resolvedTheme`; avoid `::before`/`::after` on toast shells (use inset box-shadow, `expand={false}`)
 - SSR loader critical CSS in `app/ssrLoaderAssets.ts` must use `var(--font-geist-serif)` so the mark matches the hero's Geist Serif
-- About landing slides are CMS JSON on `site_config.about_sections` (not four named columns); public fallback is Hello / Craft / Play in `lib/content/aboutContent.ts`
+- About landing slides are CMS JSON on `site_config.about_sections` (not four named columns); public fallback is Hello / Craft / Interests in `lib/content/aboutContent.ts`
 - Prettier uses `prettier-plugin-tailwindcss` and `prettier-plugin-packagejson` (see `.prettierrc`)
 
 <!-- BEGIN:nextjs-agent-rules -->

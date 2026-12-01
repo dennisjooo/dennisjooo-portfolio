@@ -19,7 +19,7 @@ export const defaultAboutContent: AboutContent = [
   },
   {
     id: "play",
-    title: "Play",
+    title: "Interests",
     body: `Off the clock I'm half-lost in papers I only half understand, sketching side projects that may never ship, or running laps in a sim rig like there's a trophy at stake. Comics, science books, strange ideas. Building isn't just utility: it's curiosity, rhythm, and play.`,
   },
 ];
