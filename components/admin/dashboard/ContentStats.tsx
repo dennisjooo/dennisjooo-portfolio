@@ -32,7 +32,7 @@ function StatPill({
         <span className={`h-1.5 w-1.5 rounded-full ${color}`} />
         <span className="font-sans text-3xl font-bold tabular-nums">
           {loading ? (
-            <span className="inline-block h-6 w-8 animate-pulse rounded bg-muted/40" />
+            <span className="inline-block h-6 w-8 animate-pulse rounded-lg bg-muted/40" />
           ) : (
             count
           )}
