@@ -1,19 +1,12 @@
 import type { ReactNode } from "react";
-
-export const OG_HERO_GRADIENT =
-  "linear-gradient(135deg, #404040 0%, #505050 45%, #606060 100%)";
-
-export const OG_NOISE_BACKGROUND =
-  "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E\")";
+import { OG_INK, OG_PAPER, OG_RULE } from "@/lib/og/ogPalette";
 
 export function OgBackground({
   children,
   backgroundImage,
-  variant = "default",
 }: {
   children: ReactNode;
   backgroundImage?: string | null;
-  variant?: "default" | "hero";
 }) {
   return (
     <div
@@ -22,25 +15,12 @@ export function OgBackground({
         flexDirection: "column",
         width: "100%",
         height: "100%",
-        backgroundColor: "#000000",
+        backgroundColor: OG_PAPER,
         position: "relative",
         overflow: "hidden",
       }}
     >
-      {variant === "hero" && !backgroundImage && (
-        <div
-          style={{
-            display: "flex",
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: OG_HERO_GRADIENT,
-          }}
-        />
-      )}
-      {backgroundImage && (
+      {backgroundImage ? (
         // eslint-disable-next-line @next/next/no-img-element -- OG ImageResponse requires native img
         <img
           src={backgroundImage}
@@ -54,10 +34,10 @@ export function OgBackground({
             width: "100%",
             height: "100%",
             objectFit: "cover",
-            opacity: 0.15,
+            opacity: 0.1,
           }}
         />
-      )}
+      ) : null}
 
       <div
         style={{
@@ -66,44 +46,24 @@ export function OgBackground({
           top: 0,
           left: 0,
           right: 0,
-          bottom: 0,
-          background: backgroundImage
-            ? "radial-gradient(ellipse 80% 60% at 50% 40%, rgba(26,26,26,0.9) 0%, rgba(0,0,0,0.95) 100%)"
-            : variant === "hero"
-              ? "linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.35) 100%)"
-              : "radial-gradient(ellipse 80% 60% at 50% 40%, #1a1a1a 0%, #000000 100%)",
+          height: 1,
+          backgroundColor: OG_RULE,
         }}
       />
-
       <div
         style={{
           display: "flex",
           position: "absolute",
-          top: 0,
+          bottom: 0,
           left: 0,
           right: 0,
-          bottom: 0,
-          opacity: 0.04,
-          backgroundImage: OG_NOISE_BACKGROUND,
+          height: 1,
+          backgroundColor: OG_INK,
+          opacity: 0.12,
         }}
       />
 
       {children}
-
-      {variant === "hero" && (
-        <div
-          style={{
-            display: "flex",
-            position: "absolute",
-            bottom: 0,
-            left: 0,
-            right: 0,
-            height: 1,
-            background:
-              "linear-gradient(to right, transparent, rgba(250,250,250,0.2), transparent)",
-          }}
-        />
-      )}
     </div>
   );
 }
