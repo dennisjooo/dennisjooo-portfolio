@@ -5,6 +5,11 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 
+const signInCardClassName = "w-full";
+const signInFooterClassName = "h-[4.5rem] w-full";
+const signInSkeletonCardClassName = "min-h-[19rem] w-full";
+const signInFrameClassName = "min-h-[23.5rem] w-full";
+
 const signInAppearance = {
   variables: {
     colorPrimary: "hsl(var(--primary))",
@@ -18,7 +23,7 @@ const signInAppearance = {
   elements: {
     rootBox: "w-full [animation:none]",
     cardBox: "w-full shadow-none [animation:none]",
-    card: "min-h-[28rem] bg-background border border-border rounded-sm shadow-none [animation:none]",
+    card: `${signInCardClassName} bg-background border border-border rounded-sm shadow-none [animation:none]`,
     header: "hidden",
     main: "[animation:none]",
     footer: "[animation:none]",
@@ -49,12 +54,14 @@ const signInAppearance = {
 
 function SignInSlot({ children }: { children?: ReactNode }) {
   return (
-    <div className="relative min-h-[28rem] w-full">
+    <div className={`relative ${signInFrameClassName}`}>
       {children ?? (
-        <div
-          className="min-h-[28rem] w-full rounded-sm border border-border bg-background"
-          aria-hidden="true"
-        />
+        <div className="flex w-full flex-col" aria-hidden="true">
+          <div
+            className={`${signInSkeletonCardClassName} rounded-sm border border-border bg-background`}
+          />
+          <div className={signInFooterClassName} />
+        </div>
       )}
     </div>
   );
@@ -81,15 +88,13 @@ export default function AdminLoginPage() {
           </ClerkLoading>
           <ClerkLoaded>
             <SignInSlot>
-              <div className="animate-fade-in [animation-duration:0.4s]">
-                <SignIn
-                  appearance={signInAppearance}
-                  routing="path"
-                  path="/admin/login"
-                  signUpUrl="/admin/login"
-                  forceRedirectUrl="/admin"
-                />
-              </div>
+              <SignIn
+                appearance={signInAppearance}
+                routing="path"
+                path="/admin/login"
+                signUpUrl="/admin/login"
+                forceRedirectUrl="/admin"
+              />
             </SignInSlot>
           </ClerkLoaded>
         </div>
