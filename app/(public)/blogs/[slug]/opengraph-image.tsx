@@ -8,8 +8,10 @@ import {
   OgSerifTitle,
   OgDivider,
   OgMonoLabel,
+  OgSansCopy,
 } from "@/lib/og/createOgImage";
 
+export const alt = SITE_NAME;
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
@@ -29,24 +31,21 @@ export default async function OgImage({
           style={{
             display: "flex",
             flexDirection: "column",
-            alignItems: "center",
+            alignItems: "flex-start",
             justifyContent: "center",
             width: "100%",
             height: "100%",
-            zIndex: 1,
+            padding: "60px 72px",
           }}
         >
-          <OgSerifTitle fontSize={56}>Not Found</OgSerifTitle>
+          <OgSerifTitle fontSize={56}>Not found</OgSerifTitle>
           <div
             style={{
               display: "flex",
-              fontFamily: "system-ui, -apple-system, sans-serif",
-              fontSize: 18,
-              color: "#a3a3a3",
               marginTop: 16,
             }}
           >
-            {SITE_NAME}
+            <OgMonoLabel>{SITE_NAME}</OgMonoLabel>
           </div>
         </div>
       </OgBackground>,
@@ -73,7 +72,6 @@ export default async function OgImage({
           width: "100%",
           height: "100%",
           padding: "60px 72px",
-          zIndex: 1,
         }}
       >
         <div
@@ -110,18 +108,7 @@ export default async function OgImage({
             width: "100%",
           }}
         >
-          <div
-            style={{
-              display: "flex",
-              fontFamily: "system-ui, -apple-system, sans-serif",
-              fontSize: 16,
-              fontWeight: 500,
-              color: "#a3a3a3",
-              letterSpacing: "0.04em",
-            }}
-          >
-            {SITE_NAME}
-          </div>
+          <OgSansCopy fontSize={16}>{SITE_NAME}</OgSansCopy>
           <OgMonoLabel>{getSiteHostname()}</OgMonoLabel>
         </div>
       </div>
