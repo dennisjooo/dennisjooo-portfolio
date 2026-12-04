@@ -1,16 +1,13 @@
+import type { AdminListEntity } from "./adminEntities";
+
+export type { AdminListEntity };
+
 export interface UseAdminListOptions {
-  endpoint: string;
+  entity: AdminListEntity;
   pageSize?: number;
   enableReorder?: boolean;
-  reorderEndpoint?: string;
   deleteSuccessMessage?: string;
   itemName?: string;
-}
-
-export interface PaginationData {
-  total: number;
-  limit: number;
-  nextCursor: string | null;
 }
 
 export interface DeleteDialogState {

@@ -2,6 +2,7 @@
 
 import { useEffect, useCallback } from "react";
 import { EyeIcon } from "@heroicons/react/24/outline";
+import superjson from "superjson";
 import { BLOG_STATUS_LABELS } from "@/lib/constants/blogStatus";
 import { isPreviewSlug } from "@/lib/db/blogPreview";
 import { isBlogStatus } from "@/lib/types/blog";
@@ -16,10 +17,12 @@ export function PreviewBanner({ status, slug }: PreviewBannerProps) {
 
   const deletePreview = useCallback(() => {
     if (!isTemporaryPreview) return;
-    navigator.sendBeacon(
-      "/api/blogs/preview/cleanup",
-      JSON.stringify({ slug }),
-    );
+    void fetch("/api/trpc/blogs.deletePreview", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(superjson.serialize({ slug })),
+      keepalive: true,
+    });
   }, [isTemporaryPreview, slug]);
 
   useEffect(() => {

@@ -5,7 +5,7 @@ import { createAdminEditPage } from "@/components/admin/factories";
 import type { Contact } from "@/lib/db/schema";
 
 export default createAdminEditPage<Contact>({
-  endpoint: "/api/contacts",
+  entity: "contacts",
   redirectTo: "/admin/contacts",
   itemName: "contact",
   FormComponent: ContactForm,

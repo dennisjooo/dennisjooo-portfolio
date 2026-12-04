@@ -5,10 +5,9 @@ import { createContactColumns } from "@/components/admin/columns";
 import { deleteDialogDescription } from "@/components/admin/shared/deleteDialogDescription";
 
 export default createAdminListPage({
-  endpoint: "/api/contacts",
+  entity: "contacts",
   enableReorder: true,
   disablePagination: true,
-  reorderEndpoint: "/api/contacts/reorder",
   itemName: "contact",
   deleteSuccessMessage: "Contact deleted successfully",
   header: {

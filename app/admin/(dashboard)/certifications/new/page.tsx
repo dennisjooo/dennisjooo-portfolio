@@ -5,7 +5,7 @@ import { createAdminNewPage } from "@/components/admin/factories";
 import type { Certification } from "@/lib/db/schema";
 
 export default createAdminNewPage<Certification>({
-  endpoint: "/api/certifications",
+  entity: "certifications",
   redirectTo: "/admin/certifications",
   itemName: "certification",
   FormComponent: CertificationForm,

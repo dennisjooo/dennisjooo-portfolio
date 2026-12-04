@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import { BLOG_STATUSES, type BlogStatus } from "@/lib/types/blog";
+import { useTRPC } from "@/lib/trpc/client";
 
 type BlogCounts = Record<BlogStatus, number>;
 
@@ -44,27 +45,10 @@ function StatPill({
 }
 
 export function ContentStats() {
-  const [counts, setCounts] = useState<BlogCounts>(EMPTY_COUNTS);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function fetchCounts() {
-      try {
-        const results = await Promise.all(
-          BLOG_STATUSES.map(async (status) => {
-            const res = await fetch(`/api/blogs?status=${status}&limit=1`);
-            const json = res.ok ? await res.json() : null;
-            return [status, json?.pagination?.total ?? 0] as const;
-          }),
-        );
-        setCounts({ ...EMPTY_COUNTS, ...Object.fromEntries(results) });
-      } catch {
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchCounts();
-  }, []);
+  const trpc = useTRPC();
+  const countsQuery = useQuery(trpc.blogs.countsByStatus.queryOptions());
+  const counts = { ...EMPTY_COUNTS, ...countsQuery.data };
+  const loading = countsQuery.isPending;
 
   return (
     <div className="space-y-3">

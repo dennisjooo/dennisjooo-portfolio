@@ -22,7 +22,6 @@ export type AdminNavItem = {
     href: string;
     label: string;
   };
-  countApi?: string;
 };
 
 export type AdminNavGroup = {
@@ -45,7 +44,6 @@ export const adminNavGroups: AdminNavGroup[] = [
         dashboardTitle: "Editorial Content",
         description: "Posts, projects, and long-form writing.",
         stat: "Manage Posts",
-        countApi: "/api/blogs",
         create: { href: "/admin/blogs/new", label: "New Post" },
       },
       {
@@ -54,7 +52,6 @@ export const adminNavGroups: AdminNavGroup[] = [
         icon: BriefcaseIcon,
         description: "Career timeline and professional roles.",
         stat: "View All",
-        countApi: "/api/work-experience",
         create: {
           href: "/admin/work-experience/new",
           label: "New Experience",
@@ -66,7 +63,6 @@ export const adminNavGroups: AdminNavGroup[] = [
         icon: AcademicCapIcon,
         description: "Licenses, credentials, and achievements.",
         stat: "View All",
-        countApi: "/api/certifications",
         create: {
           href: "/admin/certifications/new",
           label: "New Certification",
@@ -83,7 +79,6 @@ export const adminNavGroups: AdminNavGroup[] = [
         icon: LinkIcon,
         description: "Social links and contact channels.",
         stat: "View All",
-        countApi: "/api/contacts",
         create: { href: "/admin/contacts/new", label: "New Contact" },
       },
       {
@@ -117,10 +112,6 @@ export const adminNavItems = adminNavGroups.flatMap((group) => group.items);
 
 export const adminCreateActions = adminNavItems.flatMap((item) =>
   item.create ? [{ ...item.create, icon: item.icon }] : [],
-);
-
-export const adminCountEndpoints = adminNavItems.flatMap((item) =>
-  item.countApi ? [{ key: item.href, url: `${item.countApi}?limit=1` }] : [],
 );
 
 export const adminDashboardCards = adminNavItems

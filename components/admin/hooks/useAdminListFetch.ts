@@ -1,161 +1,183 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { parseAsString, parseAsStringLiteral, useQueryState } from "nuqs";
 import { siteToast } from "@/lib/ui/siteToast";
-import { fetchAdminListItems } from "./fetchAdminListItems";
+import { BLOG_STATUSES, BLOG_TYPES } from "@/lib/types/blog";
+import { useTRPC, useTRPCClient } from "@/lib/trpc/client";
 import {
-  useAdminListQueryHandlers,
-  reorderAdminListItems,
-} from "./useAdminListQueryHandlers";
+  fetchAdminList,
+  reorderAdminEntity,
+  type AdminListEntity,
+} from "./adminEntities";
 
 interface UseAdminListFetchOptions {
-  endpoint: string;
+  entity: AdminListEntity;
   pageSize: number;
   enableReorder: boolean;
   itemName: string;
 }
 
 export function useAdminListFetch<T>({
-  endpoint,
+  entity,
   pageSize,
   enableReorder,
   itemName,
 }: UseAdminListFetchOptions) {
-  const [items, setItems] = useState<T[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalItems, setTotalItems] = useState(0);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [filters, setFilters] = useState<Record<string, string>>({});
-  const [sortBy, setSortBy] = useState<string | null>(null);
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc" | null>(null);
-  const currentPageRef = useRef(currentPage);
-  const cursorsRef = useRef<(string | null)[]>([null]);
-  const searchDebounceRef = useRef<NodeJS.Timeout>(undefined);
+  const trpc = useTRPC();
+  const trpcClient = useTRPCClient();
+  const queryClient = useQueryClient();
 
-  useEffect(() => {
-    currentPageRef.current = currentPage;
-  }, [currentPage]);
-
-  const fetchItems = useCallback(
-    async (
-      page: number,
-      showLoading = true,
-      query?: string,
-      currentFilters?: Record<string, string>,
-      currentSortBy?: string | null,
-      currentSortOrder?: "asc" | "desc" | null,
-    ) => {
-      if (page === 1) cursorsRef.current = [null];
-      if (showLoading) setLoading(true);
-      try {
-        const result = await fetchAdminListItems<T>({
-          endpoint,
-          cursor: cursorsRef.current[page - 1] ?? null,
-          pageSize,
-          enableReorder,
-          itemName,
-          searchQuery,
-          filters,
-          query,
-          currentFilters,
-          sortBy: currentSortBy !== undefined ? currentSortBy : sortBy,
-          sortOrder:
-            currentSortOrder !== undefined ? currentSortOrder : sortOrder,
-        });
-
-        if (result) {
-          setItems(result.items);
-          if (result.pagination) {
-            cursorsRef.current[page] = result.pagination.nextCursor;
-            setTotalPages(
-              Math.max(1, Math.ceil(result.pagination.total / pageSize)),
-            );
-            setCurrentPage(page);
-            setTotalItems(result.pagination.total ?? 0);
-          } else {
-            setCurrentPage(1);
-            setTotalPages(1);
-            setTotalItems(result.items.length);
-          }
-        }
-      } catch (error) {
-        console.error(`Failed to fetch ${itemName}s:`, error);
-        siteToast.error(`Failed to fetch ${itemName}s. Please try again.`);
-      } finally {
-        if (showLoading) setLoading(false);
-      }
-    },
-    [
-      endpoint,
-      pageSize,
-      enableReorder,
-      itemName,
-      searchQuery,
-      filters,
-      sortBy,
-      sortOrder,
-    ],
+  const [q, setQ] = useQueryState(
+    "q",
+    parseAsString.withDefault("").withOptions({ throttleMs: 300 }),
+  );
+  const [status, setStatus] = useQueryState(
+    "status",
+    parseAsStringLiteral(BLOG_STATUSES),
+  );
+  const [type, setType] = useQueryState(
+    "type",
+    parseAsStringLiteral(BLOG_TYPES),
+  );
+  const [sortBy, setSortBy] = useQueryState("sort", parseAsString);
+  const [sortOrder, setSortOrder] = useQueryState(
+    "order",
+    parseAsStringLiteral(["asc", "desc"] as const),
   );
 
-  useEffect(() => {
-    fetchItems(1);
-  }, [fetchItems]);
+  const filterKey = `${q}|${status ?? ""}|${type ?? ""}|${sortBy ?? ""}|${sortOrder ?? ""}`;
+  const [pageState, setPageState] = useState({ page: 1, filterKey });
+  if (pageState.filterKey !== filterKey) {
+    setPageState({ page: 1, filterKey });
+  }
+  const currentPage = pageState.filterKey === filterKey ? pageState.page : 1;
 
-  const { handleSearch, handleFilter, handleSort } = useAdminListQueryHandlers({
-    fetchItems,
-    setSearchQuery,
-    setFilters,
-    setSortBy,
-    setSortOrder,
-    sortBy,
-    sortOrder,
-    searchDebounceRef,
+  const cursorsRef = useRef<(string | null)[]>([null]);
+  const cursorsFilterRef = useRef(filterKey);
+  if (cursorsFilterRef.current !== filterKey) {
+    cursorsFilterRef.current = filterKey;
+    cursorsRef.current = [null];
+  }
+
+  const listInput = useMemo(
+    () => ({
+      limit: pageSize,
+      cursor: enableReorder
+        ? null
+        : (cursorsRef.current[currentPage - 1] ?? null),
+      sortBy,
+      sortOrder,
+      q: q || undefined,
+      type: type ?? undefined,
+      status: status ?? undefined,
+    }),
+    [pageSize, enableReorder, currentPage, sortBy, sortOrder, q, type, status],
+  );
+
+  const countsQueryKey = trpc.admin.counts.queryKey();
+  const listQuery = useQuery({
+    queryKey: ["admin", entity, "list", listInput],
+    queryFn: () => fetchAdminList(trpcClient, entity, listInput),
   });
+
+  useEffect(() => {
+    const nextCursor = listQuery.data?.pagination.nextCursor;
+    if (nextCursor) {
+      cursorsRef.current[currentPage] = nextCursor;
+    }
+  }, [listQuery.data, currentPage]);
+
+  const items = (listQuery.data?.items ?? []) as T[];
+  const totalItems = listQuery.data?.pagination.total ?? 0;
+  const totalPages = enableReorder
+    ? 1
+    : Math.max(1, Math.ceil(totalItems / pageSize));
+
+  const filters = useMemo(() => {
+    const next: Record<string, string> = {};
+    if (type) next.type = type;
+    if (status) next.status = status;
+    return next;
+  }, [type, status]);
+
+  const handleSearch = useCallback(
+    (query: string) => {
+      void setQ(query);
+    },
+    [setQ],
+  );
+
+  const handleFilter = useCallback(
+    (key: string, value: string) => {
+      if (key === "status") {
+        void setStatus(value === "" ? null : (value as typeof status));
+      }
+      if (key === "type") {
+        void setType(value === "" ? null : (value as typeof type));
+      }
+    },
+    [setStatus, setType],
+  );
+
+  const handleSort = useCallback(
+    (key: string) => {
+      let nextSortOrder: "asc" | "desc" | null = "asc";
+      if (sortBy === key) {
+        if (sortOrder === "asc") nextSortOrder = "desc";
+        else nextSortOrder = null;
+      }
+      void setSortBy(nextSortOrder ? key : null);
+      void setSortOrder(nextSortOrder);
+    },
+    [sortBy, sortOrder, setSortBy, setSortOrder],
+  );
 
   const handlePageChange = useCallback(
     (page: number) => {
-      fetchItems(page);
+      setPageState({ page, filterKey });
     },
-    [fetchItems],
+    [filterKey],
   );
 
-  const refresh = useCallback(
-    async (showLoading = true) => {
-      await fetchItems(currentPage, showLoading);
-    },
-    [fetchItems, currentPage],
-  );
+  const refresh = useCallback(async () => {
+    await queryClient.invalidateQueries({
+      queryKey: ["admin", entity, "list"],
+    });
+    await queryClient.invalidateQueries({ queryKey: countsQueryKey });
+  }, [entity, queryClient, countsQueryKey]);
 
   const handleReorder = useCallback(
-    async (nextItems: T[], reorderEndpoint: string | undefined) => {
-      if (!enableReorder || !reorderEndpoint) return;
-      await reorderAdminListItems(
-        nextItems,
-        reorderEndpoint,
-        setItems,
-        fetchItems,
-        currentPage,
-        itemName,
-      );
+    async (nextItems: T[]) => {
+      if (!enableReorder) return;
+      const payload = nextItems.map((item, index) => ({
+        id: (item as { id: string }).id,
+        order: index,
+      }));
+      try {
+        await reorderAdminEntity(trpcClient, entity, payload);
+        siteToast.success("Order updated");
+        await refresh();
+      } catch (error) {
+        console.error(`Failed to reorder ${itemName}s:`, error);
+        siteToast.error("Failed to update order");
+        await refresh();
+      }
     },
-    [enableReorder, currentPage, fetchItems, itemName],
+    [enableReorder, entity, itemName, refresh, trpcClient],
   );
 
   return {
     items,
-    setItems,
-    loading,
+    loading: listQuery.isPending,
     currentPage,
-    currentPageRef,
     totalPages,
     totalItems,
-    searchQuery,
+    searchQuery: q,
     filters,
     sortBy,
     sortOrder,
-    fetchItems,
     handlePageChange,
     handleSearch,
     handleFilter,

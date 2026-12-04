@@ -14,6 +14,7 @@ import {
 } from "./blogFormHandlers";
 import { useBlogFormMarkdownImages } from "./useBlogFormMarkdownImages";
 import { useBlogFormActions } from "./useBlogFormActions";
+import { useTRPCClient } from "@/lib/trpc/client";
 
 interface UseBlogFormOptions {
   initialData?: Blog;
@@ -21,6 +22,7 @@ interface UseBlogFormOptions {
 }
 
 export function useBlogForm({ initialData, onSubmit }: UseBlogFormOptions) {
+  const trpcClient = useTRPCClient();
   const [loading, setLoading] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   const [formData, setFormData] = useState<Partial<Blog>>({
@@ -69,11 +71,9 @@ export function useBlogForm({ initialData, onSubmit }: UseBlogFormOptions) {
   useEffect(() => {
     if (!effectiveSlug) return;
     const previewSlug = toPreviewSlug(effectiveSlug);
-    fetch("/api/blogs/preview", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ slug: previewSlug }),
-    }).catch(() => {});
+    trpcClient.blogs.deletePreview
+      .mutate({ slug: previewSlug })
+      .catch(() => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {

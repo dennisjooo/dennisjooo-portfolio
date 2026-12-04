@@ -12,19 +12,17 @@ export type {
   UseAdminListOptions,
   UseAdminListReturn,
   DeleteDialogState,
-  PaginationData,
 } from "./adminListTypes";
 
 export function useAdminList<T extends { id: string; order?: number | null }>({
-  endpoint,
+  entity,
   pageSize = 10,
   enableReorder = false,
-  reorderEndpoint,
   deleteSuccessMessage,
   itemName = "item",
 }: UseAdminListOptions): UseAdminListReturn<T> {
   const fetchState = useAdminListFetch<T>({
-    endpoint,
+    entity,
     pageSize,
     enableReorder,
     itemName,
@@ -33,11 +31,10 @@ export function useAdminList<T extends { id: string; order?: number | null }>({
   const selection = useAdminListSelection(fetchState.items);
 
   const deleteState = useAdminListDelete({
-    endpoint,
+    entity,
     itemName,
     deleteSuccessMessage,
-    currentPageRef: fetchState.currentPageRef,
-    fetchItems: fetchState.fetchItems,
+    refresh: fetchState.refresh,
   });
 
   return {
@@ -76,8 +73,7 @@ export function useAdminList<T extends { id: string; order?: number | null }>({
     toggleSelect: selection.toggleSelect,
     toggleSelectAll: selection.toggleSelectAll,
     clearSelection: selection.clearSelection,
-    handleReorder: (nextItems) =>
-      fetchState.handleReorder(nextItems, reorderEndpoint),
+    handleReorder: fetchState.handleReorder,
     refresh: fetchState.refresh,
   };
 }

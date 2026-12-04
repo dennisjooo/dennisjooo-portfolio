@@ -5,7 +5,7 @@ import { createCertificationColumns } from "@/components/admin/columns";
 import { deleteDialogDescription } from "@/components/admin/shared/deleteDialogDescription";
 
 export default createAdminListPage({
-  endpoint: "/api/certifications",
+  entity: "certifications",
   pageSize: 10,
   itemName: "certification",
   deleteSuccessMessage: "Certification deleted successfully",

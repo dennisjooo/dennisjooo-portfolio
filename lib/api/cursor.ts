@@ -5,14 +5,6 @@ interface Cursor {
   id: string;
 }
 
-export function parseCursorParams(searchParams: URLSearchParams) {
-  const limit = Math.min(
-    Math.max(parseInt(searchParams.get("limit") || "10") || 10, 1),
-    100,
-  );
-  return { limit, cursor: searchParams.get("cursor") };
-}
-
 function encodeCursor(row: Record<string, unknown>, sortKey: string) {
   const raw = row[sortKey];
   const v = raw instanceof Date ? raw.toISOString() : (raw as string | number);

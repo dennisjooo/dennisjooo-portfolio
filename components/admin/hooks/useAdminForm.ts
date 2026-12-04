@@ -1,11 +1,19 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { siteToast } from "@/lib/ui/siteToast";
+import { useTRPCClient } from "@/lib/trpc/client";
+import {
+  createAdminItem,
+  fetchAdminItem,
+  updateAdminItem,
+  type AdminListEntity,
+} from "./adminEntities";
 
 interface UseAdminFormOptions<T> {
-  endpoint: string;
+  entity: AdminListEntity;
   id?: string;
   redirectTo: string;
   itemName?: string;
@@ -20,102 +28,61 @@ interface UseAdminFormReturn<T> {
 }
 
 export function useAdminForm<T>({
-  endpoint,
+  entity,
   id,
   redirectTo,
   itemName = "item",
   onSuccess,
 }: UseAdminFormOptions<T>): UseAdminFormReturn<T> {
   const router = useRouter();
-  const [data, setData] = useState<T | null>(null);
-  const [loading, setLoading] = useState(!!id);
-  const [submitting, setSubmitting] = useState(false);
+  const trpcClient = useTRPCClient();
+  const isEditing = Boolean(id);
+
+  const itemQuery = useQuery({
+    queryKey: ["admin", entity, "item", id],
+    queryFn: async () => (await fetchAdminItem(trpcClient, entity, id!)) as T,
+    enabled: isEditing,
+  });
+
+  const saveMutation = useMutation({
+    mutationFn: async (formData: Partial<T>) => {
+      const payload = formData as Record<string, unknown>;
+      if (isEditing && id) {
+        return (await updateAdminItem(trpcClient, entity, id, payload)) as T;
+      }
+      return (await createAdminItem(trpcClient, entity, payload)) as T;
+    },
+  });
 
   useEffect(() => {
-    if (!id) {
-      setLoading(false);
-      return;
-    }
-
-    async function fetchData() {
-      try {
-        const res = await fetch(`${endpoint}/${id}`, { cache: "no-store" });
-        if (!res.ok) {
-          throw new Error(`Failed to fetch ${itemName}`);
-        }
-        const result = await res.json();
-
-        if (result.success === false) {
-          throw new Error(result.error || `${itemName} not found`);
-        }
-
-        const itemData = result.data ?? result;
-        setData(itemData);
-      } catch (error) {
-        console.error(error);
-        siteToast.error(
-          `${itemName.charAt(0).toUpperCase() + itemName.slice(1)} not found`,
-        );
-        router.push(redirectTo);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchData();
-  }, [id, endpoint, redirectTo, itemName, router]);
+    if (!itemQuery.isError) return;
+    siteToast.error(
+      `${itemName.charAt(0).toUpperCase() + itemName.slice(1)} not found`,
+    );
+    router.push(redirectTo);
+  }, [itemName, itemQuery.isError, redirectTo, router]);
 
   const handleSubmit = useCallback(
     async (formData: Partial<T>) => {
-      setSubmitting(true);
       try {
-        const isEditing = !!id;
-        const url = isEditing ? `${endpoint}/${id}` : endpoint;
-        const method = isEditing ? "PUT" : "POST";
-
-        const res = await fetch(url, {
-          method,
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(formData),
-        });
-
-        if (!res.ok) {
-          const errBody = await res.text().catch(() => "");
-          console.error(
-            `[useAdminForm] ${method} ${url} → ${res.status}`,
-            errBody,
-          );
-          throw new Error(
-            `Failed to ${isEditing ? "update" : "create"} ${itemName}`,
-          );
-        }
-
-        const result = await res.json();
+        const result = await saveMutation.mutateAsync(formData);
         const successMsg = `${itemName.charAt(0).toUpperCase() + itemName.slice(1)} ${isEditing ? "updated" : "created"} successfully`;
         siteToast.success(successMsg);
-
-        if (onSuccess) {
-          onSuccess(result.data ?? result);
-        }
-
+        onSuccess?.(result as T);
         router.push(redirectTo);
         router.refresh();
       } catch (error) {
         console.error("Error:", error);
         siteToast.error(`Failed to save ${itemName}`);
-      } finally {
-        setSubmitting(false);
       }
     },
-    [id, endpoint, redirectTo, itemName, router, onSuccess],
+    [isEditing, itemName, onSuccess, redirectTo, router, saveMutation],
   );
 
   return {
-    data,
-    loading,
-    submitting,
+    data: itemQuery.data ?? null,
+    loading: isEditing && itemQuery.isPending,
+    submitting: saveMutation.isPending,
     handleSubmit,
   };
 }

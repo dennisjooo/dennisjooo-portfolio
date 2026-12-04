@@ -2,9 +2,10 @@
 
 import { AdminFormLayout } from "@/components/admin/shared";
 import { useAdminForm } from "@/components/admin/hooks";
+import type { AdminListEntity } from "@/components/admin/hooks/adminListTypes";
 
 interface NewPageConfig<T> {
-  endpoint: string;
+  entity: AdminListEntity;
   redirectTo: string;
   itemName: string;
   FormComponent: React.ComponentType<{
@@ -14,11 +15,11 @@ interface NewPageConfig<T> {
 }
 
 export function createAdminNewPage<T>(config: NewPageConfig<T>) {
-  const { endpoint, redirectTo, itemName, FormComponent, title } = config;
+  const { entity, redirectTo, itemName, FormComponent, title } = config;
 
   return function NewPage() {
     const { handleSubmit } = useAdminForm<T>({
-      endpoint,
+      entity,
       redirectTo,
       itemName,
     });
