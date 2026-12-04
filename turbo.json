@@ -1,0 +1,33 @@
+{
+  "$schema": "https://v2-11-7.turborepo.dev/schema.json",
+  "globalPassThroughEnv": [
+    "ANALYZE",
+    "CLERK_SECRET_KEY",
+    "DATABASE_URL",
+    "R2_ACCESS_KEY_ID",
+    "R2_ACCOUNT_ID",
+    "R2_BUCKET",
+    "R2_PUBLIC_ORIGIN",
+    "R2_SECRET_ACCESS_KEY",
+    "VERCEL",
+    "VERCEL_URL"
+  ],
+  "tasks": {
+    "build": {
+      "cache": false,
+      "dependsOn": ["^build"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "start": {
+      "cache": false,
+      "persistent": true,
+      "dependsOn": ["build"]
+    },
+    "lint": {},
+    "knip": {},
+    "typecheck": {}
+  }
+}
