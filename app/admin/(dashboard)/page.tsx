@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect, Fragment } from "react";
+import { Fragment } from "react";
 import Link from "next/link";
 import { useUser } from "@clerk/nextjs";
+import { useQuery } from "@tanstack/react-query";
 import {
   DashboardHeader,
   NavigationCards,
@@ -12,50 +13,14 @@ import {
 } from "@/components/admin/dashboard";
 import { useStatusData } from "@/components/admin/hooks";
 import { PlusIcon } from "@heroicons/react/24/outline";
-import {
-  adminCountEndpoints,
-  adminCreateActions,
-} from "@/lib/constants/adminNav";
-
-function extractCount(data: Record<string, unknown> | null): number {
-  if (!data) return 0;
-  if (
-    data.pagination &&
-    typeof (data.pagination as Record<string, unknown>).total === "number"
-  ) {
-    return (data.pagination as Record<string, unknown>).total as number;
-  }
-  return Array.isArray(data.data) ? (data.data as unknown[]).length : 0;
-}
+import { adminCreateActions } from "@/lib/constants/adminNav";
+import { useTRPC } from "@/lib/trpc/client";
 
 export default function AdminDashboard() {
   const { user } = useUser();
   const { statusData, isLoading, error } = useStatusData();
-  const [counts, setCounts] = useState<Record<string, number>>({});
-  const [countsLoading, setCountsLoading] = useState(true);
-
-  useEffect(() => {
-    async function fetchCounts() {
-      try {
-        const responses = await Promise.all(
-          adminCountEndpoints.map(({ url }) => fetch(url)),
-        );
-        const results = await Promise.all(
-          responses.map((r) => (r.ok ? r.json() : null)),
-        );
-        const next: Record<string, number> = {};
-        adminCountEndpoints.forEach(({ key }, i) => {
-          next[key] = extractCount(results[i]);
-        });
-        setCounts(next);
-      } catch {
-        // counts are non-critical
-      } finally {
-        setCountsLoading(false);
-      }
-    }
-    fetchCounts();
-  }, []);
+  const trpc = useTRPC();
+  const countsQuery = useQuery(trpc.admin.counts.queryOptions());
 
   return (
     <div className="space-y-10">
@@ -84,7 +49,10 @@ export default function AdminDashboard() {
         ))}
       </div>
 
-      <NavigationCards counts={counts} countsLoading={countsLoading} />
+      <NavigationCards
+        counts={countsQuery.data}
+        countsLoading={countsQuery.isPending}
+      />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <RecentActivity />

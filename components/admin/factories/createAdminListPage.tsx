@@ -4,7 +4,10 @@ import type { ReactNode } from "react";
 import { AdminListPageLayout } from "./AdminListPageLayout";
 import type { Column } from "@/components/admin/layout/adminTableTypes";
 import { useAdminList } from "@/components/admin/hooks";
-import type { UseAdminListReturn } from "@/components/admin/hooks/adminListTypes";
+import type {
+  AdminListEntity,
+  UseAdminListReturn,
+} from "@/components/admin/hooks/adminListTypes";
 
 interface ListPageHeaderConfig {
   title: string;
@@ -20,10 +23,9 @@ interface ListPageDeleteDialogConfig {
 }
 
 interface AdminListPageConfig<T extends { id: string; order?: number | null }> {
-  endpoint: string;
+  entity: AdminListEntity;
   pageSize?: number;
   enableReorder?: boolean;
-  reorderEndpoint?: string;
   itemName: string;
   deleteSuccessMessage: string;
   header: ListPageHeaderConfig;
@@ -45,10 +47,9 @@ export function createAdminListPage<
   T extends { id: string; order?: number | null },
 >(config: AdminListPageConfig<T>) {
   const {
-    endpoint,
+    entity,
     pageSize,
     enableReorder = false,
-    reorderEndpoint,
     itemName,
     deleteSuccessMessage,
     header,
@@ -65,10 +66,9 @@ export function createAdminListPage<
 
   return function AdminListPage() {
     const listContext = useAdminList<T>({
-      endpoint,
+      entity,
       pageSize,
       enableReorder,
-      reorderEndpoint,
       itemName,
       deleteSuccessMessage,
     });

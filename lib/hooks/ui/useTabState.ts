@@ -1,33 +1,13 @@
-import { useState, useEffect } from "react";
-import { getSessionItem, setSessionItem } from "@/lib/utils/storage";
-import { useMounted } from "@/lib/hooks/ui/useMounted";
-import {
-  BLOGS_LIST_TAB_STORAGE_KEY,
-  type BlogsListTab,
-} from "@/lib/constants/blogsList";
+import { parseAsStringLiteral, useQueryState } from "nuqs";
+import { BLOGS_LIST_TABS, type BlogsListTab } from "@/lib/constants/blogsList";
+
+const tabParser = parseAsStringLiteral(BLOGS_LIST_TABS).withDefault("blog");
 
 export function useTabState() {
-  const [activeTab, setActiveTab] = useState<BlogsListTab>("blog");
-  const mounted = useMounted();
-
-  useEffect(() => {
-    const storedTab = getSessionItem(
-      BLOGS_LIST_TAB_STORAGE_KEY,
-    ) as BlogsListTab | null;
-    if (storedTab === "blog" || storedTab === "certifications") {
-      setActiveTab(storedTab);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (mounted) {
-      setSessionItem(BLOGS_LIST_TAB_STORAGE_KEY, activeTab);
-    }
-  }, [activeTab, mounted]);
+  const [activeTab, setActiveTab] = useQueryState("tab", tabParser);
 
   return {
-    activeTab,
+    activeTab: activeTab as BlogsListTab,
     setActiveTab,
-    mounted,
   };
 }

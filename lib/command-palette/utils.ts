@@ -74,7 +74,13 @@ export function processProjects(
 }
 
 export function processWorkExperience(
-  experiences: ProcessedWorkExperience[],
+  experiences: Array<{
+    id: string;
+    title: string;
+    company: string;
+    date: string;
+    responsibilities: string[];
+  }>,
 ): ProcessedWorkExperience[] {
   return experiences.map((work) => {
     const rawContent = `${work.title} ${work.company} ${work.responsibilities.join(" ")}`;

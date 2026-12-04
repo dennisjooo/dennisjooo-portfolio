@@ -24,38 +24,6 @@ export const defaultAboutContent: AboutContent = [
   },
 ];
 
-function isAboutSection(value: unknown): value is ContentSection {
-  if (!value || typeof value !== "object") return false;
-  const section = value as Record<string, unknown>;
-  return (
-    typeof section.id === "string" &&
-    section.id.length > 0 &&
-    typeof section.title === "string" &&
-    typeof section.body === "string"
-  );
-}
-
-export function parseAboutSections(
-  value: unknown,
-): { ok: true; value: AboutContent } | { ok: false; error: string } {
-  if (!Array.isArray(value)) {
-    return { ok: false, error: "About sections must be an array" };
-  }
-  if (value.length < ABOUT_SECTION_MIN || value.length > ABOUT_SECTION_MAX) {
-    return {
-      ok: false,
-      error: `About sections must have between ${ABOUT_SECTION_MIN} and ${ABOUT_SECTION_MAX} items`,
-    };
-  }
-  if (!value.every(isAboutSection)) {
-    return {
-      ok: false,
-      error: "Each about section needs an id, title, and body",
-    };
-  }
-  return { ok: true, value };
-}
-
 export function resolveAboutContent(
   sections?: AboutContent | null,
 ): AboutContent {

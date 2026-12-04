@@ -5,9 +5,8 @@ import { createWorkExperienceColumns } from "@/components/admin/columns";
 import { deleteDialogDescription } from "@/components/admin/shared/deleteDialogDescription";
 
 export default createAdminListPage({
-  endpoint: "/api/work-experience",
+  entity: "workExperience",
   enableReorder: true,
-  reorderEndpoint: "/api/work-experience/reorder",
   itemName: "work experience",
   deleteSuccessMessage: "Item deleted successfully",
   disablePagination: true,

@@ -5,7 +5,7 @@ import { createAdminNewPage } from "@/components/admin/factories";
 import type { WorkExperience } from "@/lib/db/schema";
 
 export default createAdminNewPage<WorkExperience>({
-  endpoint: "/api/work-experience",
+  entity: "workExperience",
   redirectTo: "/admin/work-experience",
   itemName: "work experience",
   FormComponent: WorkExperienceForm,

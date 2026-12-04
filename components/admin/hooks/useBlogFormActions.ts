@@ -8,6 +8,7 @@ import {
   processBlogContent,
   deleteOrphanedImages,
 } from "@/lib/admin/blogContentProcessing";
+import { useTRPCClient } from "@/lib/trpc/client";
 
 interface UseBlogFormActionsOptions {
   formData: Partial<Blog>;
@@ -26,6 +27,7 @@ export function useBlogFormActions({
   setLoading,
   setPreviewing,
 }: UseBlogFormActionsOptions) {
+  const trpcClient = useTRPCClient();
   const handlePreview = useCallback(async () => {
     if (!formData.title) {
       siteToast.error("Add a title before previewing");
@@ -39,22 +41,24 @@ export function useBlogFormActions({
         pendingImages,
         { title: formData.title, slug: formData.slug ?? undefined },
       );
-      const response = await fetch("/api/blogs/preview", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...formData, blogPost: previewContent }),
+      const preview = await trpcClient.blogs.createPreview.mutate({
+        title: formData.title,
+        description: formData.description,
+        imageUrl: formData.imageUrl,
+        blogPost: previewContent,
+        date: formData.date,
+        type: formData.type,
+        links: formData.links,
+        slug: formData.slug ?? undefined,
       });
-
-      if (!response.ok) throw new Error("Failed to create preview");
-      const { data } = await response.json();
-      window.open(`/blogs/${data.slug}?preview=true`, "_blank");
+      window.open(`/blogs/${preview.slug}?preview=true`, "_blank");
     } catch (error) {
       console.error(error);
       siteToast.error("Failed to create preview");
     } finally {
       setPreviewing(false);
     }
-  }, [formData, pendingImages, setPreviewing]);
+  }, [formData, pendingImages, setPreviewing, trpcClient]);
 
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {

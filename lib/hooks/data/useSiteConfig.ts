@@ -1,44 +1,49 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useCallback } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { siteToast } from "@/lib/ui/siteToast";
+import { useTRPC, useTRPCClient } from "@/lib/trpc/client";
 import type { SiteConfig } from "@/lib/db/schema";
 
 type SiteConfigData = Omit<SiteConfig, "id" | "createdAt" | "updatedAt">;
 
 export function useSiteConfig() {
-  const [config, setConfig] = useState<SiteConfigData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const trpc = useTRPC();
+  const trpcClient = useTRPCClient();
+  const queryClient = useQueryClient();
 
-  useEffect(() => {
-    fetch("/api/site-config", { cache: "no-store" })
-      .then((res) => res.json())
-      .then((res) => {
-        const config = res.data ?? res;
-        setConfig(config as SiteConfigData);
-        setLoading(false);
-      })
-      .catch((error) => {
-        console.error("Failed to load site config:", error);
-        siteToast.error("Failed to load configuration");
-        setLoading(false);
+  const configQuery = useQuery(trpc.siteConfig.get.queryOptions());
+
+  const updateMutation = useMutation({
+    mutationFn: (updates: Partial<SiteConfigData>) =>
+      trpcClient.siteConfig.update.mutate({
+        profileImageUrl: updates.profileImageUrl ?? undefined,
+        aboutSections: updates.aboutSections ?? undefined,
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: trpc.siteConfig.get.queryKey(),
       });
-  }, []);
+    },
+  });
 
-  const updateConfig = useCallback(async (updates: Partial<SiteConfigData>) => {
-    const res = await fetch("/api/site-config", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(updates),
-    });
+  const updateConfig = useCallback(
+    async (updates: Partial<SiteConfigData>) => {
+      try {
+        return await updateMutation.mutateAsync(updates);
+      } catch (error) {
+        console.error("Failed to update site config:", error);
+        siteToast.error("Failed to save configuration");
+        throw error;
+      }
+    },
+    [updateMutation],
+  );
 
-    if (!res.ok) {
-      throw new Error("Failed to update site config");
-    }
-
-    setConfig((prev) => (prev ? { ...prev, ...updates } : prev));
-    return res;
-  }, []);
-
-  return { config, loading, updateConfig };
+  return {
+    config: configQuery.data ?? null,
+    loading: configQuery.isPending,
+    updateConfig,
+  };
 }

@@ -1,9 +1,11 @@
 "use client";
 
 import { ThemeProvider } from "next-themes";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 import type { ReactNode } from "react";
 import { SiteToaster } from "@/components/shared/feedback/SiteToaster";
 import { LoadingProvider } from "@/components/loader/LoadingProvider";
+import { TRPCReactProvider } from "@/lib/trpc/client";
 
 type ProvidersProps = {
   children: ReactNode;
@@ -17,8 +19,12 @@ export function Providers({ children }: ProvidersProps) {
       enableSystem
       disableTransitionOnChange
     >
-      <LoadingProvider>{children}</LoadingProvider>
-      <SiteToaster />
+      <NuqsAdapter>
+        <TRPCReactProvider>
+          <LoadingProvider>{children}</LoadingProvider>
+          <SiteToaster />
+        </TRPCReactProvider>
+      </NuqsAdapter>
     </ThemeProvider>
   );
 }

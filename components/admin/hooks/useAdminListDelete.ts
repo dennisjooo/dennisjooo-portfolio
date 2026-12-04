@@ -2,22 +2,23 @@
 
 import { useState, useCallback } from "react";
 import { siteToast } from "@/lib/ui/siteToast";
+import { useTRPCClient } from "@/lib/trpc/client";
+import { deleteAdminItem, type AdminListEntity } from "./adminEntities";
 
 interface UseAdminListDeleteOptions {
-  endpoint: string;
+  entity: AdminListEntity;
   itemName: string;
   deleteSuccessMessage?: string;
-  currentPageRef: React.RefObject<number>;
-  fetchItems: (page: number, showLoading?: boolean) => Promise<void>;
+  refresh: () => Promise<void>;
 }
 
 export function useAdminListDelete({
-  endpoint,
+  entity,
   itemName,
   deleteSuccessMessage,
-  currentPageRef,
-  fetchItems,
+  refresh,
 }: UseAdminListDeleteOptions) {
+  const trpcClient = useTRPCClient();
   const [deleteDialog, setDeleteDialog] = useState({
     open: false,
     id: null as string | null,
@@ -40,26 +41,22 @@ export function useAdminListDelete({
     setDeleteDialog((prev) => ({ ...prev, loading: true }));
 
     try {
-      const res = await fetch(`${endpoint}/${id}`, { method: "DELETE" });
-      if (res.ok) {
-        fetchItems(currentPageRef.current);
-        siteToast.success(successMsg);
-      } else {
-        siteToast.error("Failed to delete");
-      }
+      await deleteAdminItem(trpcClient, entity, id);
+      await refresh();
+      siteToast.success(successMsg);
     } catch (error) {
       console.error("Error deleting:", error);
-      siteToast.error("Something went wrong");
+      siteToast.error("Failed to delete");
     } finally {
       setDeleteDialog({ open: false, id: null, loading: false });
     }
   }, [
     deleteDialog,
-    endpoint,
-    fetchItems,
     deleteSuccessMessage,
+    entity,
     itemName,
-    currentPageRef,
+    refresh,
+    trpcClient,
   ]);
 
   const cancelDelete = useCallback(() => {
@@ -79,17 +76,20 @@ export function useAdminListDelete({
       setDeleteDialog((prev) => ({ ...prev, loading: true }));
 
       try {
-        const deletePromises = Array.from(selectedIds).map((id) =>
-          fetch(`${endpoint}/${id}`, { method: "DELETE" }),
+        const results = await Promise.allSettled(
+          Array.from(selectedIds).map((id) =>
+            deleteAdminItem(trpcClient, entity, id),
+          ),
         );
-        const results = await Promise.all(deletePromises);
-        const successCount = results.filter((r) => r.ok).length;
+        const successCount = results.filter(
+          (r) => r.status === "fulfilled",
+        ).length;
 
         if (successCount > 0) {
           siteToast.success(
             `${successCount} ${itemName}${successCount > 1 ? "s" : ""} deleted`,
           );
-          fetchItems(currentPageRef.current);
+          await refresh();
         }
         if (successCount < selectedIds.size) {
           siteToast.error(
@@ -105,7 +105,7 @@ export function useAdminListDelete({
         clearSelection();
       }
     },
-    [endpoint, fetchItems, itemName, currentPageRef],
+    [entity, itemName, refresh, trpcClient],
   );
 
   return {

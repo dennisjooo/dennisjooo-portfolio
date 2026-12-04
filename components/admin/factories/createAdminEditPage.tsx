@@ -3,9 +3,10 @@
 import { use } from "react";
 import { AdminFormLayout, LoadingSpinner } from "@/components/admin/shared";
 import { useAdminForm } from "@/components/admin/hooks";
+import type { AdminListEntity } from "@/components/admin/hooks/adminListTypes";
 
 interface EditPageConfig<T> {
-  endpoint: string;
+  entity: AdminListEntity;
   redirectTo: string;
   itemName: string;
   FormComponent: React.ComponentType<{
@@ -16,12 +17,12 @@ interface EditPageConfig<T> {
 }
 
 export function createAdminEditPage<T>(config: EditPageConfig<T>) {
-  const { endpoint, redirectTo, itemName, FormComponent, title } = config;
+  const { entity, redirectTo, itemName, FormComponent, title } = config;
 
   return function EditPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = use(params);
     const { data, loading, handleSubmit } = useAdminForm<T>({
-      endpoint,
+      entity,
       id,
       redirectTo,
       itemName,

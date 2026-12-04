@@ -54,7 +54,9 @@ export function BlogsTabs({
 
       <TabSwitcher
         activeTab={activeTab}
-        onTabChange={setActiveTab}
+        onTabChange={(tab) => {
+          void setActiveTab(tab);
+        }}
         tabs={BLOGS_LIST_TABS}
       />
 

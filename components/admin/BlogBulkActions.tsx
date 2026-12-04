@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { siteToast } from "@/lib/ui/siteToast";
 import { TrashIcon } from "@heroicons/react/24/outline";
 import { BLOG_STATUS_LABELS } from "@/lib/constants/blogStatus";
 import { BLOG_STATUSES } from "@/lib/types/blog";
+import { useTRPCClient } from "@/lib/trpc/client";
 
 interface BlogBulkActionsProps {
   selectedIds: Set<string>;
@@ -19,11 +21,42 @@ export function BlogBulkActions({
   onComplete,
   onClearSelection,
 }: BlogBulkActionsProps) {
+  const trpcClient = useTRPCClient();
   const [bulkStatus, setBulkStatus] = useState("");
   const [bulkPublishAt, setBulkPublishAt] = useState("");
-  const [bulkUpdating, setBulkUpdating] = useState(false);
 
-  const handleBulkStatusUpdate = async () => {
+  const updateMutation = useMutation({
+    mutationFn: () =>
+      trpcClient.blogs.updateManyStatus.mutate({
+        ids: Array.from(selectedIds),
+        status: bulkStatus as (typeof BLOG_STATUSES)[number],
+        publishAt: bulkStatus === "scheduled" ? bulkPublishAt : null,
+      }),
+    onSuccess: async (result) => {
+      if (result.updated > 0) {
+        siteToast.success(
+          `${result.updated} blog${result.updated > 1 ? "s" : ""} updated`,
+        );
+        await onComplete();
+      }
+      if (result.updated < selectedIds.size) {
+        siteToast.error(
+          `${selectedIds.size - result.updated} failed to update`,
+        );
+      }
+    },
+    onError: (error) => {
+      console.error("Bulk status update error:", error);
+      siteToast.error("Something went wrong");
+    },
+    onSettled: () => {
+      setBulkStatus("");
+      setBulkPublishAt("");
+      onClearSelection();
+    },
+  });
+
+  const handleBulkStatusUpdate = () => {
     if (selectedIds.size === 0) return;
     if (!bulkStatus) {
       siteToast.error("Select a status to apply");
@@ -33,43 +66,7 @@ export function BlogBulkActions({
       siteToast.error("Pick a publish date for scheduled posts");
       return;
     }
-
-    setBulkUpdating(true);
-    try {
-      const payload =
-        bulkStatus === "scheduled"
-          ? { status: bulkStatus, publishAt: bulkPublishAt }
-          : { status: bulkStatus, publishAt: null };
-
-      const updatePromises = Array.from(selectedIds).map((id) =>
-        fetch(`/api/blogs/${id}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        }),
-      );
-
-      const results = await Promise.all(updatePromises);
-      const successCount = results.filter((r) => r.ok).length;
-
-      if (successCount > 0) {
-        siteToast.success(
-          `${successCount} blog${successCount > 1 ? "s" : ""} updated`,
-        );
-        await onComplete();
-      }
-      if (successCount < selectedIds.size) {
-        siteToast.error(`${selectedIds.size - successCount} failed to update`);
-      }
-    } catch (error) {
-      console.error("Bulk status update error:", error);
-      siteToast.error("Something went wrong");
-    } finally {
-      setBulkUpdating(false);
-      setBulkStatus("");
-      setBulkPublishAt("");
-      onClearSelection();
-    }
+    updateMutation.mutate();
   };
 
   if (selectedIds.size === 0) return null;
@@ -101,10 +98,10 @@ export function BlogBulkActions({
         <button
           type="button"
           onClick={handleBulkStatusUpdate}
-          disabled={bulkUpdating}
+          disabled={updateMutation.isPending}
           className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-foreground/5 disabled:opacity-50"
         >
-          {bulkUpdating ? "Updating..." : "Update Status"}
+          {updateMutation.isPending ? "Updating..." : "Update Status"}
         </button>
       </div>
       <button

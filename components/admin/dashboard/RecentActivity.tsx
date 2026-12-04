@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import {
   DocumentTextIcon,
   BriefcaseIcon,
@@ -9,18 +9,13 @@ import {
   LinkIcon,
 } from "@heroicons/react/24/outline";
 import { formatRelativeTime } from "@/lib/utils/relativeTime";
+import { useTRPC } from "@/lib/trpc/client";
 
-interface ActivityItem {
-  id: string;
-  title: string;
-  type: "blog" | "project" | "contact" | "work-experience" | "certification";
-  href: string;
-  updatedAt: string;
-  meta?: string;
-}
+type ActivityType =
+  "blog" | "project" | "contact" | "work-experience" | "certification";
 
 const typeConfig: Record<
-  ActivityItem["type"],
+  ActivityType,
   { icon: typeof DocumentTextIcon; label: string; color: string }
 > = {
   blog: { icon: DocumentTextIcon, label: "Blog", color: "text-accent" },
@@ -56,23 +51,10 @@ function SkeletonRow() {
 }
 
 export function RecentActivity() {
-  const [items, setItems] = useState<ActivityItem[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function fetchActivity() {
-      try {
-        const res = await fetch("/api/admin/recent-activity");
-        if (!res.ok) return;
-        const data = await res.json();
-        setItems(data.data ?? []);
-      } catch {
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchActivity();
-  }, []);
+  const trpc = useTRPC();
+  const activityQuery = useQuery(trpc.admin.recentActivity.queryOptions());
+  const items = activityQuery.data ?? [];
+  const loading = activityQuery.isPending;
 
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-card">

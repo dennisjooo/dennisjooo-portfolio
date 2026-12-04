@@ -11,7 +11,7 @@ import {
 } from "@/components/admin/shared/deleteDialogDescription";
 
 export default createAdminListPage<Blog>({
-  endpoint: "/api/blogs",
+  entity: "blogs",
   pageSize: 10,
   itemName: "blog",
   deleteSuccessMessage: "Blog deleted successfully",
