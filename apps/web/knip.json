@@ -1,0 +1,36 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "ignoreExportsUsedInFile": true,
+  "entry": ["scripts/**/*.{ts,mjs}"],
+  "next": {
+    "entry": [
+      "next.config.{js,ts,mjs,cjs}",
+      "{app,pages}/**/*.{js,jsx,ts,tsx}",
+      "proxy.{js,ts}",
+      "middleware.{js,ts}",
+      "instrumentation.{js,ts}"
+    ]
+  },
+  "project": [
+    "app/**/*.{ts,tsx}",
+    "components/**/*.{ts,tsx}",
+    "lib/**/*.{ts,tsx}",
+    "proxy.{ts,js}",
+    "scripts/**/*.{ts,tsx,mjs,js}",
+    "config/**/*.ts",
+    "server/**/*.ts",
+    "instrumentation*.ts",
+    "data-access/**/*.ts",
+    "domain/**/*.ts",
+    "schemas/**/*.ts"
+  ],
+  "ignore": ["scripts/export-favicon.tsx"],
+  "ignoreDependencies": [
+    "@tailwindcss/typography",
+    "tailwind-scrollbar",
+    "tailwindcss",
+    "tw-animate-css",
+    "image-size"
+  ],
+  "exclude": ["exports", "types"]
+}

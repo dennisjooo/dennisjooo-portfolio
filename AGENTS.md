@@ -2,13 +2,16 @@
 
 This document is the source of truth for design direction, technical patterns, and durable agent memory for the Dennis Jonathan Portfolio.
 
+The repo is a Turborepo + pnpm monorepo. Code paths in this file are relative to `apps/web/`.
+
 ## 1. Core Aesthetic: Cool ink on paper
 
-The site is austere editorial greyscale: type and hairlines on paper, not posters, glass, or shaders. Locked in [`design.md`](design.md) and [`app/styles/tokens.css`](app/styles/tokens.css).
+The site is austere editorial greyscale: type and hairlines on paper, not posters, glass, or shaders. Locked in [`design.md`](design.md) and [`app/styles/tokens.css`](apps/web/app/styles/tokens.css).
 
 - **Keywords:** Editorial, austere, greyscale, hairline, restrained.
 - **Vibe:** Cool ink on paper.
-- **Texture:** None on the site. No noise overlays, grain, mix-blend, glow, or glass.
+- **Texture:** None on the site. No noise overlays, grain, mix-blend, or glow; the floating header's blur is the one exception.
+- **Corners:** Square everywhere (one rule in `app/globals.css`), except `rounded-full`.
 - **Direction:** Geist on near-white paper; light-mode ink is true black (`#000`). Admin shares the same tokens at higher density.
 
 ## 2. Typography Strategy
@@ -63,17 +66,22 @@ The site uses a vertical stacking context to create depth.
 
 ### Animation Policy
 
-- **CSS keyframes:** Small fades (`animate-fade-in*` in `app/styles/animations.css`, `animate-skill-row-in` in Tailwind config). The hero itself stays still.
+- **CSS keyframes:** Small fades (`animate-fade-in*` in `app/styles/animations.css`, `animate-skill-row-in` in `app/globals.css` `@theme`). The hero itself stays still.
 - **Framer Motion:** Section entrances, card hovers, and micro-interactions. Import `m` and shared variants from `@/components/motion` (`LazyMotion`); use `useMotionSafe` / `useInViewReveal` so reduced motion is respected.
 - **GSAP:** Scroll-driven effects only (hero peel, About pin/scrub). About scroll distance scales with CMS section count via `lib/constants/aboutScroll.ts`.
 - **Page transitions:** Opacity crossfade (`PageTransition`), off under reduced motion; avoid wipe-up plus fade combinations.
+
+### Shots
+
+- **Routes:** `/shots` and `/shots/[id]` in `app/(shots)/`, under the shared floating header (`ShotsShell`). Admin lives at `/admin/shots`, built on the same admin list factory as other entities.
+- **Photo viewer:** Blogs, the markdown preview and shots share `PhotoPreviewProvider` (react-photo-view). Keep it outside swipe handlers, because portal events bubble through React.
 
 ## 4. Component Guidelines
 
 ### Navbar
 
-- **Floating paper bar:** Centered compact bar (`top-4`), DJ mark, command trigger, theme toggle. No glass, no noise, no section-link row (palette + mobile menu cover that).
-- **States:** Transparent on the hero; hairline + paper fill after scroll. DJ disc fills with ink when the bar is filled. Past the hero it hides on scroll down and returns on scroll up (`/` and `/blogs*`).
+- **Shared floating header:** `NavbarClient` serves portfolio and shots (rendered by `PublicShell` and `ShotsShell`). Centered, `max-w-2xl`, `h-11`, bordered, `bg-card/85` with backdrop blur; DJ mark (links home), gallery sort on `/shots`, command trigger, theme toggle. No section-link row (palette + mobile menu cover that).
+- **States:** Past the hero it hides on scroll down (`inert`) and returns on scroll up (`/`, `/blogs*`, `/shots*`).
 
 ### Section Headers
 
@@ -98,15 +106,15 @@ The site uses a vertical stacking context to create depth.
 ## 5. Technical Stack
 
 - **Framework:** Next.js 16 (App Router)
-- **Package / folder:** npm name `profile-page`, workspace folder `portfolio`
-- **Styling:** Tailwind CSS with semantic tokens (`bg-background`, `text-foreground`, etc.)
+- **Package / folder:** root `profile-page` (Turborepo, pnpm), Next app `web` in `apps/web`, workspace folder `portfolio`
+- **Styling:** Tailwind CSS 4 (CSS `@theme` in `app/globals.css`) with semantic tokens (`bg-background`, `text-foreground`, etc.)
 - **Motion:** GSAP + Framer Motion + Lenis
 - **Fonts:** the `geist` package via `app/fonts.ts` (Geist Sans, Geist Mono, Geist Serif; Serif is not on Google Fonts). Tailwind maps `font-sans` / `font-mono` / `font-serif` to `--font-geist-sans` / `--font-geist-mono` / `--font-geist-serif`. The favicon, apple icon and OG images use Geist Serif too, from a TTF copy in `lib/og/fonts/` loaded by `lib/og/serifFont.ts` (next/og cannot read woff2)
 - **Auth / data:** Clerk, Neon Postgres, Drizzle ORM, Cloudflare R2 for media
 - **Blob paths:** blog media under `blog/{slug}/`, work logos under `work/`, certificates under `certifications/` (`lib/utils/blobPaths.ts`). Public R2/Blob SVGs are proxied through `/api/blob-media` via `publicImageSrc`
-- **Auth boundary:** `proxy.ts` (Clerk) protects `/admin`; write API routes call `requireAuth`
+- **Auth boundary:** `proxy.ts` (Clerk) protects `/admin` and sends the nonce CSP on `/admin` and `/shots`; write API routes call `requireAuth`. Every Clerk user is an admin, so Clerk sign-ups must stay Restricted
 - **Build pipeline:** `bump-version.mjs` → `generate-site-files` → `next build`; date-based versioning
-- **Hygiene:** `npm run check` runs lint, format:check, and knip. There is no test suite
+- **Hygiene:** `pnpm check` runs lint, typecheck, knip, and format:check. There is no test suite
 - **Analytics:** Vercel Analytics and Speed Insights gated on `VERCEL=1`
 
 ## 6. Domain Vocabulary
@@ -135,6 +143,10 @@ The same content entity uses different names by layer. Use this table when namin
 | `lib/api/`       | Route helpers and CRUD / list / reorder factories                                |
 | `lib/hooks/`     | Client hooks, grouped by `data`, `domain`, `nav`, `scroll`, `ui`                 |
 
+Shots keep their own layers: `schemas/` (zod contracts), `domain/` (service and repository types), `data-access/` (raw `pg` on the `shot_log` schema, created on first connect), `server/` (tRPC, uploads, logging) and `config/` (env and limits). New table and column names are full snake_case.
+
+All media shares one R2 bucket: `shots/`, `blog/`, `certifications/`, `work/` and `profile/`. Shot deletes only accept keys under `shots/`.
+
 ## 8. Icon Libraries
 
 - `@heroicons/react` — Admin UI, plus a few public spots (certification card, preview banner)
@@ -153,7 +165,7 @@ The same content entity uses different names by layer. Use this table when namin
 - Split substantial changes into smaller, logical commits when asked
 - Extend existing UI patterns rather than wholesale redesigns; revert or iterate when a design direction is rejected
 - Deslop branches: remove AI comments, defensive code, and style drift
-- Run `npm run check` as ongoing hygiene before commits
+- Run `pnpm check` as ongoing hygiene before commits
 - Unified SSR flashing loader for initial page load, not a separate 0→100% client progress bar
 - Only create git commits when explicitly asked
 - Keep code diffs minimal and focused; do not add unrelated changes

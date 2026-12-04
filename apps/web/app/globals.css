@@ -1,0 +1,248 @@
+/* Hallmark · shape: Peel stack · genre: editorial · theme: brand · redesign: full
+ * paper: oklch(98.2% 0 0) · ink: oklch(0% 0 0) · accent: oklch(32% 0 0) · display: Geist Serif · body: Geist Sans · hero: Settled · nav: edge-aligned · footer: mast · signature: name lockup over the peel
+ * axes: light/roman-serif/neutral · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: H, name competed with a shader; led with Geist Serif on paper */
+/* Hallmark · waive 22 · greyscale brand lock · ink and paper at zero chroma */
+/* Hallmark · waive 6b · no hire control on the first screen · the page never had a hero action */
+/* Hallmark · dropped hero typing lines and scroll cue · 58 names the still lockup */
+/* base.css sits under Tailwind's preflight, so preflight and utilities win over it. */
+@layer theme, legacy, base, components, utilities;
+
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./styles/tokens.css";
+@import "./styles/base.css" layer(legacy);
+
+@plugin "@tailwindcss/typography";
+@plugin "tailwind-scrollbar" {
+  nocompatible: true;
+}
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * `inline` makes utilities use these values directly, so same-named variables in
+ * tokens.css (--color-muted, --text-sm, --ease-out, ...) do not override them.
+ */
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+  --font-serif: var(--font-geist-serif), serif;
+
+  --text-xs: 0.75rem;
+  --text-xs--line-height: calc(1 / 0.75);
+  --text-sm: 0.875rem;
+  --text-sm--line-height: calc(1.25 / 0.875);
+  --text-lg: 1.125rem;
+  --text-lg--line-height: calc(1.75 / 1.125);
+  --text-xl: 1.25rem;
+  --text-xl--line-height: calc(1.75 / 1.25);
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: calc(2 / 1.5);
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: calc(2.25 / 1.875);
+
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --animate-scale-x-in: scale-x-in 0.8s ease-out forwards;
+  --animate-skill-row-in: skill-row-in 200ms ease-out both;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scale-x-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes skill-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Square corners everywhere, third-party widgets included. Circles stay round. */
+*:not(.rounded-full),
+*:not(.rounded-full)::before,
+*:not(.rounded-full)::after {
+  border-radius: 0 !important;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground;
+    transition:
+      background-color var(--dur-short) var(--ease-out),
+      color var(--dur-short) var(--ease-out);
+  }
+}
+
+@utility text-display {
+  @apply text-foreground;
+}
+
+@utility progress-bar-fill {
+  @apply h-full w-full bg-foreground;
+}
+
+@utility code-copy-btn {
+  @apply flex items-center space-x-1 rounded-sm border border-border bg-secondary px-2 py-1 text-xs text-muted-foreground transition-colors duration-200 hover:border-foreground/40 hover:bg-muted hover:text-foreground;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* Unlayered so these can override Sonner's own unlayered styles. */
+.site-toast {
+  box-shadow:
+    inset 0 0 0 1px var(--border),
+    0 10px 15px -3px rgb(0 0 0 / 0.08);
+}
+
+.dark .site-toast {
+  box-shadow:
+    inset 0 0 0 1px var(--border),
+    0 10px 15px -3px rgb(0 0 0 / 0.35);
+}
+
+.site-toast:not(.site-toast--editorial) [data-title] {
+  @apply font-sans text-sm leading-snug font-medium;
+  color: var(--foreground) !important;
+}
+
+.site-toast--editorial [data-content] {
+  @apply w-full gap-0;
+}
+
+.site-toast--editorial [data-title] {
+  @apply pb-1.5 font-sans text-xs font-semibold;
+  color: var(--muted-foreground) !important;
+}
+
+.site-toast--editorial [data-description] {
+  @apply border-t border-border pt-2 font-sans text-[15px] leading-snug font-medium;
+  color: var(--foreground) !important;
+}
+
+.site-toast--playful [data-description] {
+  @apply font-serif text-base leading-snug font-normal;
+  color: var(--foreground) !important;
+}
+
+.article-dropcap {
+  float: left;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 0.72;
+  padding-top: 0.08em;
+  margin-right: 0.04em;
+  margin-bottom: -0.06em;
+  color: var(--foreground);
+  white-space: nowrap;
+}
+
+.article-dropcap[data-joined] {
+  margin-right: 0.07em;
+}
+
+.article-dropcap[data-length="1"] {
+  font-size: 3.5em;
+}
+
+.article-dropcap[data-length="2"] {
+  font-size: 2.45em;
+  letter-spacing: -0.02em;
+}
+
+.article-dropcap[data-length="3"],
+.article-dropcap[data-length="4"] {
+  font-size: 2.05em;
+  letter-spacing: -0.03em;
+  line-height: 0.82;
+  padding-top: 0.12em;
+  margin-right: 0.08em;
+}
+
+.below-fold-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100vh;
+}
+
+@layer utilities {
+  .label-mono {
+    @apply font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase;
+  }
+
+  @media (min-width: 64rem) {
+    .shot-photo-box {
+      height: auto;
+      max-height: var(--shot-frame-h);
+      min-height: 0;
+      flex: 0 0 auto;
+      width: min(
+        calc(100% - 18rem - 2rem),
+        calc(var(--shot-frame-h) * var(--shot-w) / var(--shot-h))
+      );
+      aspect-ratio: var(--shot-w) / var(--shot-h);
+    }
+  }
+
+  .shot-caption {
+    opacity: 0;
+    transition: opacity var(--dur-short) var(--ease-out);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shot-caption {
+      transition: none;
+    }
+  }
+
+  [data-shot-ready] .shot-caption {
+    opacity: 1;
+  }
+}

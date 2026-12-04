@@ -1,0 +1,235 @@
+"use client";
+
+import * as React from "react";
+import { type DialogProps } from "@radix-ui/react-dialog";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import * as VisuallyHidden from "@radix-ui/react-visually-hidden";
+import { Command as CommandPrimitive } from "cmdk";
+import { Search, Command as CommandIcon, X } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+
+const Command = React.forwardRef<
+  React.ElementRef<typeof CommandPrimitive>,
+  React.ComponentPropsWithoutRef<typeof CommandPrimitive>
+>(({ className, ...props }, ref) => (
+  <CommandPrimitive
+    ref={ref}
+    className={cn(
+      "flex h-full w-full flex-col overflow-hidden rounded-sm bg-popover text-popover-foreground",
+      className,
+    )}
+    {...props}
+  />
+));
+Command.displayName = CommandPrimitive.displayName;
+
+const CommandDialog = ({
+  children,
+  onOpenChange,
+  open,
+  ...props
+}: DialogProps) => {
+  const handleClose = () => {
+    onOpenChange?.(false);
+  };
+
+  React.useEffect(() => {
+    if (!open) return;
+    window.portfolioLenis?.stop();
+    return () => {
+      window.portfolioLenis?.start();
+    };
+  }, [open]);
+
+  return (
+    <DialogPrimitive.Root
+      modal={false}
+      open={open}
+      onOpenChange={onOpenChange}
+      {...props}
+    >
+      <DialogPrimitive.Portal>
+        {/* Radix renders no Overlay for a non-modal dialog. */}
+        <div
+          aria-hidden
+          className="fixed inset-0 z-50 animate-in bg-black/60 backdrop-blur-sm fade-in-0"
+          onWheel={(event) => event.preventDefault()}
+          onTouchMove={(event) => event.preventDefault()}
+        />
+
+        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center">
+          <DialogPrimitive.Content
+            data-lenis-prevent
+            onCloseAutoFocus={(event) => event.preventDefault()}
+            className="pointer-events-auto mx-4 w-full max-w-xl rounded-sm border border-border bg-background p-0 duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+          >
+            <VisuallyHidden.Root asChild>
+              <DialogPrimitive.Title>Command Palette</DialogPrimitive.Title>
+            </VisuallyHidden.Root>
+
+            <div className="flex items-center justify-between px-4 pt-4 pb-2">
+              <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
+                <CommandIcon className="h-3.5 w-3.5" />
+                <span>Command Palette</span>
+              </div>
+              <button
+                onClick={handleClose}
+                tabIndex={-1}
+                className="pointer-events-auto hidden h-5 cursor-pointer items-center gap-1 rounded border bg-muted/50 px-1.5 font-mono text-xs font-medium text-muted-foreground transition-colors select-none hover:bg-muted hover:text-foreground sm:flex"
+              >
+                <span className="text-xs">Esc</span>
+              </button>
+            </div>
+
+            <Command className="[&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-input-wrapper]_svg]:h-5 [&_[cmdk-input-wrapper]_svg]:w-5 [&_[cmdk-item]_svg]:h-4 [&_[cmdk-item]_svg]:w-4 **:[[cmdk-group-heading]]:px-3 **:[[cmdk-group-heading]]:py-2 **:[[cmdk-group-heading]]:font-sans **:[[cmdk-group-heading]]:text-xs **:[[cmdk-group-heading]]:text-muted-foreground **:[[cmdk-group]]:px-2 **:[[cmdk-input]]:h-12 **:[[cmdk-item]]:px-3 **:[[cmdk-item]]:py-2.5">
+              {children}
+            </Command>
+
+            <div className="absolute inset-x-0 bottom-0 h-px bg-border" />
+          </DialogPrimitive.Content>
+        </div>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
+  );
+};
+
+const CommandInput = React.forwardRef<
+  React.ElementRef<typeof CommandPrimitive.Input>,
+  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Input>
+>(({ className, value, onValueChange, ...props }, ref) => {
+  const hasValue = value !== undefined && String(value).length > 0;
+
+  return (
+    <div
+      className="flex items-center border-b border-border/30 px-4"
+      cmdk-input-wrapper=""
+    >
+      <Search className="mr-3 h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />
+      <CommandPrimitive.Input
+        ref={ref}
+        value={value}
+        onValueChange={onValueChange}
+        className={cn(
+          "flex h-11 w-full bg-transparent py-3 font-sans text-sm font-normal outline-hidden placeholder:text-muted-foreground/50 disabled:cursor-not-allowed disabled:opacity-50",
+          className,
+        )}
+        {...props}
+      />
+      {hasValue && onValueChange ? (
+        <button
+          type="button"
+          onClick={() => onValueChange("")}
+          aria-label="Clear search"
+          className="ml-2 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      ) : null}
+    </div>
+  );
+});
+
+CommandInput.displayName = CommandPrimitive.Input.displayName;
+
+const CommandList = React.forwardRef<
+  React.ElementRef<typeof CommandPrimitive.List>,
+  React.ComponentPropsWithoutRef<typeof CommandPrimitive.List>
+>(({ className, ...props }, ref) => (
+  <CommandPrimitive.List
+    ref={ref}
+    className={cn("max-h-[300px] overflow-x-hidden overflow-y-auto", className)}
+    {...props}
+  />
+));
+
+CommandList.displayName = CommandPrimitive.List.displayName;
+
+const CommandEmpty = React.forwardRef<
+  React.ElementRef<typeof CommandPrimitive.Empty>,
+  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Empty>
+>((props, ref) => (
+  <CommandPrimitive.Empty
+    ref={ref}
+    className="py-6 text-center text-sm"
+    {...props}
+  />
+));
+
+CommandEmpty.displayName = CommandPrimitive.Empty.displayName;
+
+const CommandGroup = React.forwardRef<
+  React.ElementRef<typeof CommandPrimitive.Group>,
+  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Group>
+>(({ className, ...props }, ref) => (
+  <CommandPrimitive.Group
+    ref={ref}
+    className={cn(
+      "overflow-hidden p-1.5 text-foreground **:[[cmdk-group-heading]]:px-3 **:[[cmdk-group-heading]]:py-2 **:[[cmdk-group-heading]]:font-sans **:[[cmdk-group-heading]]:text-xs **:[[cmdk-group-heading]]:text-muted-foreground",
+      className,
+    )}
+    {...props}
+  />
+));
+
+CommandGroup.displayName = CommandPrimitive.Group.displayName;
+
+const CommandSeparator = React.forwardRef<
+  React.ElementRef<typeof CommandPrimitive.Separator>,
+  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Separator>
+>(({ className, ...props }, ref) => (
+  <CommandPrimitive.Separator
+    ref={ref}
+    className={cn("-mx-1 h-px bg-border", className)}
+    {...props}
+  />
+));
+CommandSeparator.displayName = CommandPrimitive.Separator.displayName;
+
+const CommandItem = React.forwardRef<
+  React.ElementRef<typeof CommandPrimitive.Item>,
+  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Item>
+>(({ className, ...props }, ref) => (
+  <CommandPrimitive.Item
+    ref={ref}
+    className={cn(
+      "relative flex cursor-pointer items-center gap-3 rounded-sm px-3 py-2.5 text-sm outline-hidden transition-colors duration-200 select-none",
+      "data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
+      "data-[selected=true]:bg-accent/15 data-[selected=true]:text-foreground",
+      "hover:bg-muted/50",
+      "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground [&_svg]:data-[selected=true]:text-accent",
+      className,
+    )}
+    {...props}
+  />
+));
+
+CommandItem.displayName = CommandPrimitive.Item.displayName;
+
+const CommandShortcut = ({
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLSpanElement>) => {
+  return (
+    <span
+      className={cn(
+        "ml-auto font-sans text-xs text-muted-foreground",
+        className,
+      )}
+      {...props}
+    />
+  );
+};
+CommandShortcut.displayName = "CommandShortcut";
+
+export {
+  Command,
+  CommandDialog,
+  CommandInput,
+  CommandList,
+  CommandEmpty,
+  CommandGroup,
+  CommandItem,
+  CommandShortcut,
+  CommandSeparator,
+};

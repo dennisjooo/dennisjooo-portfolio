@@ -3,6 +3,9 @@ node_modules
 out
 .vercel
 coverage
-package-lock.json
+pnpm-lock.yaml
+.turbo
+shot-log
+drafts
 public
 .hallmark

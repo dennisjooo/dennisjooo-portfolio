@@ -13,6 +13,7 @@ This project is a responsive and interactive portfolio website showcasing Dennis
 - Interactive components like a skill cloud and project cards
 - Smooth scrolling and animations
 - Dynamic content loading for projects and certifications
+- Photo gallery at `/shots`, managed from the same admin at `/admin/shots`
 
 ## Technologies Used
 
@@ -22,8 +23,10 @@ This project is a responsive and interactive portfolio website showcasing Dennis
 - Tailwind CSS
 - Framer Motion for animations
 - GSAP + Lenis for scroll-driven effects
-- Clerk for authentication
-- Drizzle ORM + Neon PostgreSQL
+- Clerk for authentication (every Clerk user is an admin, so keep sign-ups Restricted)
+- Drizzle ORM + Neon PostgreSQL (`public`), plus the shot tables in the `shot_log` schema
+- tRPC for the shot and admin APIs
+- Turborepo + pnpm monorepo, with the app in `apps/web`
 - Cloudflare R2 for media storage
 - KaTeX, Mermaid, and react-markdown for rich blog content
 
@@ -38,30 +41,25 @@ This project is a responsive and interactive portfolio website showcasing Dennis
    cd portfolio-page
    ```
 
-2. Copy `.env.example` to `.env.local` and fill in Clerk, Neon, and R2 values.
+2. Copy `apps/web/.env.example` to `apps/web/.env.local` and fill in Clerk, Neon, and R2 values.
 
 3. Install dependencies:
 
    ```
-   npm install
-   ```
-
-   or
-
-   ```
-   yarn install
+   pnpm install
    ```
 
 4. Run the development server:
 
    ```
-   npm run dev
-   ```
-
-   or
-
-   ```
-   yarn dev
+   pnpm dev
    ```
 
 5. Open [http://localhost:3000](http://localhost:3000) in your browser to view the website.
+
+## Deployment
+
+- Set the Vercel project's Root Directory to `apps/web`.
+- Copy the variables in `apps/web/.env.example` into the project.
+- Add a CORS rule on the R2 bucket allowing `PUT` with the `content-type` header from the site's origin.
+- Restrict sign-ups in Clerk.

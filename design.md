@@ -11,7 +11,7 @@ The locked system. Every Hallmark run reads this first and pages share it. Chang
 
 ## Tokens
 
-`app/styles/tokens.css` is the source of truth. Tailwind utilities keep the existing names (`bg-background`, `text-foreground`). Hallmark roles map onto them:
+`apps/web/app/styles/tokens.css` is the source of truth. Tailwind utilities keep the existing names (`bg-background`, `text-foreground`). Hallmark roles map onto them:
 
 ```css
 :root {
@@ -52,4 +52,4 @@ The spacing scale, the type scale, the easings and the durations live in `tokens
 
 ## Exports
 
-`app/styles/tokens.css` in this project. Hallmark roles alias the HSL `--background` / `--foreground` sheet Tailwind already uses.
+`apps/web/app/styles/tokens.css` in this project. Hallmark roles alias the HSL `--background` / `--foreground` sheet Tailwind already uses.
