@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { isPublicVercelBlobUrl } from "@/lib/utils/blobUrls";
+import { isPublicObjectUrl } from "@/lib/utils/blobUrls";
 import { isSvgImageSrc } from "@/lib/utils/imageSrc";
 
 export async function GET(request: Request) {
   const url = new URL(request.url).searchParams.get("url");
-  if (!url || !isPublicVercelBlobUrl(url) || !isSvgImageSrc(url)) {
+  if (!url || !isPublicObjectUrl(url) || !isSvgImageSrc(url)) {
     return NextResponse.json({ error: "Invalid url" }, { status: 400 });
   }
 

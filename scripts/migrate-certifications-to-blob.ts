@@ -1,6 +1,6 @@
 /**
- * Copy certification files from public Google Drive links into Vercel Blob
- * and point each row's `link` at the Blob URL.
+ * Copy certification files from public Google Drive links into R2
+ * and point each row's `link` at the public object URL.
  *
  * Folders with more than one file are stored as `certificates.zip`
  * plus the individual PDFs under `certifications/{id}/`.
@@ -11,17 +11,17 @@
  *
  * Required environment variables (in .env.local):
  *   - DATABASE_URL
- *   - BLOB_READ_WRITE_TOKEN
+ *   - R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET, R2_PUBLIC_ORIGIN
  */
 
 import { crc32 } from "node:zlib";
 import { neon } from "@neondatabase/serverless";
-import { put } from "@vercel/blob";
+import { put } from "../lib/storage/r2";
 import * as dotenv from "dotenv";
 import { drizzle } from "drizzle-orm/neon-http";
 import { eq } from "drizzle-orm";
 import { certifications } from "../lib/db/schema";
-import { isPublicVercelBlobUrl } from "../lib/utils/blobUrls";
+import { isPublicObjectUrl } from "../lib/utils/blobUrls";
 import { certificationsBlobPrefix } from "../lib/utils/blobPaths";
 
 dotenv.config({ path: ".env.local" });
@@ -30,8 +30,14 @@ const DATABASE_URL = process.env.DATABASE_URL;
 if (!DATABASE_URL) {
   throw new Error("DATABASE_URL is required");
 }
-if (!process.env.BLOB_READ_WRITE_TOKEN) {
-  throw new Error("BLOB_READ_WRITE_TOKEN is required");
+if (
+  !process.env.R2_ACCOUNT_ID ||
+  !process.env.R2_ACCESS_KEY_ID ||
+  !process.env.R2_SECRET_ACCESS_KEY ||
+  !process.env.R2_BUCKET ||
+  !process.env.R2_PUBLIC_ORIGIN
+) {
+  throw new Error("R2 environment variables are required");
 }
 
 const dryRun = process.argv.includes("--dry-run");
@@ -206,12 +212,7 @@ async function uploadBlob(
   data: Buffer,
   contentType: string,
 ): Promise<string> {
-  const blob = await put(pathname, data, {
-    access: "public",
-    addRandomSuffix: false,
-    allowOverwrite: true,
-    contentType,
-  });
+  const blob = await put(pathname, data, { contentType });
   return blob.url;
 }
 
@@ -226,7 +227,7 @@ function contentTypeForName(name: string): string {
 }
 
 async function migrateOne(id: string, title: string, link: string) {
-  if (isPublicVercelBlobUrl(link)) {
+  if (isPublicObjectUrl(link)) {
     console.log(`Skip "${title}" — already on Blob`);
     return { skipped: true };
   }

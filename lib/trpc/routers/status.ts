@@ -45,15 +45,27 @@ async function checkDatabase(): Promise<ServiceStatus> {
 
 async function checkBlobStorage(): Promise<ServiceStatus> {
   const start = Date.now();
-  const hasToken = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
-  if (!hasToken) {
-    return { status: "degraded", message: "Token not configured" };
+  const configured = Boolean(
+    process.env.R2_ACCOUNT_ID &&
+    process.env.R2_ACCESS_KEY_ID &&
+    process.env.R2_SECRET_ACCESS_KEY &&
+    process.env.R2_BUCKET &&
+    process.env.R2_PUBLIC_ORIGIN,
+  );
+  if (!configured) {
+    return { status: "degraded", message: "R2 is not configured" };
   }
-  return {
-    status: "operational",
-    latency: Date.now() - start,
-    message: "Config present (no deep check)",
-  };
+  try {
+    const { pingR2 } = await import("@/lib/storage/r2");
+    await pingR2();
+    return { status: "operational", latency: Date.now() - start };
+  } catch (error) {
+    return {
+      status: "down",
+      latency: Date.now() - start,
+      message: error instanceof Error ? error.message : "R2 check failed",
+    };
+  }
 }
 
 async function checkAuth(): Promise<ServiceStatus> {

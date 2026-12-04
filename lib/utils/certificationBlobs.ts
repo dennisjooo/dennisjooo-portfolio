@@ -1,5 +1,5 @@
-import { del, list } from "@vercel/blob";
-import { isPublicVercelBlobUrl } from "@/lib/utils/blobUrls";
+import { del, list } from "@/lib/storage/r2";
+import { isPublicObjectUrl } from "@/lib/utils/blobUrls";
 import { certificationsBlobPrefix } from "@/lib/utils/blobPaths";
 
 export async function deleteCertificationBlobs(
@@ -8,7 +8,7 @@ export async function deleteCertificationBlobs(
 ): Promise<void> {
   const urls = new Set<string>();
 
-  if (link && isPublicVercelBlobUrl(link)) {
+  if (link && isPublicObjectUrl(link)) {
     urls.add(link);
   }
 

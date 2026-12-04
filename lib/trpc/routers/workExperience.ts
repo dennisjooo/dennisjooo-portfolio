@@ -1,5 +1,6 @@
 import { and, desc, eq, ne } from "drizzle-orm";
-import { del } from "@vercel/blob";
+import { del } from "@/lib/storage/r2";
+import { isPublicObjectUrl } from "@/lib/utils/blobUrls";
 import { db, workExperiences } from "@/lib/db";
 import {
   workExperienceAdminListInput,
@@ -100,7 +101,7 @@ export const workExperienceRouter = createTRPCRouter({
 
       const imageUrl = experience.imageSrc;
       let shouldDeleteBlob = false;
-      if (imageUrl?.includes("vercel-storage.com")) {
+      if (imageUrl && isPublicObjectUrl(imageUrl)) {
         const [otherUsage] = await db
           .select({ id: workExperiences.id })
           .from(workExperiences)

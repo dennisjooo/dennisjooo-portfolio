@@ -1,4 +1,5 @@
-import { put, del } from "@vercel/blob";
+import { put, del } from "@/lib/storage/r2";
+import { isPublicObjectUrl } from "@/lib/utils/blobUrls";
 import { NextResponse } from "next/server";
 import sharp from "sharp";
 import { requireAuth, isAuthError, errorResponse } from "@/lib/api/apiHelpers";
@@ -59,10 +60,7 @@ export async function POST(request: Request) {
     const pathname = folder ? `${folder}/${storedFilename}` : storedFilename;
 
     const blob = await put(pathname, body, {
-      access: "public",
       contentType: blobUploadContentType(kind),
-      addRandomSuffix:
-        storedFilename !== PROFILE_IMAGE_FILENAME && !normalizedHash,
     });
 
     return NextResponse.json(blob);
@@ -82,10 +80,8 @@ export async function DELETE(request: Request) {
       return errorResponse("Invalid body", 400);
     }
 
-    const validUrlPattern =
-      /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/.+$/;
     const invalidUrls = urls.filter(
-      (url: string) => typeof url !== "string" || !validUrlPattern.test(url),
+      (url: string) => typeof url !== "string" || !isPublicObjectUrl(url),
     );
     if (invalidUrls.length > 0) {
       return errorResponse("Invalid blob URLs provided", 400);

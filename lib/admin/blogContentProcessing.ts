@@ -110,7 +110,9 @@ export async function deleteOrphanedImages(
   if (currentImageUrl) currentImages.push(currentImageUrl);
 
   const imagesToDelete = initialImages.filter(
-    (url) => !currentImages.includes(url) && url.includes("vercel-storage.com"),
+    (url) =>
+      !currentImages.includes(url) &&
+      (url.includes("vercel-storage.com") || url.includes(".r2.dev")),
   );
 
   if (imagesToDelete.length > 0) {

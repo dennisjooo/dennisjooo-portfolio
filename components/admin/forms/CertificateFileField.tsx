@@ -36,10 +36,7 @@ export function CertificateFileField({
   const showImage = Boolean(link && isImageUrl(link));
 
   return (
-    <FormField
-      label="Certificate file"
-      hint="Upload a PDF, image, or zip. Files are stored on Vercel Blob."
-    >
+    <FormField label="Certificate file" hint="Upload a PDF, image, or zip.">
       <div className="space-y-3">
         <div
           className={cn(

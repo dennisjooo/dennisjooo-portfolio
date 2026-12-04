@@ -24,7 +24,7 @@ This project is a responsive and interactive portfolio website showcasing Dennis
 - GSAP + Lenis for scroll-driven effects
 - Clerk for authentication
 - Drizzle ORM + Neon PostgreSQL
-- Vercel Blob for media storage
+- Cloudflare R2 for media storage
 - KaTeX, Mermaid, and react-markdown for rich blog content
 
 ## Getting Started
