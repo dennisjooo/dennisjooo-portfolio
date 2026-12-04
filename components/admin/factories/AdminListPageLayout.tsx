@@ -87,8 +87,8 @@ export function AdminListPageLayout<
         actionLabel={header.actionLabel}
       />
 
-      {toolbar}
-      {bulkActions}
+      {toolbar ? <div className="relative z-20">{toolbar}</div> : null}
+      {bulkActions ? <div className="relative z-20">{bulkActions}</div> : null}
 
       <AdminTable
         columns={columns}

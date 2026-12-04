@@ -67,7 +67,7 @@ export function AdminTableDesktop<T extends { id?: string | number }>({
               {columns.map((col, idx) => (
                 <th
                   key={idx}
-                  className={`px-6 py-4 font-mono text-xs text-muted-foreground ${col.className || ""} ${col.sortable ? "cursor-pointer hover:text-foreground" : ""}`}
+                  className={`px-6 py-4 font-mono text-xs text-muted-foreground ${col.className ?? ""} ${col.sortable ? "cursor-pointer hover:text-foreground" : ""}`}
                   onClick={() => {
                     if (col.sortable && col.accessorKey && onSortChange) {
                       onSortChange(col.accessorKey as string);
@@ -145,7 +145,7 @@ export function AdminTableDesktop<T extends { id?: string | number }>({
                   {columns.map((col, colIdx) => (
                     <td
                       key={colIdx}
-                      className="px-6 py-4 font-sans text-sm text-foreground"
+                      className={`px-6 py-4 font-sans text-sm text-foreground ${col.className ?? ""}`}
                     >
                       {getCellValue(row, col)}
                     </td>

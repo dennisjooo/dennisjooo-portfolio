@@ -12,6 +12,8 @@ import {
   type AdminListEntity,
 } from "./adminEntities";
 
+const EMPTY_ITEMS: never[] = [];
+
 interface UseAdminListFetchOptions {
   entity: AdminListEntity;
   pageSize: number;
@@ -89,7 +91,7 @@ export function useAdminListFetch<T>({
     }
   }, [listQuery.data, currentPage]);
 
-  const items = (listQuery.data?.items ?? []) as T[];
+  const items = (listQuery.data?.items ?? EMPTY_ITEMS) as T[];
   const totalItems = listQuery.data?.pagination.total ?? 0;
   const totalPages = enableReorder
     ? 1

@@ -37,7 +37,10 @@ export function createWorkExperienceColumns(
         </div>
       ),
     },
-    createMonoBadgeColumn<WorkExperience>("date", "Period"),
+    {
+      ...createMonoBadgeColumn<WorkExperience>("date", "Period"),
+      className: "whitespace-nowrap",
+    },
     createTimestampColumn<WorkExperience>("createdAt", "Created"),
     createTimestampColumn<WorkExperience>("updatedAt", "Updated"),
     createActionsColumn<WorkExperience>("/admin/work-experience", handleDelete),

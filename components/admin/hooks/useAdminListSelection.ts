@@ -4,10 +4,11 @@ import { useState, useEffect, useCallback } from "react";
 
 export function useAdminListSelection<T extends { id: string }>(items: T[]) {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const itemIds = items.map((item) => item.id).join();
 
   useEffect(() => {
-    setSelectedIds(new Set());
-  }, [items]);
+    setSelectedIds((prev) => (prev.size === 0 ? prev : new Set()));
+  }, [itemIds]);
 
   const toggleSelect = useCallback((id: string) => {
     setSelectedIds((prev) => {

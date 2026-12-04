@@ -9,7 +9,7 @@ export function createMonoBadgeColumn<T extends Record<string, unknown>>(
     accessorKey,
     sortable: true,
     cell: (row: T) => (
-      <span className="rounded bg-muted px-2 py-1 font-mono text-xs">
+      <span className="inline-flex rounded bg-muted px-2 py-1 font-mono text-xs md:whitespace-nowrap">
         {String(row[accessorKey] ?? "")}
       </span>
     ),
