@@ -73,14 +73,14 @@ The site uses a vertical stacking context to create depth.
 
 ### Shots
 
-- **Routes:** `/shots` and `/shots/[id]` in `app/(shots)/`, under the shared floating header (`ShotsShell`). Admin lives at `/admin/shots`, built on the same admin list factory as other entities.
+- **Routes:** `/shots` and `/shots/[id]` in `app/(shots)/`, under the shared floating header (`ShotsShell`). Admin lives at `/admin/shots`, built on the same admin list factory as other entities. Gallery sort is a dropdown on the hero title row.
 - **Photo viewer:** Blogs, the markdown preview and shots share `PhotoPreviewProvider` (react-photo-view). Keep it outside swipe handlers, because portal events bubble through React.
 
 ## 4. Component Guidelines
 
 ### Navbar
 
-- **Shared floating header:** `NavbarClient` serves portfolio and shots (rendered by `PublicShell` and `ShotsShell`). Centered, `max-w-2xl`, `h-11`, bordered, `bg-card/85` with backdrop blur; DJ mark (links home), gallery sort on `/shots`, command trigger, theme toggle. No section-link row (palette + mobile menu cover that).
+- **Shared floating header:** `NavbarClient` serves portfolio and shots (rendered by `PublicShell` and `ShotsShell`). Centered, `max-w-2xl`, `h-11`, bordered, `bg-card/85` with backdrop blur; DJ mark (links home), command trigger, theme toggle. No section-link row (palette + mobile menu cover that).
 - **States:** Past the hero it hides on scroll down (`inert`) and returns on scroll up (`/`, `/blogs*`, `/shots*`).
 
 ### Section Headers

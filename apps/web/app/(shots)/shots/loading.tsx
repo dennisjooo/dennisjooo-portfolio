@@ -1,3 +1,4 @@
+import { sectionInnerClasses } from "@/components/shared/layout/SectionShell";
 import { SHOT_COPY } from "@/components/shots/shot-copy";
 import { ShotsHero } from "@/components/shots/shots-hero";
 import { cn } from "@/lib/utils";
@@ -10,7 +11,12 @@ const COLUMNS = [
 
 export default function GalleryLoading() {
   return (
-    <div className="mx-auto flex max-w-5xl min-w-0 flex-col gap-2 px-4 py-8">
+    <div
+      className={cn(
+        sectionInnerClasses,
+        "flex min-w-0 flex-col gap-2 py-8 md:py-12",
+      )}
+    >
       <ShotsHero />
       <div
         role="status"
