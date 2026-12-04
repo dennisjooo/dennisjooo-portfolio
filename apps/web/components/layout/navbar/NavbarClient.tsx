@@ -1,12 +1,11 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { NavLogo } from "./NavLogo";
 import { BurgerButton } from "./BurgerButton";
 import { CommandMenuTrigger } from "./CommandMenuTrigger";
 import { MobileMenu } from "./MobileMenu";
-import { GallerySortSelect } from "@/components/shots/gallery-sort-select";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { useReducedMotion } from "@/components/motion";
 import { navItems } from "@/lib/content/navbarContent";
@@ -43,11 +42,6 @@ export default function NavbarClient() {
         <div className="flex h-11 items-center gap-2 pr-1.5 pl-2">
           <NavLogo onNavigate={handleNavigation} />
           <div className="ml-auto flex items-center gap-1">
-            {pathname === "/shots" && (
-              <Suspense>
-                <GallerySortSelect />
-              </Suspense>
-            )}
             <CommandMenuTrigger />
             <ThemeToggle className="hidden md:flex" scrolled={scrolled} />
             <BurgerButton isMenuOpen={isMenuOpen} onToggle={setIsMenuOpen} />

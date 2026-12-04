@@ -1,9 +1,9 @@
+import { cn } from "@/lib/utils";
+import { sectionInnerClasses } from "@/components/shared/layout/SectionShell";
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import type { SearchParams } from "nuqs/server";
 import { EmptyState } from "@/components/shared/list/EmptyState";
 import { GalleryFeed } from "@/components/shots/gallery-feed";
-import { GallerySortRail } from "@/components/shots/gallery-sort-select";
 import { loadGallerySearchParams } from "@/components/shots/gallery-search-params";
 import { SHOT_COPY } from "@/components/shots/shot-copy";
 import { ShotsHero } from "@/components/shots/shots-hero";
@@ -22,10 +22,12 @@ export default async function ShotsPage({
   const firstPage = await caller.list({ sort, direction });
 
   return (
-    <div className="mx-auto flex max-w-5xl min-w-0 flex-col gap-2 px-4 py-8">
-      <Suspense>
-        <GallerySortRail />
-      </Suspense>
+    <div
+      className={cn(
+        sectionInnerClasses,
+        "flex min-w-0 flex-col gap-2 py-8 md:py-12",
+      )}
+    >
       <ShotsHero />
       {firstPage.items.length === 0 ? (
         <EmptyState message={SHOT_COPY.emptyGallery} />
