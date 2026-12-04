@@ -3,6 +3,7 @@
 import type { Contact } from "@/lib/db/schema";
 import { CONTACT_ICON_OPTIONS } from "@/lib/constants/contactIcons";
 import { formStyles } from "@/components/admin/shared/formStyles";
+import { Select } from "@/components/admin/shared/Select";
 import { FormActions } from "@/components/admin/shared/FormActions";
 import { FormField } from "@/components/admin/shared/FormField";
 import {
@@ -73,23 +74,19 @@ export default function ContactForm({
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <FormField label="Icon">
-            <select
+            <Select
               required
-              className={formStyles.input}
+              name="icon"
+              aria-label="Icon"
               value={formData.icon}
-              onChange={(e) =>
+              onChange={(value) =>
                 setFormData((prev) => ({
                   ...prev,
-                  icon: e.target.value as typeof formData.icon,
+                  icon: value as typeof formData.icon,
                 }))
               }
-            >
-              {CONTACT_ICON_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+              options={CONTACT_ICON_OPTIONS}
+            />
           </FormField>
 
           <FormField label="Display Order" hint="Lower numbers appear first">

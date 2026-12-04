@@ -1,6 +1,8 @@
 import type { Blog } from "@/lib/db/schema";
 import { formStyles } from "@/components/admin/shared/formStyles";
 import { FormField } from "@/components/admin/shared/FormField";
+import { Select } from "@/components/admin/shared/Select";
+import type { BlogStatus, BlogType } from "@/lib/types/blog";
 import { BLOG_STATUS_LABELS } from "@/lib/constants/blogStatus";
 import { BLOG_STATUSES, BLOG_TYPES } from "@/lib/types/blog";
 
@@ -50,33 +52,39 @@ export function BlogFormMetadataFields({
 
       <div className="grid grid-cols-2 gap-4">
         <FormField label="Type">
-          <select
+          <Select
             name="type"
-            value={formData.type}
-            onChange={onChange}
-            className={formStyles.input}
-          >
-            {BLOG_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {type === "project" ? "Project" : "Blog Post"}
-              </option>
-            ))}
-          </select>
+            aria-label="Type"
+            value={formData.type ?? "blog"}
+            onChange={(value) =>
+              onFormDataChange((prev) => ({
+                ...prev,
+                type: value as BlogType,
+              }))
+            }
+            options={BLOG_TYPES.map((type) => ({
+              value: type,
+              label: type === "project" ? "Project" : "Blog post",
+            }))}
+          />
         </FormField>
 
         <FormField label="Status">
-          <select
+          <Select
             name="status"
-            value={formData.status}
-            onChange={onChange}
-            className={formStyles.input}
-          >
-            {BLOG_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {BLOG_STATUS_LABELS[status]}
-              </option>
-            ))}
-          </select>
+            aria-label="Status"
+            value={formData.status ?? "draft"}
+            onChange={(value) =>
+              onFormDataChange((prev) => ({
+                ...prev,
+                status: value as BlogStatus,
+              }))
+            }
+            options={BLOG_STATUSES.map((status) => ({
+              value: status,
+              label: BLOG_STATUS_LABELS[status],
+            }))}
+          />
         </FormField>
       </div>
 

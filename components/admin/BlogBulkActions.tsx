@@ -7,6 +7,8 @@ import { TrashIcon } from "@heroicons/react/24/outline";
 import { BLOG_STATUS_LABELS } from "@/lib/constants/blogStatus";
 import { BLOG_STATUSES } from "@/lib/types/blog";
 import { useTRPCClient } from "@/lib/trpc/client";
+import { formStyles } from "@/components/admin/shared/formStyles";
+import { Select } from "@/components/admin/shared/Select";
 
 interface BlogBulkActionsProps {
   selectedIds: Set<string>;
@@ -75,24 +77,23 @@ export function BlogBulkActions({
     <div className="animate-fade-in flex items-center gap-4 rounded-lg border border-border bg-muted/30 px-4 py-2.5">
       <span className="text-sm font-medium">{selectedIds.size} selected</span>
       <div className="flex items-center gap-2">
-        <select
+        <Select
+          size="compact"
+          aria-label="Set status"
           value={bulkStatus}
-          onChange={(e) => setBulkStatus(e.target.value)}
-          className="rounded-md border border-border bg-background px-2.5 py-1.5 text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent/20"
-        >
-          <option value="">Set status...</option>
-          {BLOG_STATUSES.map((status) => (
-            <option key={status} value={status}>
-              {BLOG_STATUS_LABELS[status]}
-            </option>
-          ))}
-        </select>
+          onChange={setBulkStatus}
+          placeholder="Set status"
+          options={BLOG_STATUSES.map((status) => ({
+            value: status,
+            label: BLOG_STATUS_LABELS[status],
+          }))}
+        />
         {bulkStatus === "scheduled" && (
           <input
             type="datetime-local"
             value={bulkPublishAt}
             onChange={(e) => setBulkPublishAt(e.target.value)}
-            className="rounded-md border border-border bg-background px-2.5 py-1.5 text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent/20"
+            className={formStyles.compactControl}
           />
         )}
         <button

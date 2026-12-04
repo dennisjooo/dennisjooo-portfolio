@@ -4,16 +4,25 @@ import {
   useDragReorder,
 } from "@/components/admin/hooks/useDragReorder";
 
+function isSameRows<T>(prev: T[], next: T[]) {
+  if (prev === next) return true;
+  if (prev.length !== next.length) return false;
+  for (let i = 0; i < prev.length; i++) {
+    if (prev[i] !== next[i]) return false;
+  }
+  return true;
+}
+
 export function useAdminTableReorder<T>(
   data: T[],
   enableReorder: boolean,
   onReorder?: (rows: T[]) => void | Promise<void>,
 ) {
-  const [localData, setLocalData] = useState<T[]>(data || []);
+  const [localData, setLocalData] = useState<T[]>(data);
   const drag = useDragReorder("tr, [data-card]", enableReorder);
 
   useEffect(() => {
-    setLocalData(data || []);
+    setLocalData((prev) => (isSameRows(prev, data) ? prev : data));
   }, [data]);
 
   const handleDrop = (index: number) => {
