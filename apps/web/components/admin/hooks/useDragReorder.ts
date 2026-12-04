@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export function moveItem<T>(items: T[], from: number, to: number): T[] {
+function moveItem<T>(items: T[], from: number, to: number): T[] {
   if (from === to) return items;
   const next = [...items];
   const [moved] = next.splice(from, 1);
@@ -11,45 +11,58 @@ export function moveItem<T>(items: T[], from: number, to: number): T[] {
   return next;
 }
 
-export function useDragReorder(rowSelector: string, enabled = true) {
+export function useDragReorder<T>({
+  items,
+  onReorder,
+  rowSelector,
+  enabled = true,
+}: {
+  items: T[];
+  onReorder: (next: T[]) => void;
+  rowSelector: string;
+  enabled?: boolean;
+}) {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
-  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
-
-  const handleDragStart = (event: React.DragEvent, index: number) => {
-    if (!enabled) return;
-    setDragIndex(index);
-    const row = (event.target as HTMLElement).closest(rowSelector);
-    if (row && event.dataTransfer) {
-      event.dataTransfer.setDragImage(row, 0, 0);
-      event.dataTransfer.effectAllowed = "move";
-    }
-  };
-
-  const handleDragOver = (event: React.DragEvent, index: number) => {
-    if (!enabled || dragIndex === null) return;
-    event.preventDefault();
-    setDragOverIndex(index);
-  };
+  const [overIndex, setOverIndex] = useState<number | null>(null);
 
   const clearDrag = () => {
     setDragIndex(null);
-    setDragOverIndex(null);
+    setOverIndex(null);
   };
 
-  const finishDrop = (index: number): { from: number; to: number } | null => {
-    if (!enabled || dragIndex === null) return null;
-    const from = dragIndex;
-    clearDrag();
-    if (from === index) return null;
-    return { from, to: index };
-  };
+  const gripProps = (index: number) => ({
+    onDragStart: (event: React.DragEvent) => {
+      if (!enabled) return;
+      setDragIndex(index);
+      const row = (event.target as HTMLElement).closest(rowSelector);
+      if (row && event.dataTransfer) {
+        event.dataTransfer.setDragImage(row, 0, 0);
+        event.dataTransfer.effectAllowed = "move";
+      }
+    },
+  });
 
-  return {
-    dragIndex,
-    dragOverIndex,
-    handleDragStart,
-    handleDragOver,
-    handleDragEnd: clearDrag,
-    finishDrop,
-  };
+  const rowProps = (index: number) => ({
+    onDragOver: (event: React.DragEvent) => {
+      if (!enabled || dragIndex === null) return;
+      event.preventDefault();
+      setOverIndex(index);
+    },
+    onDrop: () => {
+      if (!enabled || dragIndex === null) return;
+      clearDrag();
+      if (dragIndex !== index) onReorder(moveItem(items, dragIndex, index));
+    },
+    onDragEnd: clearDrag,
+  });
+
+  const rowState = (index: number) => ({
+    isDragging: dragIndex === index,
+    isDragOver:
+      overIndex === index && dragIndex !== null && dragIndex !== index,
+    /** True when the dragged row comes from above, so it lands below. */
+    fromAbove: dragIndex !== null && dragIndex < index,
+  });
+
+  return { gripProps, rowProps, rowState };
 }

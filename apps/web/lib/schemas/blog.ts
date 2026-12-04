@@ -39,10 +39,6 @@ export const blogUpdateInput = blogCreateInput.partial().extend({
   id: z.string().uuid(),
 });
 
-export const blogIdInput = z.object({
-  id: z.string().uuid(),
-});
-
 export const blogPreviewInput = z.object({
   title: z.string().min(1),
   description: z.string().optional(),
@@ -62,8 +58,4 @@ export const blogBulkStatusInput = z.object({
   ids: z.array(z.string().uuid()).min(1),
   status: blogStatusSchema,
   publishAt: publishAtSchema.optional(),
-});
-
-export const blogIdsInput = z.object({
-  ids: z.array(z.string().uuid()).min(1),
 });

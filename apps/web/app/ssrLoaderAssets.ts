@@ -1,6 +1,10 @@
-const PAPER_LIGHT = "#fafafa";
+import { FIRST_VISIT_KEY } from "@/lib/constants/loader";
+import {
+  OG_INK as INK_LIGHT,
+  OG_PAPER as PAPER_LIGHT,
+} from "@/lib/og/ogPalette";
+
 const PAPER_DARK = "#060606";
-const INK_LIGHT = "#000000";
 const INK_DARK = "#f5f5f5";
 
 export const SSR_CRITICAL_CSS = [
@@ -24,6 +28,6 @@ export const SSR_CRITICAL_CSS = [
   "@media(prefers-reduced-motion:reduce){#__ssr_loader .ssr-mark{animation:none}}",
 ].join("");
 
-export const SSR_THEME_SCRIPT = `(function(){try{var t=localStorage.getItem('theme'),d=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme:dark)').matches),c=d?'${PAPER_DARK}':'${PAPER_LIGHT}',h=document.documentElement;h.style.backgroundColor=c;h.style.colorScheme=d?'dark':'light';if(d)h.classList.add('dark');else h.classList.add('light');if(sessionStorage.getItem('portfolio-has-visited')==='true')h.setAttribute('data-ssr-visited','true')}catch(e){}})()`;
+export const SSR_THEME_SCRIPT = `(function(){try{var t=localStorage.getItem('theme'),d=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme:dark)').matches),c=d?'${PAPER_DARK}':'${PAPER_LIGHT}',h=document.documentElement;h.style.backgroundColor=c;h.style.colorScheme=d?'dark':'light';if(d)h.classList.add('dark');else h.classList.add('light');if(sessionStorage.getItem('${FIRST_VISIT_KEY}')==='true')h.setAttribute('data-ssr-visited','true')}catch(e){}})()`;
 
 export const SSR_SCROLL_LOCK_SCRIPT = `(function(){try{if('scrollRestoration' in history)history.scrollRestoration='manual';function locked(){return !document.documentElement.hasAttribute('data-scroll-ready')}function block(e){if(locked())e.preventDefault()}document.addEventListener('wheel',block,{passive:false,capture:true});document.addEventListener('touchmove',block,{passive:false,capture:true});document.addEventListener('keydown',function(e){if(!locked())return;var k=e.key;if(k==='ArrowUp'||k==='ArrowDown'||k==='PageUp'||k==='PageDown'||k==='Home'||k==='End'||k===' ')e.preventDefault()},true)}catch(e){}})()`;

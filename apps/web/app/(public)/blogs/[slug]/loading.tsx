@@ -1,4 +1,4 @@
-import { SkeletonBlock } from "@/components/blogs/list/skeletons/SkeletonBlock";
+import { SkeletonBlock } from "@/components/shared/SkeletonBlock";
 
 export default function Loading() {
   return (

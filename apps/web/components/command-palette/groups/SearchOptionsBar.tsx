@@ -8,7 +8,7 @@ import {
   FolderGit2,
   Camera,
 } from "lucide-react";
-import type { SearchScope } from "@/lib/hooks/nav/useCommandPalette";
+import type { SearchScope } from "../useCommandPalette";
 import { cn } from "@/lib/utils";
 
 interface SearchOptionsBarProps {
@@ -20,6 +20,33 @@ interface SearchOptionsBarProps {
   searchScope: SearchScope;
   onChangeScope: (scope: SearchScope) => void;
 }
+
+const SCOPES: {
+  value: SearchScope;
+  label: string;
+  title: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { value: "all", label: "All", title: "Search in all", icon: FolderSearch },
+  {
+    value: "projects",
+    label: "Projects",
+    title: "Search in projects only",
+    icon: FolderGit2,
+  },
+  {
+    value: "shots",
+    label: "Shots",
+    title: "Search in shots only",
+    icon: Camera,
+  },
+  {
+    value: "work",
+    label: "Work",
+    title: "Search in work experience only",
+    icon: Briefcase,
+  },
+];
 
 const variantStyles = {
   option: {
@@ -104,38 +131,17 @@ export function SearchOptionsBar({
           <span className="mr-1 font-sans text-xs text-muted-foreground/80">
             Scope:
           </span>
-          <SearchOptionButton
-            variant="scope"
-            active={searchScope === "all"}
-            onClick={() => onChangeScope("all")}
-            icon={FolderSearch}
-            label="All"
-            title="Search in all"
-          />
-          <SearchOptionButton
-            variant="scope"
-            active={searchScope === "projects"}
-            onClick={() => onChangeScope("projects")}
-            icon={FolderGit2}
-            label="Projects"
-            title="Search in projects only"
-          />
-          <SearchOptionButton
-            variant="scope"
-            active={searchScope === "shots"}
-            onClick={() => onChangeScope("shots")}
-            icon={Camera}
-            label="Shots"
-            title="Search in shots only"
-          />
-          <SearchOptionButton
-            variant="scope"
-            active={searchScope === "work"}
-            onClick={() => onChangeScope("work")}
-            icon={Briefcase}
-            label="Work"
-            title="Search in work experience only"
-          />
+          {SCOPES.map((scope) => (
+            <SearchOptionButton
+              key={scope.value}
+              variant="scope"
+              active={searchScope === scope.value}
+              onClick={() => onChangeScope(scope.value)}
+              icon={scope.icon}
+              label={scope.label}
+              title={scope.title}
+            />
+          ))}
         </div>
       </div>
     </div>

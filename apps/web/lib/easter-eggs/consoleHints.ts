@@ -1,5 +1,5 @@
 import { pickRotatingConsoleHint } from "./hints";
-import { getFoundSecretCount, getTotalSecretCount } from "./unlock";
+import { ALL_SECRETS, getFoundSecretIds } from "./unlock";
 
 const ASCII_ART = `
 %c██████╗ ███████╗███╗   ██╗███╗   ██╗██╗███████╗
@@ -45,10 +45,10 @@ const HINT_STYLE =
   "color: #777; font-size: 11px; font-family: monospace; font-style: italic;";
 
 function getSecretProgressMessage(): string | null {
-  const found = getFoundSecretCount();
+  const found = getFoundSecretIds().length;
   if (found === 0) return null;
 
-  const total = getTotalSecretCount();
+  const total = ALL_SECRETS.length;
   if (found >= total) {
     return `You've found all ${total} secrets. Absolute legend.`;
   }

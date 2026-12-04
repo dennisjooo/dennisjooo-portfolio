@@ -1,132 +1,72 @@
+const WRAPS = {
+  bold: ["**", "**"],
+  italic: ["*", "*"],
+  code: ["`", "`"],
+  codeBlock: ["```\n", "\n```"],
+} as const;
+
+const LINE_PREFIXES = {
+  heading: "## ",
+  unorderedList: "- ",
+  orderedList: "1. ",
+  blockquote: "> ",
+} as const;
+
 export type FormatType =
-  | "bold"
-  | "italic"
-  | "heading"
-  | "link"
-  | "code"
-  | "codeBlock"
-  | "unorderedList"
-  | "orderedList"
-  | "blockquote"
-  | "horizontalRule";
+  keyof typeof WRAPS | keyof typeof LINE_PREFIXES | "link" | "horizontalRule";
+
+export function replaceAndSelect(
+  textarea: HTMLTextAreaElement,
+  content: string,
+  start: number,
+  end: number,
+  onContentChange: (content: string) => void,
+) {
+  onContentChange(content);
+  setTimeout(() => {
+    textarea.focus();
+    textarea.setSelectionRange(start, end);
+  }, 0);
+}
+
+function format(
+  { selectionStart: start, selectionEnd: end, value }: HTMLTextAreaElement,
+  type: FormatType,
+): [content: string, start: number, end: number] {
+  const selected = value.slice(start, end);
+  const replace = (text: string) =>
+    value.slice(0, start) + text + value.slice(end);
+
+  if (type === "link") {
+    const text = selected || "text";
+    const [from, length] = selected ? [text.length + 3, 3] : [1, 4];
+    return [replace(`[${text}](url)`), start + from, start + from + length];
+  }
+  if (type === "horizontalRule") {
+    const rule = "\n---\n";
+    return [replace(rule), start + rule.length, start + rule.length];
+  }
+  if (type in WRAPS) {
+    const [before, after] = WRAPS[type as keyof typeof WRAPS];
+    return [
+      replace(before + selected + after),
+      start + before.length,
+      end + before.length,
+    ];
+  }
+  const prefix = LINE_PREFIXES[type as keyof typeof LINE_PREFIXES];
+  const lineStart = value.lastIndexOf("\n", start - 1) + 1;
+  return [
+    value.slice(0, lineStart) + prefix + value.slice(lineStart),
+    start + prefix.length,
+    end + prefix.length,
+  ];
+}
 
 export function applyFormatting(
   textarea: HTMLTextAreaElement,
   type: FormatType,
   onContentChange: (content: string) => void,
 ) {
-  const { selectionStart, selectionEnd, value } = textarea;
-  const selected = value.substring(selectionStart, selectionEnd);
-  let newText: string;
-  let cursorStart: number;
-  let cursorEnd: number;
-
-  const lineStart = value.lastIndexOf("\n", selectionStart - 1) + 1;
-
-  switch (type) {
-    case "bold": {
-      newText =
-        value.substring(0, selectionStart) +
-        `**${selected}**` +
-        value.substring(selectionEnd);
-      cursorStart = selectionStart + 2;
-      cursorEnd = selectionEnd + 2;
-      break;
-    }
-    case "italic": {
-      newText =
-        value.substring(0, selectionStart) +
-        `*${selected}*` +
-        value.substring(selectionEnd);
-      cursorStart = selectionStart + 1;
-      cursorEnd = selectionEnd + 1;
-      break;
-    }
-    case "heading": {
-      const prefix = "## ";
-      newText =
-        value.substring(0, lineStart) + prefix + value.substring(lineStart);
-      cursorStart = selectionStart + prefix.length;
-      cursorEnd = selectionEnd + prefix.length;
-      break;
-    }
-    case "link": {
-      const linkText = selected || "text";
-      newText =
-        value.substring(0, selectionStart) +
-        `[${linkText}](url)` +
-        value.substring(selectionEnd);
-      if (selected) {
-        cursorStart = selectionStart + linkText.length + 3;
-        cursorEnd = selectionStart + linkText.length + 6;
-      } else {
-        cursorStart = selectionStart + 1;
-        cursorEnd = selectionStart + 5;
-      }
-      break;
-    }
-    case "code": {
-      newText =
-        value.substring(0, selectionStart) +
-        "`" +
-        selected +
-        "`" +
-        value.substring(selectionEnd);
-      cursorStart = selectionStart + 1;
-      cursorEnd = selectionEnd + 1;
-      break;
-    }
-    case "codeBlock": {
-      newText =
-        value.substring(0, selectionStart) +
-        "```\n" +
-        selected +
-        "\n```" +
-        value.substring(selectionEnd);
-      cursorStart = selectionStart + 4;
-      cursorEnd = selectionEnd + 4;
-      break;
-    }
-    case "unorderedList": {
-      const prefix = "- ";
-      newText =
-        value.substring(0, lineStart) + prefix + value.substring(lineStart);
-      cursorStart = selectionStart + prefix.length;
-      cursorEnd = selectionEnd + prefix.length;
-      break;
-    }
-    case "orderedList": {
-      const prefix = "1. ";
-      newText =
-        value.substring(0, lineStart) + prefix + value.substring(lineStart);
-      cursorStart = selectionStart + prefix.length;
-      cursorEnd = selectionEnd + prefix.length;
-      break;
-    }
-    case "blockquote": {
-      const prefix = "> ";
-      newText =
-        value.substring(0, lineStart) + prefix + value.substring(lineStart);
-      cursorStart = selectionStart + prefix.length;
-      cursorEnd = selectionEnd + prefix.length;
-      break;
-    }
-    case "horizontalRule": {
-      const rule = "\n---\n";
-      newText =
-        value.substring(0, selectionStart) +
-        rule +
-        value.substring(selectionEnd);
-      cursorStart = selectionStart + rule.length;
-      cursorEnd = cursorStart;
-      break;
-    }
-  }
-
-  onContentChange(newText);
-
-  setTimeout(() => {
-    textarea.focus();
-    textarea.setSelectionRange(cursorStart, cursorEnd);
-  }, 0);
+  replaceAndSelect(textarea, ...format(textarea, type), onContentChange);
 }

@@ -2,19 +2,15 @@
 
 import { useState, useRef, useEffect } from "react";
 import type { Blog } from "@/lib/db/schema";
-import { blogBlobFolder } from "@/lib/utils/blobPaths";
-import { resolveBlogSlug } from "@/lib/utils/urlHelpers";
-import { toPreviewSlug } from "@/lib/db/blogPreview";
-import { useImageUpload } from "@/lib/hooks/domain/useImageUpload";
-import { useFormDirty } from "@/components/admin/hooks/useUnsavedChanges";
+import { blogFolder } from "@/lib/storage/paths";
+import { createUrlSlug, resolveBlogSlug } from "@/lib/utils/urlHelpers";
+import { toPreviewSlug } from "@/lib/utils/blogPreview";
 import type { EditorMode } from "@/components/admin/editors/MarkdownEditor";
-import {
-  createBlogFormChangeHandler,
-  createBlogFormLinkHandlers,
-} from "./blogFormHandlers";
-import { useBlogFormMarkdownImages } from "./useBlogFormMarkdownImages";
-import { useBlogFormActions } from "./useBlogFormActions";
 import { useTRPCClient } from "@/lib/trpc/client";
+import { useFormDirty } from "./unsavedChanges";
+import { useBlogFormActions } from "./useBlogFormActions";
+import { useBlogFormMarkdownImages } from "./useBlogFormMarkdownImages";
+import { useImageUpload } from "./useImageUpload";
 
 interface UseBlogFormOptions {
   initialData?: Blog;
@@ -23,8 +19,6 @@ interface UseBlogFormOptions {
 
 export function useBlogForm({ initialData, onSubmit }: UseBlogFormOptions) {
   const trpcClient = useTRPCClient();
-  const [loading, setLoading] = useState(false);
-  const [previewing, setPreviewing] = useState(false);
   const [formData, setFormData] = useState<Partial<Blog>>({
     title: initialData?.title || "",
     description: initialData?.description || "",
@@ -37,87 +31,68 @@ export function useBlogForm({ initialData, onSubmit }: UseBlogFormOptions) {
     status: initialData?.status || "draft",
     publishAt: initialData?.publishAt || null,
   });
-
   const [editorMode, setEditorMode] = useState<EditorMode>("write");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const slugManuallyEdited = useRef(Boolean(initialData?.slug));
 
   useFormDirty(formData);
 
-  const effectiveSlug = resolveBlogSlug(formData.title || "", formData.slug);
-  const canUploadImages = Boolean(effectiveSlug);
-  const imageFolder = effectiveSlug ? blogBlobFolder(effectiveSlug) : undefined;
+  const setField = <K extends keyof Blog>(key: K, value: Blog[K]) =>
+    setFormData((prev) => ({ ...prev, [key]: value }));
 
-  const { uploading, upload: uploadCoverImage } = useImageUpload({
-    folder: imageFolder,
-    onSuccess: (url) => setFormData((prev) => ({ ...prev, imageUrl: url })),
+  const setTitle = (title: string) =>
+    setFormData((prev) => ({
+      ...prev,
+      title,
+      slug: slugManuallyEdited.current ? prev.slug : createUrlSlug(title),
+    }));
+
+  const setSlug = (slug: string) => {
+    slugManuallyEdited.current = slug.length > 0;
+    setFormData((prev) => ({
+      ...prev,
+      slug: slug || createUrlSlug(prev.title || ""),
+    }));
+  };
+
+  const effectiveSlug = resolveBlogSlug(formData.title || "", formData.slug);
+
+  const cover = useImageUpload({
+    folder: effectiveSlug ? blogFolder(effectiveSlug) : undefined,
+    onUploaded: (url) => setField("imageUrl", url),
   });
 
   const { pendingImages, insertImageToMarkdown } = useBlogFormMarkdownImages(
-    formData.blogPost,
-    (content) => setFormData((prev) => ({ ...prev, blogPost: content })),
+    (content) => setField("blogPost", content),
     textareaRef,
   );
 
-  const { handlePreview, handleSubmit } = useBlogFormActions({
+  const actions = useBlogFormActions({
     formData,
     pendingImages,
     initialData,
     onSubmit,
-    setLoading,
-    setPreviewing,
   });
 
   useEffect(() => {
     if (!effectiveSlug) return;
-    const previewSlug = toPreviewSlug(effectiveSlug);
     trpcClient.blogs.deletePreview
-      .mutate({ slug: previewSlug })
+      .mutate({ slug: toPreviewSlug(effectiveSlug) })
       .catch(() => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    if (editorMode === "split") return;
-    const textarea = textareaRef.current;
-    if (textarea) {
-      textarea.style.height = "auto";
-      textarea.style.height = textarea.scrollHeight + "px";
-    }
-  }, [formData.blogPost, editorMode]);
-
-  const handleChange = createBlogFormChangeHandler(
-    setFormData,
-    slugManuallyEdited,
-  );
-
-  const handleCoverImageUpload = async (
-    e: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    if (!e.target.files?.[0]) return;
-    await uploadCoverImage(e.target.files[0]);
-  };
-
-  const { addLink, removeLink, updateLink, reorderLinks } =
-    createBlogFormLinkHandlers(setFormData);
-
   return {
     formData,
-    setFormData,
+    setField,
+    setTitle,
+    setSlug,
     editorMode,
     setEditorMode,
-    loading,
-    previewing,
-    uploading,
-    canUploadImages,
     textareaRef,
-    handleChange,
-    handleCoverImageUpload,
-    addLink,
-    removeLink,
-    updateLink,
-    reorderLinks,
+    uploading: cover.uploading,
+    onCoverFileChange: cover.onFileChange,
+    canUploadImages: Boolean(effectiveSlug),
     insertImageToMarkdown,
-    handlePreview,
-    handleSubmit,
+    ...actions,
   };
 }

@@ -2,13 +2,11 @@
 
 import { FileText } from "lucide-react";
 import { SearchResultGroup } from "./SearchResultGroup";
-import {
-  type FilteredProject,
-  type SearchOptions,
-} from "@/lib/command-palette/utils";
+import type { FoundProject } from "../searchIndex";
+import type { SearchOptions } from "../textSearch";
 
 interface ProjectsGroupProps {
-  projects: FilteredProject[];
+  projects: FoundProject[];
   searchTerm: string;
   searchOptions: SearchOptions;
   onSelect: (command: () => unknown) => void;

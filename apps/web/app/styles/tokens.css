@@ -48,11 +48,6 @@ html.dark {
   --dur-short: 220ms;
   --dur-long: 420ms;
   --container: 1440px;
-  --gutter: 24px;
-  --gap-columns: 32px;
-  --section-gap-s: 96px;
-  --section-gap: 128px;
-  --section-gap-l: 160px;
   --z-base: 1;
   --z-raised: 10;
   --z-dropdown: 250;
@@ -101,11 +96,8 @@ html.dark {
   --radius-card: 0px;
   --radius-pill: 0px;
   --site-header-h: calc(3rem + max(0.75rem, env(safe-area-inset-top, 0px)));
-  --page-shell-pb: max(1.5rem, env(safe-area-inset-bottom));
-  /* Shot page first screen: remaining viewport after header, back link, page padding, and article pt-4. */
-  --shot-frame-h: calc(
-    100dvh - var(--site-header-h) - var(--page-shell-pb) - 3rem
-  );
+  /* Shot page first screen: remaining viewport after header, back link, and article pt-4. Footer sits below. */
+  --shot-frame-h: calc(100dvh - var(--site-header-h) - 3rem);
   --shot-dim: 0;
   --rule-hair: 1px;
   --shadow-card: none;

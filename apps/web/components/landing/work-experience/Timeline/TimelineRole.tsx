@@ -37,9 +37,7 @@ export const TimelineRole: React.FC<TimelineRoleProps> = ({
 
       <RoleResponsibilitiesList
         responsibilities={role.responsibilities}
-        itemKeyPrefix={role.id ?? role.title}
         variant={variant}
-        initialCount={variant === "mobile" ? 2 : 3}
       />
     </m.div>
   );

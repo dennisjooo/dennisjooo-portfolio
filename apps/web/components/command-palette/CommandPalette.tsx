@@ -1,43 +1,19 @@
 "use client";
 
 import { CommandDialog, CommandInput } from "@/components/ui/command";
-import { useCommandPalette } from "@/lib/hooks/nav/useCommandPalette";
-import { shouldShowEasterEggProgress } from "@/lib/easter-eggs/search";
+import { useCommandPalette } from "./useCommandPalette";
+import { shouldShowEasterEggProgress } from "@/lib/easter-eggs/secrets";
 import type { ContactLinkData } from "@/lib/types/contacts";
 import { SearchOptionsBar } from "./groups/SearchOptionsBar";
 import { CommandPaletteList } from "./CommandPaletteList";
-import { useCommandPaletteNavigation } from "./useCommandPaletteNavigation";
 
 interface CommandPaletteProps {
-  contacts?: ContactLinkData[];
+  contacts: ContactLinkData[];
 }
 
 export function CommandPalette({ contacts }: CommandPaletteProps) {
-  const {
-    open,
-    setOpen,
-    search,
-    setSearch,
-    copied,
-    exactMatch,
-    setExactMatch,
-    caseSensitive,
-    setCaseSensitive,
-    searchScope,
-    setSearchScope,
-    matchedSecrets,
-    filteredProjects,
-    filteredWorkExperience,
-    filteredShots,
-    runCommand,
-    runSecretCommand,
-    pendingSecretsFocus,
-    clearPendingSecretsFocus,
-    copyUrl,
-    router,
-  } = useCommandPalette();
-
-  const handleNavigate = useCommandPaletteNavigation(router);
+  const palette = useCommandPalette();
+  const { open, search, matchedSecrets } = palette;
 
   const showEasterEggProgress = shouldShowEasterEggProgress(
     search,
@@ -45,42 +21,42 @@ export function CommandPalette({ contacts }: CommandPaletteProps) {
   );
 
   return (
-    <CommandDialog open={open} onOpenChange={setOpen}>
+    <CommandDialog open={open} onOpenChange={palette.setOpen}>
       <CommandInput
         placeholder="Search commands, projects, shots, or work..."
         value={search}
-        onValueChange={setSearch}
+        onValueChange={palette.setSearch}
         autoFocus
       />
 
       <SearchOptionsBar
         show={Boolean(search.trim())}
-        exactMatch={exactMatch}
-        onToggleExactMatch={() => setExactMatch(!exactMatch)}
-        caseSensitive={caseSensitive}
-        onToggleCaseSensitive={() => setCaseSensitive(!caseSensitive)}
-        searchScope={searchScope}
-        onChangeScope={setSearchScope}
+        exactMatch={palette.exactMatch}
+        onToggleExactMatch={() => palette.setExactMatch(!palette.exactMatch)}
+        caseSensitive={palette.caseSensitive}
+        onToggleCaseSensitive={() =>
+          palette.setCaseSensitive(!palette.caseSensitive)
+        }
+        searchScope={palette.searchScope}
+        onChangeScope={palette.setSearchScope}
       />
 
       <CommandPaletteList
         open={open}
         search={search}
-        copied={copied}
-        exactMatch={exactMatch}
-        caseSensitive={caseSensitive}
-        filteredProjects={filteredProjects}
-        filteredWorkExperience={filteredWorkExperience}
-        filteredShots={filteredShots}
+        copied={palette.copied}
+        exactMatch={palette.exactMatch}
+        caseSensitive={palette.caseSensitive}
+        results={palette.results}
         matchedSecrets={matchedSecrets}
         showEasterEggProgress={showEasterEggProgress}
-        pendingSecretsFocus={pendingSecretsFocus}
-        clearPendingSecretsFocus={clearPendingSecretsFocus}
+        pendingSecretsFocus={palette.pendingSecretsFocus}
+        clearPendingSecretsFocus={palette.clearPendingSecretsFocus}
         contacts={contacts}
-        onCopyUrl={copyUrl}
-        onSelect={runCommand}
-        onSecretSelect={runSecretCommand}
-        onNavigate={handleNavigate}
+        onCopyUrl={palette.copyUrl}
+        onSelect={palette.runCommand}
+        onSecretSelect={palette.runSecretCommand}
+        onNavigate={palette.navigate}
       />
     </CommandDialog>
   );

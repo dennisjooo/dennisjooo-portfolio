@@ -5,84 +5,59 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { siteToast } from "@/lib/ui/siteToast";
 import { useTRPCClient } from "@/lib/trpc/client";
-import {
-  createAdminItem,
-  fetchAdminItem,
-  updateAdminItem,
-  type AdminListEntity,
-} from "./adminEntities";
+import { capitalize } from "@/lib/utils";
+import { ADMIN_FORM_ENTITIES, type AdminFormEntityKey } from "./adminEntities";
+import { adminQueryKey, useRefreshAdmin } from "./useRefreshAdmin";
 
-interface UseAdminFormOptions<T> {
-  entity: AdminListEntity;
-  id?: string;
-  redirectTo: string;
-  itemName?: string;
-  onSuccess?: (data: T) => void;
-}
-
-interface UseAdminFormReturn<T> {
-  data: T | null;
-  loading: boolean;
-  submitting: boolean;
-  handleSubmit: (formData: Partial<T>) => Promise<void>;
-}
-
-export function useAdminForm<T>({
-  entity,
-  id,
-  redirectTo,
-  itemName = "item",
-  onSuccess,
-}: UseAdminFormOptions<T>): UseAdminFormReturn<T> {
+export function useAdminForm<T>(entity: AdminFormEntityKey, id?: string) {
   const router = useRouter();
   const trpcClient = useTRPCClient();
-  const isEditing = Boolean(id);
+  const refresh = useRefreshAdmin(entity);
+  const { itemName, path, get, create, update } = ADMIN_FORM_ENTITIES[entity];
 
   const itemQuery = useQuery({
-    queryKey: ["admin", entity, "item", id],
-    queryFn: async () => (await fetchAdminItem(trpcClient, entity, id!)) as T,
-    enabled: isEditing,
+    queryKey: [...adminQueryKey(entity), "item", id],
+    queryFn: async () => (await get(trpcClient, id!)) as T,
+    enabled: Boolean(id),
+    gcTime: 0,
   });
 
-  const saveMutation = useMutation({
-    mutationFn: async (formData: Partial<T>) => {
-      const payload = formData as Record<string, unknown>;
-      if (isEditing && id) {
-        return (await updateAdminItem(trpcClient, entity, id, payload)) as T;
-      }
-      return (await createAdminItem(trpcClient, entity, payload)) as T;
+  const { mutateAsync } = useMutation({
+    mutationFn: async (data: Partial<T>) => {
+      await (id
+        ? update(trpcClient, id, data as object)
+        : create(trpcClient, data as never));
     },
   });
 
   useEffect(() => {
     if (!itemQuery.isError) return;
-    siteToast.error(
-      `${itemName.charAt(0).toUpperCase() + itemName.slice(1)} not found`,
-    );
-    router.push(redirectTo);
-  }, [itemName, itemQuery.isError, redirectTo, router]);
+    siteToast.error(`${capitalize(itemName)} not found`);
+    router.push(path);
+  }, [itemName, itemQuery.isError, path, router]);
 
+  /** Reports its own failure and rethrows, so callers can skip follow-up work. */
   const handleSubmit = useCallback(
-    async (formData: Partial<T>) => {
+    async (data: Partial<T>) => {
       try {
-        const result = await saveMutation.mutateAsync(formData);
-        const successMsg = `${itemName.charAt(0).toUpperCase() + itemName.slice(1)} ${isEditing ? "updated" : "created"} successfully`;
-        siteToast.success(successMsg);
-        onSuccess?.(result as T);
-        router.push(redirectTo);
-        router.refresh();
+        await mutateAsync(data);
       } catch (error) {
-        console.error("Error:", error);
         siteToast.error(`Failed to save ${itemName}`);
+        throw error;
       }
+      siteToast.success(
+        `${capitalize(itemName)} ${id ? "updated" : "created"} successfully`,
+      );
+      void refresh();
+      router.push(path);
+      router.refresh();
     },
-    [isEditing, itemName, onSuccess, redirectTo, router, saveMutation],
+    [id, itemName, mutateAsync, path, refresh, router],
   );
 
   return {
     data: itemQuery.data ?? null,
-    loading: isEditing && itemQuery.isPending,
-    submitting: saveMutation.isPending,
+    loading: Boolean(id) && itemQuery.isPending,
     handleSubmit,
   };
 }

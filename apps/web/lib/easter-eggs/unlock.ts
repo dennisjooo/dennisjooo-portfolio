@@ -1,18 +1,25 @@
+import { useMemo, useSyncExternalStore } from "react";
 import {
   EASTER_EGG_STORAGE_KEY,
   EASTER_EGG_FOUND_EVENT,
   EASTER_EGG_COMPLETE_EVENT,
   EASTER_EGG_RESET_EVENT,
-  HIDDEN_SECRET_IDS,
+  HIDDEN_SECRETS,
 } from "./constants";
 import { PALETTE_SECRETS } from "./secrets";
 
-function readFoundIds(): string[] {
-  if (typeof window === "undefined") return [];
+export const ALL_SECRETS = [...PALETTE_SECRETS, ...HIDDEN_SECRETS];
 
+function readRaw(): string {
   try {
-    const raw = localStorage.getItem(EASTER_EGG_STORAGE_KEY);
-    if (!raw) return [];
+    return localStorage.getItem(EASTER_EGG_STORAGE_KEY) ?? "[]";
+  } catch {
+    return "[]";
+  }
+}
+
+function parseIds(raw: string): string[] {
+  try {
     const parsed: unknown = JSON.parse(raw);
     return Array.isArray(parsed)
       ? parsed.filter((id): id is string => typeof id === "string")
@@ -26,40 +33,38 @@ function writeFoundIds(ids: string[]): void {
   localStorage.setItem(EASTER_EGG_STORAGE_KEY, JSON.stringify(ids));
 }
 
-export function getTotalSecretCount(): number {
-  return PALETTE_SECRETS.length + HIDDEN_SECRET_IDS.length;
-}
-
-export function getFoundSecretCount(): number {
-  return readFoundIds().length;
-}
-
 export function getFoundSecretIds(): string[] {
-  return readFoundIds();
+  return parseIds(readRaw());
+}
+
+function subscribe(onChange: () => void) {
+  window.addEventListener(EASTER_EGG_FOUND_EVENT, onChange);
+  window.addEventListener(EASTER_EGG_RESET_EVENT, onChange);
+  return () => {
+    window.removeEventListener(EASTER_EGG_FOUND_EVENT, onChange);
+    window.removeEventListener(EASTER_EGG_RESET_EVENT, onChange);
+  };
+}
+
+export function useFoundSecretIds(): string[] {
+  const raw = useSyncExternalStore(subscribe, readRaw, () => "[]");
+  return useMemo(() => parseIds(raw), [raw]);
 }
 
 export function resetFoundSecrets(): void {
-  if (typeof window === "undefined") return;
-
   writeFoundIds([]);
   window.dispatchEvent(new CustomEvent(EASTER_EGG_RESET_EVENT));
 }
 
 export function markSecretFound(id: string): void {
-  const found = readFoundIds();
+  const found = getFoundSecretIds();
   if (found.includes(id)) return;
 
-  const wasComplete = found.length >= getTotalSecretCount();
   const updated = [...found, id];
   writeFoundIds(updated);
+  window.dispatchEvent(new CustomEvent(EASTER_EGG_FOUND_EVENT, { detail: id }));
 
-  if (typeof window !== "undefined") {
-    window.dispatchEvent(
-      new CustomEvent(EASTER_EGG_FOUND_EVENT, { detail: id }),
-    );
-
-    if (!wasComplete && updated.length >= getTotalSecretCount()) {
-      window.dispatchEvent(new CustomEvent(EASTER_EGG_COMPLETE_EVENT));
-    }
+  if (updated.length === ALL_SECRETS.length) {
+    window.dispatchEvent(new CustomEvent(EASTER_EGG_COMPLETE_EVENT));
   }
 }

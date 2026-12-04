@@ -7,7 +7,6 @@ import { useState, type ReactNode } from "react";
 import superjson from "superjson";
 import type { AppRouter } from "./router";
 import { getTRPCUrl } from "./getUrl";
-import { IDEMPOTENCY_KEY_HEADER } from "./headers";
 
 export const { TRPCProvider, useTRPC, useTRPCClient } =
   createTRPCContext<AppRouter>();
@@ -40,13 +39,6 @@ function makeTRPCClient() {
       httpBatchLink({
         url: getTRPCUrl(),
         transformer: superjson,
-        // The shot form sends one key per instance so a retried create stays single.
-        headers: ({ opList }) => {
-          const key = opList
-            .map((op) => op.context.idempotencyKey)
-            .find((value) => typeof value === "string");
-          return key ? { [IDEMPOTENCY_KEY_HEADER]: key } : {};
-        },
       }),
     ],
   });

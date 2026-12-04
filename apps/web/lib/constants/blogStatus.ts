@@ -1,4 +1,9 @@
-import type { BlogStatus } from "@/lib/types/blog";
+import type { BlogStatus, BlogType } from "@/lib/types/blog";
+
+export const BLOG_TYPE_LABELS: Record<BlogType, string> = {
+  project: "Project",
+  blog: "Blog",
+};
 
 export const BLOG_STATUS_LABELS: Record<BlogStatus, string> = {
   draft: "Draft",

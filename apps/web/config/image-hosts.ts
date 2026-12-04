@@ -1,5 +1,4 @@
 import type { RemotePattern } from "next/dist/shared/lib/image-config";
-// Explicit .js so Node's own ESM loader can resolve it when it loads next.config.ts.
 import { matchRemotePattern } from "next/dist/shared/lib/match-remote-pattern.js";
 
 export function remotePatternFromOrigin(
@@ -54,12 +53,4 @@ export function isAllowListedImageUrl(
     if (!isPinnedHostname(pattern.hostname)) return false;
     return matchRemotePattern(pattern, url);
   });
-}
-
-export function isUrlOnOrigin(src: string, origin: string): boolean {
-  try {
-    return new URL(src).origin === new URL(origin).origin;
-  } catch {
-    return false;
-  }
 }

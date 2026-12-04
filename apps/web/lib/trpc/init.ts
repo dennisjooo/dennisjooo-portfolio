@@ -1,6 +1,6 @@
 import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
-import { toErrorEnvelope } from "@/server/trpc/errors";
+import { toErrorEnvelope } from "./shotErrors";
 import type { TRPCContext } from "./context";
 
 const t = initTRPC.context<TRPCContext>().create({

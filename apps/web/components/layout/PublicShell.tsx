@@ -27,7 +27,7 @@ const RouteProgressBar = dynamic(() =>
 
 interface PublicShellProps {
   children: ReactNode;
-  contacts?: ContactLinkData[];
+  contacts: ContactLinkData[];
 }
 
 export function PublicShell({ children, contacts }: PublicShellProps) {

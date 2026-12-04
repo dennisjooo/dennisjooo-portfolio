@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { adminNavGroups } from "@/lib/constants/adminNav";
+import { adminNavGroups, isActiveAdminPath } from "@/lib/constants/adminNav";
 
 interface AdminSidebarNavProps {
   isCollapsed: boolean;
@@ -30,10 +30,7 @@ export function AdminSidebarNav({ isCollapsed }: AdminSidebarNavProps) {
             </div>
           )}
           {group.items.map((item) => {
-            const isActive =
-              item.href === "/admin"
-                ? pathname === "/admin"
-                : pathname.startsWith(item.href);
+            const isActive = isActiveAdminPath(pathname, item.href);
             return (
               <Link
                 key={item.href}

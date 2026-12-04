@@ -32,35 +32,34 @@ type HastNode = {
   children?: HastNode[];
 };
 
-function isImageParagraph(node: HastNode): boolean {
+const LEAD_CLASS = "article-lead";
+
+export function isImageParagraph(node: HastNode | undefined): boolean {
   return (
-    node.children?.some(
+    node?.children?.some(
       (child) => child.type === "element" && child.tagName === "img",
     ) ?? false
   );
 }
 
+export function isLeadParagraph(node: HastNode | undefined): boolean {
+  return [node?.properties?.className].flat().includes(LEAD_CLASS);
+}
+
 export function rehypeLeadParagraph() {
   return (tree: HastNode) => {
-    for (const child of tree.children ?? []) {
-      if (child.type !== "element" || child.tagName !== "p") continue;
-      if (isImageParagraph(child)) continue;
+    const lead = tree.children?.find(
+      (child) =>
+        child.type === "element" &&
+        child.tagName === "p" &&
+        !isImageParagraph(child),
+    );
+    if (!lead) return;
 
-      const className = child.properties?.className;
-      if (Array.isArray(className)) {
-        className.push("article-lead");
-      } else if (typeof className === "string" && className.length > 0) {
-        child.properties = {
-          ...child.properties,
-          className: `${className} article-lead`,
-        };
-      } else {
-        child.properties = {
-          ...child.properties,
-          className: ["article-lead"],
-        };
-      }
-      break;
-    }
+    const existing = [lead.properties?.className ?? []].flat();
+    lead.properties = {
+      ...lead.properties,
+      className: [...existing, LEAD_CLASS],
+    };
   };
 }

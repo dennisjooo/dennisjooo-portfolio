@@ -1,33 +1,30 @@
 "use client";
 
 import Image from "next/image";
+import { PROFILE_FOLDER } from "@/lib/storage/paths";
 import { CameraIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
 import { siteToast } from "@/lib/ui/siteToast";
-import { useSiteConfig } from "@/lib/hooks/data/useSiteConfig";
-import { useImageUpload } from "@/lib/hooks/domain/useImageUpload";
-import { AdminPageHeader, LoadingSpinner } from "@/components/admin/shared";
-import {
-  DEFAULT_PROFILE_IMAGE,
-  PROFILE_IMAGE_FILENAME,
-} from "@/lib/constants/site";
+import { useSiteConfig } from "@/components/admin/hooks/useSiteConfig";
+import { useImageUpload } from "@/components/admin/hooks/useImageUpload";
+import { AdminPageHeader } from "@/components/admin/shared/AdminPageHeader";
+import { LoadingSpinner } from "@/components/admin/shared/LoadingSpinner";
+import { DEFAULT_PROFILE_IMAGE } from "@/lib/constants/site";
 
 export default function ProfileAdminPage() {
   const { config, loading, updateConfig } = useSiteConfig();
-  const { uploading, upload } = useImageUpload({
-    filename: PROFILE_IMAGE_FILENAME,
-    onSuccess: async (url) => {
-      await updateConfig({ profileImageUrl: url });
+  const { uploading, onFileChange } = useImageUpload({
+    folder: PROFILE_FOLDER,
+    onUploaded: async (url) => {
+      try {
+        await updateConfig({ profileImageUrl: url });
+      } catch {
+        return;
+      }
       siteToast.success("Profile updated!");
     },
   });
 
   const imageUrl = config?.profileImageUrl || DEFAULT_PROFILE_IMAGE;
-
-  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    await upload(file);
-  };
 
   if (loading) return <LoadingSpinner />;
 
@@ -68,7 +65,7 @@ export default function ProfileAdminPage() {
                 id="profile-upload"
                 type="file"
                 accept="image/*"
-                onChange={handleUpload}
+                onChange={onFileChange}
                 disabled={uploading}
                 className="hidden"
               />

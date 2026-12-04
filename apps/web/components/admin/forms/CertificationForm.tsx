@@ -4,12 +4,9 @@ import type { Certification } from "@/lib/db/schema";
 import { formStyles } from "@/components/admin/shared/formStyles";
 import { FormActions } from "@/components/admin/shared/FormActions";
 import { FormField } from "@/components/admin/shared/FormField";
-import { useImageUpload } from "@/lib/hooks/domain/useImageUpload";
-import { certificationsBlobFolder } from "@/lib/utils/blobPaths";
-import {
-  useAdminEntityForm,
-  useAdminSubmitHandler,
-} from "@/components/admin/hooks";
+import { useImageUpload } from "@/components/admin/hooks/useImageUpload";
+import { CERTIFICATIONS_FOLDER } from "@/lib/storage/paths";
+import { useAdminEntityForm } from "@/components/admin/hooks/useAdminEntityForm";
 import { CertificateFileField } from "./CertificateFileField";
 
 interface CertificationFormProps {
@@ -29,30 +26,20 @@ export default function CertificationForm({
   initialData,
   onSubmit,
 }: CertificationFormProps) {
-  const { formData, setFormData } = useAdminEntityForm(defaultFormState, {
-    title: initialData?.title,
-    issuer: initialData?.issuer,
-    date: initialData?.date ?? defaultFormState.date,
-    description: initialData?.description,
-    link: initialData?.link,
-  });
-  const { submitting, handleFormSubmit } = useAdminSubmitHandler(onSubmit);
-
-  const { uploading, upload } = useImageUpload({
-    folder: certificationsBlobFolder(),
-    onSuccess: (url) => setFormData((prev) => ({ ...prev, link: url })),
+  const { formData, setField, submitting, handleSubmit } = useAdminEntityForm({
+    defaults: defaultFormState,
+    initialData,
+    onSubmit,
   });
 
-  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    await upload(file);
-  };
+  const { uploading, onFileChange } = useImageUpload({
+    folder: CERTIFICATIONS_FOLDER,
+    onUploaded: (url) => setField("link", url),
+  });
 
   return (
     <form
-      onSubmit={handleFormSubmit(() => formData)}
+      onSubmit={handleSubmit}
       className={`${formStyles.panel} max-w-3xl space-y-6`}
     >
       <div className="space-y-4">
@@ -63,9 +50,7 @@ export default function CertificationForm({
             className={formStyles.input}
             placeholder="e.g. Advanced Machine Learning Specialization"
             value={formData.title}
-            onChange={(e) =>
-              setFormData((prev) => ({ ...prev, title: e.target.value }))
-            }
+            onChange={(e) => setField("title", e.target.value)}
           />
         </FormField>
 
@@ -77,9 +62,7 @@ export default function CertificationForm({
               className={formStyles.input}
               placeholder="e.g. Coursera / Stanford"
               value={formData.issuer}
-              onChange={(e) =>
-                setFormData((prev) => ({ ...prev, issuer: e.target.value }))
-              }
+              onChange={(e) => setField("issuer", e.target.value)}
             />
           </FormField>
 
@@ -90,9 +73,7 @@ export default function CertificationForm({
               className={formStyles.input}
               placeholder="YYYY"
               value={formData.date}
-              onChange={(e) =>
-                setFormData((prev) => ({ ...prev, date: e.target.value }))
-              }
+              onChange={(e) => setField("date", e.target.value)}
             />
           </FormField>
         </div>
@@ -100,10 +81,8 @@ export default function CertificationForm({
         <CertificateFileField
           link={formData.link}
           uploading={uploading}
-          onLinkChange={(url) =>
-            setFormData((prev) => ({ ...prev, link: url }))
-          }
-          onUpload={handleUpload}
+          onLinkChange={(url) => setField("link", url)}
+          onUpload={onFileChange}
         />
 
         <FormField label="Description">
@@ -113,9 +92,7 @@ export default function CertificationForm({
             className={formStyles.input}
             placeholder="Brief summary of what was covered..."
             value={formData.description}
-            onChange={(e) =>
-              setFormData((prev) => ({ ...prev, description: e.target.value }))
-            }
+            onChange={(e) => setField("description", e.target.value)}
           />
         </FormField>
       </div>

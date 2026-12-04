@@ -1,6 +1,13 @@
 "use client";
 
-import { AdminDialogShell } from "./AdminDialogShell";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -28,13 +35,22 @@ export function ConfirmDialog({
   onCancel,
 }: ConfirmDialogProps) {
   return (
-    <AdminDialogShell
+    <Dialog
       open={open}
-      onOpenChange={(nextOpen) => (!nextOpen ? onCancel() : null)}
-      title={title}
-      description={description}
-      footer={
-        <>
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) onCancel();
+      }}
+    >
+      <DialogContent className="max-w-md gap-0 rounded-2xl border border-border border-border/50 bg-background p-8">
+        <DialogHeader className="space-y-3">
+          <DialogTitle className="font-serif text-2xl tracking-tight text-foreground">
+            {title}
+          </DialogTitle>
+          <DialogDescription className="max-w-[95%] text-base leading-relaxed text-muted-foreground/80">
+            {description}
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter className="flex-row justify-end gap-3 pt-6">
           <button
             type="button"
             onClick={onCancel}
@@ -55,8 +71,8 @@ export function ConfirmDialog({
           >
             {loading ? loadingLabel : confirmLabel}
           </button>
-        </>
-      }
-    />
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

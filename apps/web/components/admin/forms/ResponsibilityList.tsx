@@ -7,35 +7,19 @@ import { DragGripHandle } from "@/components/admin/shared/DragGripHandle";
 import { cn } from "@/lib/utils";
 import { useDragReorder } from "@/components/admin/hooks/useDragReorder";
 
-interface ResponsibilityListProps {
-  responsibilities: string[];
-  onAdd: () => void;
-  onRemove: (index: number) => void;
-  onUpdate: (index: number, value: string) => void;
-  onReorder: (fromIndex: number, toIndex: number) => void;
-}
-
 export function ResponsibilityList({
-  responsibilities,
-  onAdd,
-  onRemove,
-  onUpdate,
-  onReorder,
-}: ResponsibilityListProps) {
-  const {
-    dragIndex,
-    dragOverIndex,
-    handleDragStart,
-    handleDragOver,
-    handleDragEnd,
-    finishDrop,
-  } = useDragReorder("[data-responsibility-row]");
-
-  const handleDrop = (index: number) => {
-    const moved = finishDrop(index);
-    if (!moved) return;
-    onReorder(moved.from, moved.to);
-  };
+  value,
+  onChange,
+}: {
+  value: string[];
+  onChange: (next: string[]) => void;
+}) {
+  const drag = useDragReorder({
+    items: value,
+    onReorder: onChange,
+    rowSelector: "[data-responsibility-row]",
+  });
+  const movable = value.length > 1;
 
   return (
     <div>
@@ -43,25 +27,21 @@ export function ResponsibilityList({
         <label className={formStyles.label}>Responsibilities</label>
         <button
           type="button"
-          onClick={onAdd}
+          onClick={() => onChange([...value, ""])}
           className="inline-flex items-center gap-1 text-xs text-accent transition-colors hover:text-accent/80"
         >
           <PlusIcon className="h-4 w-4" />
           Add Item
         </button>
       </div>
-      {responsibilities.length > 1 && (
+      {movable && (
         <p className="mb-3 text-xs text-muted-foreground">
           Drag the grip to reorder items.
         </p>
       )}
       <div className="space-y-3">
-        {responsibilities.map((resp, index) => {
-          const isDragging = dragIndex === index;
-          const isDragOver =
-            dragOverIndex === index &&
-            dragIndex !== null &&
-            dragIndex !== index;
+        {value.map((item, index) => {
+          const { isDragging, isDragOver } = drag.rowState(index);
 
           return (
             <div
@@ -72,28 +52,22 @@ export function ResponsibilityList({
                 isDragging && "bg-muted/50 opacity-50",
                 isDragOver && "ring-2 ring-primary",
               )}
-              onDragOver={(e) => handleDragOver(e, index)}
-              onDrop={() => handleDrop(index)}
-              onDragEnd={handleDragEnd}
+              {...drag.rowProps(index)}
             >
-              {responsibilities.length > 1 && (
-                <DragGripHandle
-                  onDragStart={(e) => handleDragStart(e, index)}
-                />
-              )}
+              {movable && <DragGripHandle {...drag.gripProps(index)} />}
               <span className="w-6 shrink-0 self-center text-right font-mono text-sm text-muted-foreground">
                 {index + 1}.
               </span>
               <AutoResizeTextarea
                 className={cn(formStyles.input, "min-h-18")}
                 placeholder="Describe a responsibility or achievement..."
-                value={resp}
-                onValueChange={(value) => onUpdate(index, value)}
+                value={item}
+                onValueChange={(next) => onChange(value.with(index, next))}
               />
-              {responsibilities.length > 1 && (
+              {movable && (
                 <button
                   type="button"
-                  onClick={() => onRemove(index)}
+                  onClick={() => onChange(value.filter((_, i) => i !== index))}
                   className="shrink-0 self-center p-2 text-muted-foreground transition-colors hover:text-destructive"
                 >
                   <TrashIcon className="h-4 w-4" />

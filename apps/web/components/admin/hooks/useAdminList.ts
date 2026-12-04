@@ -1,81 +1,24 @@
 "use client";
 
-import {
-  type UseAdminListOptions,
-  type UseAdminListReturn,
-} from "./adminListTypes";
-import { useAdminListFetch } from "./useAdminListFetch";
+import type { AdminEntityKey } from "./adminEntities";
 import { useAdminListDelete } from "./useAdminListDelete";
+import { useAdminListFetch } from "./useAdminListFetch";
 import { useAdminListSelection } from "./useAdminListSelection";
 
-export type {
-  UseAdminListOptions,
-  UseAdminListReturn,
-  DeleteDialogState,
-} from "./adminListTypes";
+const PAGE_SIZE = 10;
 
-export function useAdminList<T extends { id: string; order?: number | null }>({
-  entity,
-  pageSize = 10,
-  statuses,
-  enableReorder = false,
-  deleteSuccessMessage,
-  itemName = "item",
-}: UseAdminListOptions): UseAdminListReturn<T> {
-  const fetchState = useAdminListFetch<T>({
+export function useAdminList<T extends { id: string }>(entity: AdminEntityKey) {
+  const list = useAdminListFetch<T>(entity, PAGE_SIZE);
+  const selection = useAdminListSelection(list.items);
+  const deletion = useAdminListDelete({
     entity,
-    pageSize,
-    statuses,
-    enableReorder,
-    itemName,
-  });
-
-  const selection = useAdminListSelection(fetchState.items);
-
-  const deleteState = useAdminListDelete({
-    entity,
-    itemName,
-    deleteSuccessMessage,
-    refresh: fetchState.refresh,
-  });
-
-  return {
-    items: fetchState.items,
-    loading: fetchState.loading,
-    currentPage: fetchState.currentPage,
-    totalPages: fetchState.totalPages,
-    totalItems: fetchState.totalItems,
-    searchQuery: fetchState.searchQuery,
-    filters: fetchState.filters,
-    sortBy: fetchState.sortBy,
-    sortOrder: fetchState.sortOrder,
     selectedIds: selection.selectedIds,
-    deleteDialog: deleteState.bulkDeleteMode
-      ? { ...deleteState.deleteDialog, id: null }
-      : deleteState.deleteDialog,
-    handlePageChange: fetchState.handlePageChange,
-    handleSearch: fetchState.handleSearch,
-    handleFilter: fetchState.handleFilter,
-    handleSort: fetchState.handleSort,
-    handleDelete: deleteState.handleDelete,
-    confirmDelete: deleteState.bulkDeleteMode
-      ? () =>
-          deleteState.confirmBulkDelete(
-            selection.selectedIds,
-            selection.clearSelection,
-          )
-      : deleteState.confirmDelete,
-    cancelDelete: deleteState.cancelDelete,
-    handleBulkDelete: () => deleteState.handleBulkDelete(selection.selectedIds),
-    confirmBulkDelete: () =>
-      deleteState.confirmBulkDelete(
-        selection.selectedIds,
-        selection.clearSelection,
-      ),
-    toggleSelect: selection.toggleSelect,
-    toggleSelectAll: selection.toggleSelectAll,
     clearSelection: selection.clearSelection,
-    handleReorder: fetchState.handleReorder,
-    refresh: fetchState.refresh,
-  };
+    refresh: list.refresh,
+  });
+  return { ...list, ...selection, ...deletion };
 }
+
+export type AdminListState<T extends { id: string }> = ReturnType<
+  typeof useAdminList<T>
+>;

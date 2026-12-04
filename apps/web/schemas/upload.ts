@@ -40,31 +40,19 @@ const MIME_EXTENSION: Record<AllowedImageMimeType, "jpg" | "png" | "webp"> = {
   "image/webp": "webp",
 };
 
-/** Everything a shot stores lives under this prefix in the shared bucket. */
 export const SHOT_KEY_PREFIX = "shots/";
 
 const GROUP_OBJECT_PATH =
   /^\/(shots\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/(?:image|thumb)\.(?:jpg|jpeg|png|webp))$/i;
-
-export function extensionForMime(
-  mime: AllowedImageMimeType,
-): "jpg" | "png" | "webp" {
-  return MIME_EXTENSION[mime];
-}
 
 export function objectKey(
   groupId: string,
   role: ObjectRole,
   mime: AllowedImageMimeType,
 ): string {
-  return `${SHOT_KEY_PREFIX}${groupId}/${role}.${extensionForMime(mime)}`;
+  return `${SHOT_KEY_PREFIX}${groupId}/${role}.${MIME_EXTENSION[mime]}`;
 }
 
-export function publicObjectUrl(publicOrigin: string, key: string): string {
-  return `${publicOrigin}/${key}`;
-}
-
-/** The stored key for a URL this app minted on `publicOrigin`, or null for anything else. */
 export function objectKeyFromPublicUrl(
   url: string,
   publicOrigin: string,

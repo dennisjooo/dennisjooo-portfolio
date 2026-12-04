@@ -65,9 +65,19 @@ export function shotCursorPosition(
   return { value: SORT_VALUE_READERS[key](shot), id: shot.id };
 }
 
+/** Postgres unique violation: another shot already holds this photo hash. */
 export function isDuplicateKeyError(error: unknown): boolean {
-  if (typeof error !== "object" || error === null || !("code" in error)) {
-    return false;
-  }
-  return error.code === 11000 || error.code === "23505";
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === "23505"
+  );
 }
+
+export type ShotAuditEvent = {
+  sub: string;
+  shotId: string;
+  action: "soft-delete" | "hard-delete";
+  at: Date;
+};

@@ -1,3 +1,4 @@
+import type { inferRouterOutputs } from "@trpc/server";
 import { shotsRouter } from "@/server/trpc/routers/shots";
 import { uploadsRouter } from "@/server/trpc/routers/uploads";
 import { createTRPCRouter } from "./init";
@@ -24,3 +25,4 @@ export const appRouter = createTRPCRouter({
 });
 
 export type AppRouter = typeof appRouter;
+export type RouterOutputs = inferRouterOutputs<AppRouter>;

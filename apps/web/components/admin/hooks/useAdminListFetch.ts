@@ -1,37 +1,25 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { parseAsString, parseAsStringLiteral, useQueryState } from "nuqs";
 import { siteToast } from "@/lib/ui/siteToast";
-import { BLOG_STATUSES, BLOG_TYPES } from "@/lib/types/blog";
-import { useTRPC, useTRPCClient } from "@/lib/trpc/client";
-import {
-  fetchAdminList,
-  reorderAdminEntity,
-  type AdminListEntity,
-} from "./adminEntities";
+import { useTRPCClient } from "@/lib/trpc/client";
+import { adminEntity, type AdminEntityKey } from "./adminEntities";
+import { adminQueryKey, useRefreshAdmin } from "./useRefreshAdmin";
 
 const EMPTY_ITEMS: never[] = [];
 
-interface UseAdminListFetchOptions {
-  entity: AdminListEntity;
-  pageSize: number;
-  statuses?: readonly string[];
-  enableReorder: boolean;
-  itemName: string;
+function filterValues(entity: AdminEntityKey, key: "type" | "status") {
+  const filter = adminEntity(entity).filters?.find((f) => f.key === key);
+  return filter?.options.map((option) => option.value) ?? [];
 }
 
-export function useAdminListFetch<T>({
-  entity,
-  pageSize,
-  statuses = BLOG_STATUSES,
-  enableReorder,
-  itemName,
-}: UseAdminListFetchOptions) {
-  const trpc = useTRPC();
+export function useAdminListFetch<T>(entity: AdminEntityKey, pageSize: number) {
   const trpcClient = useTRPCClient();
-  const queryClient = useQueryClient();
+  const refresh = useRefreshAdmin(entity);
+  const { list, reorder, itemName } = adminEntity(entity);
+  const reorderable = Boolean(reorder);
 
   const [q, setQ] = useQueryState(
     "q",
@@ -39,11 +27,11 @@ export function useAdminListFetch<T>({
   );
   const [status, setStatus] = useQueryState(
     "status",
-    parseAsStringLiteral(statuses),
+    parseAsStringLiteral(filterValues(entity, "status")),
   );
   const [type, setType] = useQueryState(
     "type",
-    parseAsStringLiteral(BLOG_TYPES),
+    parseAsStringLiteral(filterValues(entity, "type")),
   );
   const [sortBy, setSortBy] = useQueryState("sort", parseAsString);
   const [sortOrder, setSortOrder] = useQueryState(
@@ -68,7 +56,7 @@ export function useAdminListFetch<T>({
   const listInput = useMemo(
     () => ({
       limit: pageSize,
-      cursor: enableReorder
+      cursor: reorderable
         ? null
         : (cursorsRef.current[currentPage - 1] ?? null),
       sortBy,
@@ -77,13 +65,12 @@ export function useAdminListFetch<T>({
       type: type ?? undefined,
       status: status ?? undefined,
     }),
-    [pageSize, enableReorder, currentPage, sortBy, sortOrder, q, type, status],
+    [pageSize, reorderable, currentPage, sortBy, sortOrder, q, type, status],
   );
 
-  const countsQueryKey = trpc.admin.counts.queryKey();
   const listQuery = useQuery({
-    queryKey: ["admin", entity, "list", listInput],
-    queryFn: () => fetchAdminList(trpcClient, entity, listInput),
+    queryKey: [...adminQueryKey(entity), "list", listInput],
+    queryFn: () => list(trpcClient, listInput),
   });
 
   useEffect(() => {
@@ -95,7 +82,7 @@ export function useAdminListFetch<T>({
 
   const items = (listQuery.data?.items ?? EMPTY_ITEMS) as T[];
   const totalItems = listQuery.data?.pagination.total ?? 0;
-  const totalPages = enableReorder
+  const totalPages = reorderable
     ? 1
     : Math.max(1, Math.ceil(totalItems / pageSize));
 
@@ -115,12 +102,8 @@ export function useAdminListFetch<T>({
 
   const handleFilter = useCallback(
     (key: string, value: string) => {
-      if (key === "status") {
-        void setStatus(value === "" ? null : (value as typeof status));
-      }
-      if (key === "type") {
-        void setType(value === "" ? null : (value as typeof type));
-      }
+      if (key === "status") void setStatus(value || null);
+      if (key === "type") void setType(value || null);
     },
     [setStatus, setType],
   );
@@ -145,31 +128,23 @@ export function useAdminListFetch<T>({
     [filterKey],
   );
 
-  const refresh = useCallback(async () => {
-    await queryClient.invalidateQueries({
-      queryKey: ["admin", entity, "list"],
-    });
-    await queryClient.invalidateQueries({ queryKey: countsQueryKey });
-  }, [entity, queryClient, countsQueryKey]);
-
   const handleReorder = useCallback(
     async (nextItems: T[]) => {
-      if (!enableReorder) return;
+      if (!reorder) return;
       const payload = nextItems.map((item, index) => ({
         id: (item as { id: string }).id,
         order: index,
       }));
       try {
-        await reorderAdminEntity(trpcClient, entity, payload);
+        await reorder(trpcClient, payload);
         siteToast.success("Order updated");
-        await refresh();
       } catch (error) {
         console.error(`Failed to reorder ${itemName}s:`, error);
         siteToast.error("Failed to update order");
-        await refresh();
       }
+      await refresh();
     },
-    [enableReorder, entity, itemName, refresh, trpcClient],
+    [reorder, itemName, refresh, trpcClient],
   );
 
   return {
@@ -182,6 +157,7 @@ export function useAdminListFetch<T>({
     filters,
     sortBy,
     sortOrder,
+    reorderable,
     handlePageChange,
     handleSearch,
     handleFilter,

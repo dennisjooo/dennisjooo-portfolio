@@ -1,4 +1,4 @@
-import { isPublicObjectUrl } from "@/lib/utils/blobUrls";
+import { isPublicObjectUrl } from "@/lib/storage/urls";
 
 export function isSvgImageSrc(src: string): boolean {
   const path = src.split(/[?#]/, 1)[0];

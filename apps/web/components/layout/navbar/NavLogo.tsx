@@ -1,13 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Crown } from "lucide-react";
-import {
-  EASTER_EGG_FOUND_EVENT,
-  EASTER_EGG_RESET_EVENT,
-  NAV_LOGO_SECRET_ID,
-} from "@/lib/easter-eggs/constants";
-import { getFoundSecretIds, markSecretFound } from "@/lib/easter-eggs/unlock";
+import { NAV_LOGO_SECRET_ID } from "@/lib/easter-eggs/constants";
+import { markSecretFound, useFoundSecretIds } from "@/lib/easter-eggs/unlock";
 import { siteToast } from "@/lib/ui/siteToast";
 import { SITE_MARK } from "@/lib/constants/site";
 
@@ -18,43 +14,20 @@ interface NavLogoProps {
 const TRIPLE_CLICK_WINDOW_MS = 500;
 
 export const NavLogo = ({ onNavigate }: NavLogoProps) => {
-  const [hasCrown, setHasCrown] = useState(false);
+  const hasCrown = useFoundSecretIds().includes(NAV_LOGO_SECRET_ID);
   const [animateCrown, setAnimateCrown] = useState(false);
   const clickCountRef = useRef(0);
   const clickTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
 
-  useEffect(() => {
-    setHasCrown(getFoundSecretIds().includes(NAV_LOGO_SECRET_ID));
-
-    const onFound = (event: Event) => {
-      const id = (event as CustomEvent<string>).detail;
-      if (id === NAV_LOGO_SECRET_ID) setHasCrown(true);
-    };
-
-    const onReset = () => {
-      setHasCrown(false);
-      setAnimateCrown(false);
-    };
-
-    window.addEventListener(EASTER_EGG_FOUND_EVENT, onFound);
-    window.addEventListener(EASTER_EGG_RESET_EVENT, onReset);
-    return () => {
-      window.removeEventListener(EASTER_EGG_FOUND_EVENT, onFound);
-      window.removeEventListener(EASTER_EGG_RESET_EVENT, onReset);
-    };
-  }, []);
-
-  const unlockCrown = useCallback(() => {
-    const alreadyFound = getFoundSecretIds().includes(NAV_LOGO_SECRET_ID);
-    if (!alreadyFound) {
+  const unlockCrown = () => {
+    if (!hasCrown) {
       markSecretFound(NAV_LOGO_SECRET_ID);
       siteToast.playful("All hail.", { label: "Crowned" });
     }
-    setHasCrown(true);
     setAnimateCrown(true);
-  }, []);
+  };
 
   const handleClick = () => {
     clickCountRef.current += 1;

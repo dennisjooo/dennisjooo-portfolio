@@ -7,8 +7,8 @@ import { MobileCompanyChapter } from "./MobileCompanyChapter";
 import {
   m,
   viewportSettings,
-  timelineMobileContainer,
-  timelineMobileItem,
+  staggerContainer,
+  fadeItem,
   useInViewReveal,
   useMotionSafe,
 } from "@/components/motion";
@@ -18,8 +18,8 @@ interface MobileTimelineProps {
 }
 
 export const MobileTimeline: React.FC<MobileTimelineProps> = ({ items }) => {
-  const containerMotion = useInViewReveal(timelineMobileContainer);
-  const itemVariants = useMotionSafe(timelineMobileItem);
+  const containerMotion = useInViewReveal(staggerContainer);
+  const itemVariants = useMotionSafe(fadeItem);
   const groupedItems = useMemo(() => groupItemsByCompany(items), [items]);
 
   return (

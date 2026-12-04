@@ -19,6 +19,8 @@ export type AdminNavItem = {
   dashboardTitle?: string;
   description?: string;
   stat?: string;
+  countKey?:
+    "blogs" | "shots" | "workExperience" | "certifications" | "contacts";
   create?: {
     href: string;
     label: string;
@@ -41,6 +43,7 @@ export const adminNavGroups: AdminNavGroup[] = [
       {
         name: "Blogs & Projects",
         href: "/admin/blogs",
+        countKey: "blogs",
         icon: DocumentTextIcon,
         dashboardTitle: "Editorial Content",
         description: "Posts, projects, and long-form writing.",
@@ -50,6 +53,7 @@ export const adminNavGroups: AdminNavGroup[] = [
       {
         name: "Shots",
         href: "/admin/shots",
+        countKey: "shots",
         icon: PhotoIcon,
         dashboardTitle: "Photo Log",
         description: "Photos on the public gallery.",
@@ -59,6 +63,7 @@ export const adminNavGroups: AdminNavGroup[] = [
       {
         name: "Work Experience",
         href: "/admin/work-experience",
+        countKey: "workExperience",
         icon: BriefcaseIcon,
         description: "Career timeline and professional roles.",
         stat: "View All",
@@ -70,6 +75,7 @@ export const adminNavGroups: AdminNavGroup[] = [
       {
         name: "Certifications",
         href: "/admin/certifications",
+        countKey: "certifications",
         icon: AcademicCapIcon,
         description: "Licenses, credentials, and achievements.",
         stat: "View All",
@@ -86,6 +92,7 @@ export const adminNavGroups: AdminNavGroup[] = [
       {
         name: "Contacts",
         href: "/admin/contacts",
+        countKey: "contacts",
         icon: LinkIcon,
         description: "Social links and contact channels.",
         stat: "View All",
@@ -118,6 +125,10 @@ export function formatMobileNavGroupLabel(label: string | null): string | null {
   return `${String(index + 1).padStart(2, "0")}. ${label}`;
 }
 
+export function isActiveAdminPath(pathname: string, href: string): boolean {
+  return href === "/admin" ? pathname === href : pathname.startsWith(href);
+}
+
 export const adminNavItems = adminNavGroups.flatMap((group) => group.items);
 
 export const adminCreateActions = adminNavItems.flatMap((item) =>
@@ -133,6 +144,7 @@ export const adminDashboardCards = adminNavGroups.flatMap((group) =>
       href: item.href,
       icon: item.icon,
       stat: item.stat ?? "View All",
+      countKey: item.countKey,
       isSetting: group.label === "Settings",
     })),
 );

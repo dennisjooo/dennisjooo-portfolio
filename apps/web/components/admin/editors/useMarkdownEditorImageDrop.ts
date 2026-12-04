@@ -50,11 +50,8 @@ export function useMarkdownEditorImageDrop(
 
   const handleImageUpload = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      if (e.target.files) {
-        for (let i = 0; i < e.target.files.length; i++) {
-          onInsertImage(e.target.files[i]);
-        }
-      }
+      Array.from(e.target.files ?? []).forEach(onInsertImage);
+      e.target.value = "";
     },
     [onInsertImage],
   );

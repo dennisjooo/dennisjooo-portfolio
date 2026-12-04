@@ -7,7 +7,7 @@ import {
   THUMB_LONGEST_SIDE,
 } from "@/config/limits";
 
-export function thumbSize(
+function fitWithin(
   width: number,
   height: number,
   longestSide: number,
@@ -19,7 +19,7 @@ export function thumbSize(
   };
 }
 
-export async function encodeTowardTarget(
+async function encodeTowardTarget(
   encode: (quality: number) => Promise<Blob | null>,
   options: {
     targetBytes: number;
@@ -86,26 +86,6 @@ async function drawSized(
   return canvas;
 }
 
-export async function makeShotThumb(
-  file: File,
-  longestSide: number = THUMB_LONGEST_SIDE,
-): Promise<Blob> {
-  const bitmap = await createImageBitmap(file);
-  try {
-    const canvas = await drawSized(
-      bitmap,
-      thumbSize(bitmap.width, bitmap.height, longestSide),
-    );
-    const blob = await encodeCanvas(canvas, THUMB_ENCODE_QUALITY);
-    if (!blob || blob.size === 0) {
-      throw new Error("Could not encode a thumbnail.");
-    }
-    return blob;
-  } finally {
-    bitmap.close();
-  }
-}
-
 export async function encodeShotPhoto(file: File): Promise<{
   image: Blob;
   thumb: Blob;
@@ -113,7 +93,7 @@ export async function encodeShotPhoto(file: File): Promise<{
 }> {
   const bitmap = await createImageBitmap(file);
   try {
-    const displaySize = thumbSize(
+    const displaySize = fitWithin(
       bitmap.width,
       bitmap.height,
       IMAGE_LONGEST_SIDE,
@@ -123,7 +103,7 @@ export async function encodeShotPhoto(file: File): Promise<{
       displaySize.height === bitmap.height &&
       file.size <= IMAGE_TARGET_BYTES;
     const image = alreadyFits ? file : await encodeDisplay(bitmap, displaySize);
-    const size = thumbSize(bitmap.width, bitmap.height, THUMB_LONGEST_SIDE);
+    const size = fitWithin(bitmap.width, bitmap.height, THUMB_LONGEST_SIDE);
     const thumbCanvas = await drawSized(bitmap, size);
     const thumb = await encodeCanvas(thumbCanvas, THUMB_ENCODE_QUALITY);
     if (!thumb || thumb.size === 0) {

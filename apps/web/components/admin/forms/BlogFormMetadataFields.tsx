@@ -1,28 +1,30 @@
 import type { Blog } from "@/lib/db/schema";
+import { fromDateTimeLocal, toDateTimeLocal } from "@/lib/utils/dateTimeLocal";
 import { formStyles } from "@/components/admin/shared/formStyles";
 import { FormField } from "@/components/admin/shared/FormField";
 import { Select } from "@/components/admin/shared/Select";
 import type { BlogStatus, BlogType } from "@/lib/types/blog";
-import { BLOG_STATUS_LABELS } from "@/lib/constants/blogStatus";
+import {
+  BLOG_STATUS_LABELS,
+  BLOG_TYPE_LABELS,
+} from "@/lib/constants/blogStatus";
 import { BLOG_STATUSES, BLOG_TYPES } from "@/lib/types/blog";
 
 interface BlogFormMetadataFieldsProps {
   formData: Partial<Blog>;
-  onChange: (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >,
-  ) => void;
-  onFormDataChange: React.Dispatch<React.SetStateAction<Partial<Blog>>>;
+  setField: <K extends keyof Blog>(key: K, value: Blog[K]) => void;
+  setTitle: (title: string) => void;
+  setSlug: (slug: string) => void;
 }
 
 export function BlogFormMetadataFields({
   formData,
-  onChange,
-  onFormDataChange,
+  setField,
+  setTitle,
+  setSlug,
 }: BlogFormMetadataFieldsProps) {
   const publishAtString = formData.publishAt
-    ? new Date(formData.publishAt).toISOString().slice(0, 16)
+    ? toDateTimeLocal(formData.publishAt)
     : "";
 
   return (
@@ -30,10 +32,9 @@ export function BlogFormMetadataFields({
       <FormField label="Title">
         <input
           type="text"
-          name="title"
           required
           value={formData.title}
-          onChange={onChange}
+          onChange={(e) => setTitle(e.target.value)}
           className={formStyles.input}
           placeholder="Enter a catchy title..."
         />
@@ -42,9 +43,8 @@ export function BlogFormMetadataFields({
       <FormField label="Slug (Optional)">
         <input
           type="text"
-          name="slug"
           value={formData.slug ?? ""}
-          onChange={onChange}
+          onChange={(e) => setSlug(e.target.value)}
           placeholder="auto-generated-from-title"
           className={`${formStyles.input} font-mono text-sm`}
         />
@@ -53,33 +53,21 @@ export function BlogFormMetadataFields({
       <div className="grid grid-cols-2 gap-4">
         <FormField label="Type">
           <Select
-            name="type"
             aria-label="Type"
             value={formData.type ?? "blog"}
-            onChange={(value) =>
-              onFormDataChange((prev) => ({
-                ...prev,
-                type: value as BlogType,
-              }))
-            }
+            onChange={(value) => setField("type", value as BlogType)}
             options={BLOG_TYPES.map((type) => ({
               value: type,
-              label: type === "project" ? "Project" : "Blog post",
+              label: BLOG_TYPE_LABELS[type],
             }))}
           />
         </FormField>
 
         <FormField label="Status">
           <Select
-            name="status"
             aria-label="Status"
             value={formData.status ?? "draft"}
-            onChange={(value) =>
-              onFormDataChange((prev) => ({
-                ...prev,
-                status: value as BlogStatus,
-              }))
-            }
+            onChange={(value) => setField("status", value as BlogStatus)}
             options={BLOG_STATUSES.map((status) => ({
               value: status,
               label: BLOG_STATUS_LABELS[status],
@@ -94,10 +82,9 @@ export function BlogFormMetadataFields({
         <FormField label="Date">
           <input
             type="date"
-            name="date"
             required
             value={formData.date}
-            onChange={onChange}
+            onChange={(e) => setField("date", e.target.value)}
             className={formStyles.input}
           />
         </FormField>
@@ -107,12 +94,9 @@ export function BlogFormMetadataFields({
             <input
               type="datetime-local"
               value={publishAtString}
-              onChange={(e) => {
-                onFormDataChange((prev) => ({
-                  ...prev,
-                  publishAt: e.target.value ? new Date(e.target.value) : null,
-                }));
-              }}
+              onChange={(e) =>
+                setField("publishAt", fromDateTimeLocal(e.target.value))
+              }
               required
               className={formStyles.input}
             />
@@ -122,11 +106,10 @@ export function BlogFormMetadataFields({
 
       <FormField label="Description">
         <textarea
-          name="description"
           required
           rows={3}
           value={formData.description}
-          onChange={onChange}
+          onChange={(e) => setField("description", e.target.value)}
           className={formStyles.input}
           placeholder="Short summary for preview cards..."
         />

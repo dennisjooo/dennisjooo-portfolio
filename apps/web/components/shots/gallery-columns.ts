@@ -1,5 +1,3 @@
-// Each item goes to the shortest column so far. Placement only looks at earlier items,
-// so appending a page never moves a shot that is already on screen.
 export function splitIntoColumns<T>(
   items: readonly T[],
   count: number,

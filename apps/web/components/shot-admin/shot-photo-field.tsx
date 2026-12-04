@@ -5,7 +5,11 @@ import { useEffect, useRef, useState, type DragEvent } from "react";
 import { SHOT_COPY } from "@/components/shots/shot-copy";
 import { formStyles } from "@/components/admin/shared/formStyles";
 import { cn } from "@/lib/utils";
-import { isAllowedImageMimeType, MAX_IMAGE_BYTES } from "@/config/limits";
+import {
+  ALLOWED_IMAGE_MIME_TYPES,
+  isAllowedImageMimeType,
+  MAX_IMAGE_BYTES,
+} from "@/config/limits";
 
 export function ShotPhotoField({
   id,
@@ -165,7 +169,7 @@ export function ShotPhotoField({
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/jpeg,image/png,image/webp"
+        accept={ALLOWED_IMAGE_MIME_TYPES.join(",")}
         className="sr-only"
         tabIndex={-1}
         aria-invalid={Boolean(error)}

@@ -19,7 +19,7 @@ export const defaultContactLinks: ContactLinkData[] = [
 ];
 
 export function resolveContactLinks(
-  contacts?: ContactLinkData[],
+  contacts: ContactLinkData[],
 ): ContactLinkData[] {
-  return contacts?.length ? contacts : defaultContactLinks;
+  return contacts.length ? contacts : defaultContactLinks;
 }

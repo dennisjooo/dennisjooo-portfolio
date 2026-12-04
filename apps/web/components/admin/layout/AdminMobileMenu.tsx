@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SignOutButton } from "@clerk/nextjs";
-import { ThemeToggle } from "@/components/theme";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import {
   ArrowLeftStartOnRectangleIcon,
   ArrowRightStartOnRectangleIcon,
@@ -14,6 +14,7 @@ import {
 import {
   ADMIN_CONSOLE_LABEL,
   adminNavGroups,
+  isActiveAdminPath,
   formatMobileNavGroupLabel,
 } from "@/lib/constants/adminNav";
 import { SITE_NAME } from "@/lib/constants/site";
@@ -74,10 +75,7 @@ export function AdminMobileMenu() {
                   </div>
                 )}
                 {group.items.map((item) => {
-                  const isActive =
-                    item.href === "/admin"
-                      ? pathname === "/admin"
-                      : pathname.startsWith(item.href);
+                  const isActive = isActiveAdminPath(pathname, item.href);
                   return (
                     <Link
                       key={item.href}

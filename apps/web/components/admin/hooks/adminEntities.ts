@@ -1,11 +1,19 @@
+import { SHOT_COPY, STATUS_LABELS } from "@/components/shots/shot-copy";
+import {
+  BLOG_STATUS_LABELS,
+  BLOG_TYPE_LABELS,
+} from "@/lib/constants/blogStatus";
 import type { useTRPCClient } from "@/lib/trpc/client";
-import type { BlogType, BlogStatus } from "@/lib/types/blog";
-import type { RecordStatus } from "@/schemas/record-status";
+import {
+  BLOG_STATUSES,
+  BLOG_TYPES,
+  type BlogStatus,
+  type BlogType,
+} from "@/lib/types/blog";
+import type { Page } from "@/lib/types/pagination";
+import { RECORD_STATUSES, type RecordStatus } from "@/schemas/record-status";
 
-export type AdminListEntity =
-  "blogs" | "certifications" | "workExperience" | "contacts" | "shots";
-
-export type TRPCClient = ReturnType<typeof useTRPCClient>;
+type Client = ReturnType<typeof useTRPCClient>;
 
 export type AdminListInput = {
   limit: number;
@@ -13,123 +21,133 @@ export type AdminListInput = {
   sortBy?: string | null;
   sortOrder?: "asc" | "desc" | null;
   q?: string;
-  type?: BlogType;
+  type?: string;
   status?: string;
 };
 
-export function fetchAdminList(
-  client: TRPCClient,
-  entity: AdminListEntity,
-  input: AdminListInput,
+export type AdminFilter = {
+  key: "type" | "status";
+  ariaLabel: string;
+  allLabel: string;
+  options: readonly { value: string; label: string }[];
+};
+
+type AdminEntity = {
+  itemName: string;
+  path: string;
+  searchPlaceholder?: string;
+  filters?: readonly AdminFilter[];
+  list: (client: Client, input: AdminListInput) => Promise<Page<unknown>>;
+  remove?: (client: Client, id: string) => Promise<unknown>;
+  reorder?: (
+    client: Client,
+    items: { id: string; order: number }[],
+  ) => Promise<unknown>;
+};
+
+type AdminFormEntity = AdminEntity & {
+  get: (client: Client, id: string) => Promise<unknown>;
+  create: (client: Client, data: never) => Promise<unknown>;
+  update: (client: Client, id: string, data: object) => Promise<unknown>;
+};
+
+function options<T extends string>(
+  values: readonly T[],
+  labels: Record<T, string>,
 ) {
-  switch (entity) {
-    case "blogs":
-      return client.blogs.adminList.query({
+  return values.map((value) => ({ value, label: labels[value] }));
+}
+
+export const ADMIN_FORM_ENTITIES = {
+  blogs: {
+    itemName: "blog",
+    path: "/admin/blogs",
+    searchPlaceholder: "Search by title...",
+    filters: [
+      {
+        key: "type",
+        ariaLabel: "Filter by type",
+        allLabel: "All types",
+        options: options(BLOG_TYPES, BLOG_TYPE_LABELS),
+      },
+      {
+        key: "status",
+        ariaLabel: "Filter by status",
+        allLabel: "All statuses",
+        options: options(BLOG_STATUSES, BLOG_STATUS_LABELS),
+      },
+    ],
+    list: (client, input) =>
+      client.blogs.adminList.query({
         ...input,
+        type: input.type as BlogType | undefined,
         status: input.status as BlogStatus | undefined,
-      });
-    case "certifications":
-      return client.certifications.adminList.query(input);
-    case "workExperience":
-      return client.workExperience.adminList.query(input);
-    case "contacts":
-      return client.contacts.adminList.query(input);
-    case "shots":
-      return client.shots.adminList.query({
+      }),
+    get: (client, id) => client.blogs.getById.query({ id }),
+    create: (client, data) => client.blogs.create.mutate(data),
+    update: (client, id, data) =>
+      client.blogs.update.mutate({ id, ...data } as never),
+    remove: (client, id) => client.blogs.delete.mutate({ id }),
+  },
+  certifications: {
+    itemName: "certification",
+    path: "/admin/certifications",
+    list: (client, input) => client.certifications.adminList.query(input),
+    get: (client, id) => client.certifications.getById.query({ id }),
+    create: (client, data) => client.certifications.create.mutate(data),
+    update: (client, id, data) =>
+      client.certifications.update.mutate({ id, ...data } as never),
+    remove: (client, id) => client.certifications.delete.mutate({ id }),
+  },
+  workExperience: {
+    itemName: "work experience",
+    path: "/admin/work-experience",
+    list: (client, input) => client.workExperience.adminList.query(input),
+    get: (client, id) => client.workExperience.getById.query({ id }),
+    create: (client, data) => client.workExperience.create.mutate(data),
+    update: (client, id, data) =>
+      client.workExperience.update.mutate({ id, ...data } as never),
+    remove: (client, id) => client.workExperience.delete.mutate({ id }),
+    reorder: (client, items) => client.workExperience.reorder.mutate({ items }),
+  },
+  contacts: {
+    itemName: "contact",
+    path: "/admin/contacts",
+    list: (client, input) => client.contacts.adminList.query(input),
+    get: (client, id) => client.contacts.getById.query({ id }),
+    create: (client, data) => client.contacts.create.mutate(data),
+    update: (client, id, data) =>
+      client.contacts.update.mutate({ id, ...data } as never),
+    remove: (client, id) => client.contacts.delete.mutate({ id }),
+    reorder: (client, items) => client.contacts.reorder.mutate({ items }),
+  },
+} satisfies Record<string, AdminFormEntity>;
+
+export const ADMIN_ENTITIES = {
+  ...ADMIN_FORM_ENTITIES,
+  shots: {
+    itemName: "photo",
+    path: "/admin/shots",
+    searchPlaceholder: "Search title or place...",
+    filters: [
+      {
+        key: "status",
+        ariaLabel: SHOT_COPY.admin.statusFilterLabel,
+        allLabel: "All statuses",
+        options: options(RECORD_STATUSES, STATUS_LABELS),
+      },
+    ],
+    list: (client, input) =>
+      client.shots.adminList.query({
         ...input,
         status: input.status as RecordStatus | undefined,
-      });
-  }
-}
+      }),
+  },
+} satisfies Record<string, AdminEntity>;
 
-export function fetchAdminItem(
-  client: TRPCClient,
-  entity: AdminListEntity,
-  id: string,
-) {
-  switch (entity) {
-    case "blogs":
-      return client.blogs.getById.query({ id });
-    case "certifications":
-      return client.certifications.getById.query({ id });
-    case "workExperience":
-      return client.workExperience.getById.query({ id });
-    case "contacts":
-      return client.contacts.getById.query({ id });
-    case "shots":
-      return client.shots.adminById.query({ id });
-  }
-}
+export type AdminEntityKey = keyof typeof ADMIN_ENTITIES;
+export type AdminFormEntityKey = keyof typeof ADMIN_FORM_ENTITIES;
 
-export function createAdminItem(
-  client: TRPCClient,
-  entity: AdminListEntity,
-  data: Record<string, unknown>,
-) {
-  switch (entity) {
-    case "blogs":
-      return client.blogs.create.mutate(data as never);
-    case "certifications":
-      return client.certifications.create.mutate(data as never);
-    case "workExperience":
-      return client.workExperience.create.mutate(data as never);
-    case "contacts":
-      return client.contacts.create.mutate(data as never);
-    case "shots":
-      return client.shots.create.mutate(data as never);
-  }
-}
-
-export function updateAdminItem(
-  client: TRPCClient,
-  entity: AdminListEntity,
-  id: string,
-  data: Record<string, unknown>,
-) {
-  switch (entity) {
-    case "blogs":
-      return client.blogs.update.mutate({ id, ...data } as never);
-    case "certifications":
-      return client.certifications.update.mutate({ id, ...data } as never);
-    case "workExperience":
-      return client.workExperience.update.mutate({ id, ...data } as never);
-    case "contacts":
-      return client.contacts.update.mutate({ id, ...data } as never);
-    case "shots":
-      return client.shots.update.mutate({ id, shot: data } as never);
-  }
-}
-
-export function deleteAdminItem(
-  client: TRPCClient,
-  entity: AdminListEntity,
-  id: string,
-) {
-  switch (entity) {
-    case "blogs":
-      return client.blogs.delete.mutate({ id });
-    case "certifications":
-      return client.certifications.delete.mutate({ id });
-    case "workExperience":
-      return client.workExperience.delete.mutate({ id });
-    case "contacts":
-      return client.contacts.delete.mutate({ id });
-    case "shots":
-      return client.shots.remove.mutate({ id });
-  }
-}
-
-export function reorderAdminEntity(
-  client: TRPCClient,
-  entity: AdminListEntity,
-  items: { id: string; order: number }[],
-) {
-  switch (entity) {
-    case "workExperience":
-      return client.workExperience.reorder.mutate({ items });
-    case "contacts":
-      return client.contacts.reorder.mutate({ items });
-    default:
-      return Promise.resolve({ ok: true });
-  }
+export function adminEntity(key: AdminEntityKey): AdminEntity {
+  return ADMIN_ENTITIES[key];
 }

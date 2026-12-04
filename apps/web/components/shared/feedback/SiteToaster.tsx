@@ -32,8 +32,6 @@ export function SiteToaster() {
         classNames: {
           toast: toastShell,
           content: "flex min-w-0 flex-col",
-          title: "site-toast-title",
-          description: "site-toast-description",
           icon: "hidden",
         },
       }}

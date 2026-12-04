@@ -1,44 +1,28 @@
-import { ReactNode } from "react";
 import { DragGripHandle } from "@/components/admin/shared/DragGripHandle";
 import { ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
-import type { Column } from "./adminTableTypes";
+import { cn } from "@/lib/utils";
+import type { AdminRowsProps } from "./adminTableTypes";
 
-interface AdminTableDesktopProps<T extends { id?: string | number }> {
-  localData: T[];
-  columns: Column<T>[];
-  enableReorder: boolean;
-  enableSelect?: boolean;
-  selectedIds?: Set<string>;
-  dragIndex: number | null;
-  dragOverIndex: number | null;
+type AdminTableDesktopProps<T> = AdminRowsProps<T> & {
   sortBy?: string | null;
   sortOrder?: "asc" | "desc" | null;
-  onToggleSelect?: (id: string) => void;
   onToggleSelectAll?: () => void;
   onSortChange?: (key: string) => void;
-  onDragStart: (event: React.DragEvent, index: number) => void;
-  onDragOver: (event: React.DragEvent, index: number) => void;
-  onDrop: (index: number) => void;
-  getCellValue: (row: T, col: Column<T>) => ReactNode;
-}
+};
 
 export function AdminTableDesktop<T extends { id?: string | number }>({
-  localData,
+  rows,
   columns,
   enableReorder,
   enableSelect,
   selectedIds,
-  dragIndex,
-  dragOverIndex,
+  onToggleSelect,
+  drag,
+  getCellValue,
   sortBy,
   sortOrder,
-  onToggleSelect,
   onToggleSelectAll,
   onSortChange,
-  onDragStart,
-  onDragOver,
-  onDrop,
-  getCellValue,
 }: AdminTableDesktopProps<T>) {
   return (
     <div className="hidden overflow-hidden rounded-lg border border-border bg-card md:block">
@@ -51,8 +35,7 @@ export function AdminTableDesktop<T extends { id?: string | number }>({
                   <input
                     type="checkbox"
                     checked={
-                      localData.length > 0 &&
-                      selectedIds?.size === localData.length
+                      rows.length > 0 && selectedIds?.size === rows.length
                     }
                     onChange={() => onToggleSelectAll?.()}
                     className="rounded border-border accent-primary"
@@ -95,34 +78,23 @@ export function AdminTableDesktop<T extends { id?: string | number }>({
             </tr>
           </thead>
           <tbody className="divide-y divide-border/30">
-            {localData.map((row, rowIdx) => {
-              const isDragging = dragIndex === rowIdx;
-              const isDragOver =
-                dragOverIndex === rowIdx &&
-                dragIndex !== null &&
-                dragIndex !== rowIdx;
-
-              let rowClass = "group transition-colors duration-200 ";
-              if (isDragging) {
-                rowClass += "opacity-50 bg-muted/50 ";
-              } else {
-                rowClass += "hover:bg-muted/30 ";
-              }
-
-              if (isDragOver) {
-                if (dragIndex! < rowIdx) {
-                  rowClass += "shadow-[inset_0_-2px_0_0_var(--primary)] ";
-                } else {
-                  rowClass += "shadow-[inset_0_2px_0_0_var(--primary)] ";
-                }
-              }
+            {rows.map((row, rowIdx) => {
+              const { isDragging, isDragOver, fromAbove } =
+                drag.rowState(rowIdx);
+              const rowClass = cn(
+                "group transition-colors duration-200",
+                isDragging ? "bg-muted/50 opacity-50" : "hover:bg-muted/30",
+                isDragOver &&
+                  (fromAbove
+                    ? "shadow-[inset_0_-2px_0_0_var(--primary)]"
+                    : "shadow-[inset_0_2px_0_0_var(--primary)]"),
+              );
 
               return (
                 <tr
                   key={row.id || rowIdx}
                   className={rowClass}
-                  onDragOver={(event) => onDragOver(event, rowIdx)}
-                  onDrop={() => onDrop(rowIdx)}
+                  {...drag.rowProps(rowIdx)}
                 >
                   {enableSelect && (
                     <td className="w-[40px] px-4 py-4">
@@ -137,7 +109,7 @@ export function AdminTableDesktop<T extends { id?: string | number }>({
                   {enableReorder && (
                     <td className="w-11 p-0">
                       <DragGripHandle
-                        onDragStart={(e) => onDragStart(e, rowIdx)}
+                        {...drag.gripProps(rowIdx)}
                         className="h-full min-h-14 w-full rounded-none"
                       />
                     </td>

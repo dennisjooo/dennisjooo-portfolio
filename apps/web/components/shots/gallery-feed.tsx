@@ -15,10 +15,8 @@ import { cn } from "@/lib/utils";
 import type { ShotPublicDto, ShotPublicPage } from "@/schemas/shot-dto";
 import type { GallerySortKey, SortDirection } from "@/schemas/shot-sort";
 
-// Start the next page this far before the last row scrolls into view.
 const PREFETCH_MARGIN = "2400px 0px";
 
-// The first shots sit above the fold in every layout, so they load eagerly instead of lazily.
 const PRIORITY_COUNT = 3;
 
 // One layout per breakpoint. Only the visible one loads images, because hidden lazy
@@ -29,7 +27,6 @@ const LAYOUTS = [
   { columns: 3, className: "hidden lg:flex" },
 ];
 
-// Height per unit of width. A URL without w and h counts as square.
 function relativeHeight(shot: ShotPublicDto): number {
   const frame = imageFrameFromUrl(shot.thumbUrl);
   return frame ? frame.height / frame.width : 1;
@@ -58,7 +55,6 @@ function GalleryCell({
           sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
           imagePatterns={imagePatterns}
           priority={priority}
-          natural
         />
         <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-2.5 pt-8 pb-2 opacity-0 transition-opacity duration-150 ease-out group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none [@media(hover:none)]:opacity-100">
           <span className="line-clamp-2 font-serif text-xs leading-tight tracking-tight text-white">

@@ -1,73 +1,64 @@
-import { put, del } from "@/lib/storage/r2";
-import { isPublicObjectUrl } from "@/lib/utils/blobUrls";
+import { createHash } from "node:crypto";
+import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import sharp from "sharp";
-import { requireAuth, isAuthError, errorResponse } from "@/lib/api/apiHelpers";
-import { PROFILE_IMAGE_FILENAME } from "@/lib/constants/site";
-import {
-  blobUploadContentType,
-  blobUploadExtension,
-  detectBlobUploadKind,
-} from "@/lib/utils/blobFileKind";
+import { del, put } from "@/lib/storage/r2";
+import { isPublicObjectUrl } from "@/lib/storage/urls";
+
+function errorResponse(error: string, status: number) {
+  return NextResponse.json({ success: false, error }, { status });
+}
+
+function detectKind(buffer: Buffer, filename: string, contentType: string) {
+  const name = filename.toLowerCase();
+  const type = contentType.toLowerCase();
+  if (
+    buffer.subarray(0, 5).toString("latin1") === "%PDF-" ||
+    name.endsWith(".pdf") ||
+    type.includes("pdf")
+  ) {
+    return { extension: ".pdf", contentType: "application/pdf" };
+  }
+  if (
+    (buffer[0] === 0x50 && buffer[1] === 0x4b) ||
+    name.endsWith(".zip") ||
+    type.includes("zip")
+  ) {
+    return { extension: ".zip", contentType: "application/zip" };
+  }
+  return { extension: ".webp", contentType: "image/webp" };
+}
 
 export async function POST(request: Request) {
-  const authResult = await requireAuth();
-  if (isAuthError(authResult)) return authResult;
+  if (!(await auth()).userId) return errorResponse("Unauthorized", 401);
 
   const { searchParams } = new URL(request.url);
-  const originalFilename =
-    searchParams.get("filename") || `profile-${Date.now()}.webp`;
+  const filename = searchParams.get("filename");
   const folder = searchParams.get("folder");
-  const contentHashParam = searchParams.get("contentHash");
-  const normalizedHash = contentHashParam
-    ? contentHashParam
-        .toLowerCase()
-        .replace(/[^a-f0-9]/g, "")
-        .slice(0, 32)
-    : null;
-
-  if (!request.body) {
-    return errorResponse("No body", 400);
-  }
+  if (!filename) return errorResponse("Missing filename", 400);
+  if (!request.body) return errorResponse("No body", 400);
 
   try {
-    const arrayBuffer = await request.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-    const kind = detectBlobUploadKind(
+    const buffer = Buffer.from(await request.arrayBuffer());
+    const kind = detectKind(
       buffer,
-      originalFilename,
-      request.headers.get("content-type"),
+      filename,
+      request.headers.get("content-type") ?? "",
     );
-
     const body =
-      kind === "image"
+      kind.extension === ".webp"
         ? await sharp(buffer).webp({ quality: 80 }).toBuffer()
         : buffer;
-    const extension = blobUploadExtension(kind);
 
-    let storedFilename;
-    if (originalFilename === PROFILE_IMAGE_FILENAME) {
-      storedFilename = PROFILE_IMAGE_FILENAME;
-    } else if (normalizedHash) {
-      const baseName = originalFilename.replace(/\.[^.]+$/, "");
-      storedFilename = `${baseName}-${normalizedHash}${extension}`;
-    } else {
-      const baseName = originalFilename.replace(/\.[^.]+$/, "");
-      const uniqueId = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
-      storedFilename = `${baseName}-${uniqueId}${extension}`;
-    }
+    // Objects are cached as immutable, so the name must change with the content.
+    const hash = createHash("sha256").update(buffer).digest("hex").slice(0, 32);
+    const stored = `${filename.replace(/\.[^.]+$/, "")}-${hash}${kind.extension}`;
 
-    const targetFolder =
-      originalFilename === PROFILE_IMAGE_FILENAME ? "profile" : folder;
-    const pathname = targetFolder
-      ? `${targetFolder}/${storedFilename}`
-      : storedFilename;
-
-    const blob = await put(pathname, body, {
-      contentType: blobUploadContentType(kind),
-    });
-
-    return NextResponse.json(blob);
+    return NextResponse.json(
+      await put(folder ? `${folder}/${stored}` : stored, body, {
+        contentType: kind.contentType,
+      }),
+    );
   } catch (error) {
     console.error("Upload error:", error);
     return errorResponse("Upload failed", 500);
@@ -75,19 +66,14 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const authResult = await requireAuth();
-  if (isAuthError(authResult)) return authResult;
+  if (!(await auth()).userId) return errorResponse("Unauthorized", 401);
 
   try {
     const { urls } = await request.json();
-    if (!urls || !Array.isArray(urls)) {
-      return errorResponse("Invalid body", 400);
-    }
-
-    const invalidUrls = urls.filter(
-      (url: string) => typeof url !== "string" || !isPublicObjectUrl(url),
-    );
-    if (invalidUrls.length > 0) {
+    if (!Array.isArray(urls)) return errorResponse("Invalid body", 400);
+    if (
+      !urls.every((url) => typeof url === "string" && isPublicObjectUrl(url))
+    ) {
       return errorResponse("Invalid blob URLs provided", 400);
     }
 

@@ -1,44 +1,24 @@
-import { useCallback, useRef } from "react";
-import type { EditorMode } from "./MarkdownEditor";
+import { useRef, type RefObject } from "react";
 
 export function useMarkdownEditorScrollSync(
-  editorMode: EditorMode,
-  textareaRef: React.RefObject<HTMLTextAreaElement | null>,
-  previewRef: React.RefObject<HTMLDivElement | null>,
+  textareaRef: RefObject<HTMLTextAreaElement | null>,
+  previewRef: RefObject<HTMLDivElement | null>,
 ) {
-  const isScrollSyncing = useRef(false);
+  // Setting one pane's position fires its scroll event, which must not echo back.
+  const syncing = useRef(false);
 
-  const handleEditorScroll = useCallback(() => {
-    if (editorMode !== "split" || isScrollSyncing.current) return;
-    const textarea = textareaRef.current;
-    const preview = previewRef.current;
-    if (!textarea || !preview) return;
-
-    isScrollSyncing.current = true;
-    const scrollRatio =
-      textarea.scrollTop / (textarea.scrollHeight - textarea.clientHeight || 1);
-    preview.scrollTop =
-      scrollRatio * (preview.scrollHeight - preview.clientHeight);
+  const sync = (from: HTMLElement | null, to: HTMLElement | null) => {
+    if (syncing.current || !from || !to) return;
+    syncing.current = true;
+    const ratio = from.scrollTop / (from.scrollHeight - from.clientHeight || 1);
+    to.scrollTop = ratio * (to.scrollHeight - to.clientHeight);
     requestAnimationFrame(() => {
-      isScrollSyncing.current = false;
+      syncing.current = false;
     });
-  }, [editorMode, textareaRef, previewRef]);
+  };
 
-  const handlePreviewScroll = useCallback(() => {
-    if (editorMode !== "split" || isScrollSyncing.current) return;
-    const textarea = textareaRef.current;
-    const preview = previewRef.current;
-    if (!textarea || !preview) return;
-
-    isScrollSyncing.current = true;
-    const scrollRatio =
-      preview.scrollTop / (preview.scrollHeight - preview.clientHeight || 1);
-    textarea.scrollTop =
-      scrollRatio * (textarea.scrollHeight - textarea.clientHeight);
-    requestAnimationFrame(() => {
-      isScrollSyncing.current = false;
-    });
-  }, [editorMode, textareaRef, previewRef]);
-
-  return { handleEditorScroll, handlePreviewScroll };
+  return {
+    handleEditorScroll: () => sync(textareaRef.current, previewRef.current),
+    handlePreviewScroll: () => sync(previewRef.current, textareaRef.current),
+  };
 }

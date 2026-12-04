@@ -4,9 +4,11 @@ import {
 } from "@/lib/constants/scrolling";
 
 const PENDING_SECTION_KEY = "portfolio-pending-section";
-const SCROLL_ANIMATIONS_READY = "portfolio:scroll-animations-ready";
-const LENIS_READY = "portfolio:lenis-ready";
-const CONTENT_REVEALED = "portfolio:content-revealed";
+export const SCROLL_EVENTS = {
+  animationsReady: "portfolio:scroll-animations-ready",
+  lenisReady: "portfolio:lenis-ready",
+  contentRevealed: "portfolio:content-revealed",
+} as const;
 const INSTANT_SCROLL_LOCK_MS = 400;
 
 let scrollAnimationsReady = false;
@@ -29,6 +31,15 @@ export function isProgrammaticScroll(): boolean {
 
 export function setScrollAnimationsReady(ready: boolean): void {
   scrollAnimationsReady = ready;
+  if (ready) window.dispatchEvent(new Event(SCROLL_EVENTS.animationsReady));
+}
+
+export function canUseSmoothScroll(): boolean {
+  return !(
+    window.innerWidth < 768 ||
+    "ontouchstart" in window ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 }
 
 export function isScrollAnimationsReady(): boolean {
@@ -98,47 +109,33 @@ export function scrollToTop(instant: boolean = false): void {
   beginProgrammaticScroll(
     instant ? INSTANT_SCROLL_LOCK_MS : SCROLL_ANIMATION_DURATION,
   );
-  if (window.portfolioLenis) {
-    if (instant) {
-      window.portfolioLenis.stop();
-      window.scrollTo(0, 0);
-      requestAnimationFrame(() => {
-        window.portfolioLenis?.start();
-      });
-    } else {
-      window.portfolioLenis.scrollTo(0, { immediate: false });
-    }
+  const lenis = window.portfolioLenis;
+
+  if (instant) {
+    window.scrollTo(0, 0);
+    // Restarting drops Lenis's old target, which would otherwise scroll back.
+    lenis?.stop();
+    requestAnimationFrame(() => window.portfolioLenis?.start());
+  } else if (lenis) {
+    lenis.scrollTo(0, { immediate: false });
   } else {
-    window.scrollTo({ top: 0, behavior: instant ? "instant" : "smooth" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 }
 
-export function forceScrollToTop(): void {
-  beginProgrammaticScroll(INSTANT_SCROLL_LOCK_MS);
-  window.scrollTo(0, 0);
-
-  if (window.portfolioLenis) {
-    window.portfolioLenis.stop();
-
-    requestAnimationFrame(() => {
-      window.portfolioLenis?.start();
-    });
-  }
-}
-
-export async function refreshScrollTrigger(): Promise<void> {
+async function refreshScrollTrigger(): Promise<void> {
   try {
     const { ScrollTrigger } = await import("gsap/ScrollTrigger");
     ScrollTrigger.refresh();
-  } catch {
-    // ScrollTrigger not loaded yet
+  } catch (error) {
+    console.error("Failed to refresh scroll triggers:", error);
   }
 }
 
 export function scrollToTopWithRefresh(): void {
-  forceScrollToTop();
+  scrollToTop(true);
   requestAnimationFrame(() => {
-    refreshScrollTrigger();
+    void refreshScrollTrigger();
   });
 }
 
@@ -203,29 +200,17 @@ function waitForWindowEvent(
 
 async function waitForContentRevealed(timeoutMs = 3000): Promise<void> {
   if (document.querySelector('[data-content-ready="true"]')) return;
-  await waitForWindowEvent(CONTENT_REVEALED, timeoutMs);
+  await waitForWindowEvent(SCROLL_EVENTS.contentRevealed, timeoutMs);
 }
 
 async function waitForLenis(timeoutMs = 3000): Promise<void> {
-  if (window.portfolioLenis) return;
-
-  const isMobile = window.innerWidth < 768 || "ontouchstart" in window;
-  const prefersReducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
-  if (isMobile || prefersReducedMotion) return;
-
-  await waitForWindowEvent(LENIS_READY, timeoutMs);
-
-  const start = performance.now();
-  while (!window.portfolioLenis && performance.now() - start < timeoutMs) {
-    await new Promise((resolve) => setTimeout(resolve, 50));
-  }
+  if (window.portfolioLenis || !canUseSmoothScroll()) return;
+  await waitForWindowEvent(SCROLL_EVENTS.lenisReady, timeoutMs);
 }
 
 async function waitForScrollAnimations(timeoutMs = 4000): Promise<void> {
   if (scrollAnimationsReady) return;
-  await waitForWindowEvent(SCROLL_ANIMATIONS_READY, timeoutMs);
+  await waitForWindowEvent(SCROLL_EVENTS.animationsReady, timeoutMs);
 }
 
 function isSectionAligned(sectionId: string): boolean {

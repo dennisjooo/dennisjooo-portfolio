@@ -1,12 +1,33 @@
 "use client";
 
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { Components } from "react-markdown";
-import { CodeBlock, type CodeProps } from "./CodeBlock";
+import { CodeBlock, codeLanguage, type CodeProps } from "./CodeBlock";
 import { MermaidBlock } from "./MermaidBlock";
 import { PhotoView } from "react-photo-view";
-import { HoverImageFrame } from "@/components/shared/HoverImageFrame";
+import { isImageParagraph, isLeadParagraph } from "@/lib/utils/dropCap";
+import { splitImageSize } from "@/lib/utils/imageSize";
+import { ImageFrame } from "../ImageFrame";
 import { wrapDropCap } from "./wrapDropCap";
+
+function CaptionedMedia({
+  title,
+  children,
+}: {
+  title?: string;
+  children: ReactNode;
+}) {
+  return (
+    <figure className="my-8">
+      {children}
+      {title ? (
+        <figcaption className="mt-3 text-center font-mono text-xs text-muted-foreground">
+          {title}
+        </figcaption>
+      ) : null}
+    </figure>
+  );
+}
 
 export const markdownComponents: Components = {
   h1: ({ children, ...props }) => (
@@ -43,19 +64,11 @@ export const markdownComponents: Components = {
   ),
 
   p: ({ children, node }) => {
-    const hasImage = node?.children?.some(
-      (child) => child.type === "element" && child.tagName === "img",
-    );
-    if (hasImage) {
+    if (isImageParagraph(node)) {
       return <div className="mb-5">{children}</div>;
     }
 
-    const leadClass = node?.properties?.className as
-      string | string[] | undefined;
-    const isLead =
-      (typeof leadClass === "string" &&
-        leadClass.split(/\s+/).includes("article-lead")) ||
-      (Array.isArray(leadClass) && leadClass.includes("article-lead"));
+    const isLead = isLeadParagraph(node);
 
     return (
       <p
@@ -97,10 +110,7 @@ export const markdownComponents: Components = {
 
   code: ({ inline, children, className }: CodeProps) => {
     const codeString = String(children);
-    const match = /language-(\w+)/.exec(className || "");
-    const language = match ? match[1] : "";
-
-    if (language === "mermaid") {
+    if (codeLanguage(className) === "mermaid") {
       return <MermaidBlock>{codeString}</MermaidBlock>;
     }
 
@@ -150,26 +160,14 @@ export const markdownComponents: Components = {
       return null;
     }
 
-    let cleanSrc = src as string;
-    let imgWidth: number | undefined;
-    let imgHeight: number | undefined;
+    const { src: cleanSrc, width, height } = splitImageSize(src as string);
 
-    const dimMatch =
-      cleanSrc.match(/#dim=(\d*)x(\d*)$/) || cleanSrc.match(/\s+=(\d*)x(\d*)$/);
-    if (dimMatch) {
-      cleanSrc = cleanSrc
-        .replace(/#dim=\d*x\d*$/, "")
-        .replace(/\s+=\d*x\d*$/, "");
-      if (dimMatch[1]) imgWidth = parseInt(dimMatch[1], 10);
-      if (dimMatch[2]) imgHeight = parseInt(dimMatch[2], 10);
-    }
-
-    const hasDimensions = imgWidth || imgHeight;
+    const hasDimensions = width || height;
 
     return (
       <span className="my-10 flex justify-center">
         <span className={hasDimensions ? "inline-block" : "block w-full"}>
-          <HoverImageFrame
+          <ImageFrame
             className={
               hasDimensions ? "inline-block" : "block w-full shadow-md"
             }
@@ -177,8 +175,8 @@ export const markdownComponents: Components = {
             <span
               className="relative block"
               style={{
-                width: imgWidth ? `${imgWidth}px` : "100%",
-                ...(imgHeight ? { height: `${imgHeight}px` } : {}),
+                width: width ? `${width}px` : "100%",
+                ...(height ? { height: `${height}px` } : {}),
               }}
             >
               <PhotoView src={cleanSrc}>
@@ -192,7 +190,7 @@ export const markdownComponents: Components = {
                 />
               </PhotoView>
             </span>
-          </HoverImageFrame>
+          </ImageFrame>
           {title ? (
             <span className="mt-3 block text-center font-mono text-xs text-muted-foreground">
               {title}
@@ -220,7 +218,7 @@ export const markdownComponents: Components = {
     const showControls = controls ?? true;
 
     return (
-      <figure className="my-8">
+      <CaptionedMedia title={title}>
         <div className="relative overflow-hidden rounded-sm border border-border">
           <video
             className="w-full"
@@ -235,12 +233,7 @@ export const markdownComponents: Components = {
             {children}
           </video>
         </div>
-        {title ? (
-          <figcaption className="mt-3 text-center font-mono text-xs text-muted-foreground">
-            {title}
-          </figcaption>
-        ) : null}
-      </figure>
+      </CaptionedMedia>
     );
   },
   iframe: ({
@@ -293,7 +286,7 @@ export const markdownComponents: Components = {
     const showControls = controls ?? true;
 
     return (
-      <figure className="my-8">
+      <CaptionedMedia title={title}>
         <div className="rounded-sm border border-border bg-muted/30 p-4">
           <audio
             className="w-full"
@@ -307,12 +300,7 @@ export const markdownComponents: Components = {
             {children}
           </audio>
         </div>
-        {title ? (
-          <figcaption className="mt-3 text-center font-mono text-xs text-muted-foreground">
-            {title}
-          </figcaption>
-        ) : null}
-      </figure>
+      </CaptionedMedia>
     );
   },
 };

@@ -1,40 +1,25 @@
-import type { BlogListItem } from "@/lib/types/blogList";
+import { toPostCard } from "@/components/blogs/list/postCard";
 import { EmptyState } from "@/components/shared/list/EmptyState";
 import { SectionHeader } from "@/components/shared/layout/SectionHeader";
 import { SectionShell } from "@/components/shared/layout/SectionShell";
-import { PostsBento } from "@/components/blogs/list/PostsBento";
-import { formatProjectDate } from "@/lib/utils/projectFormatting";
+import type { BlogListItem } from "@/lib/types/blogList";
+import { PostsBento } from "./PostsBento";
 import { ViewAllButton } from "./ViewAllButton";
 
-interface FeaturedProjectsProps {
+export default function FeaturedProjects({
+  projects,
+}: {
   projects: BlogListItem[];
-}
-
-const toCardProps = (project: BlogListItem) => ({
-  title: project.title,
-  description: project.description,
-  slug: project.slug,
-  date: formatProjectDate(project.date, true),
-  imageUrl: project.imageUrl ?? undefined,
-  type: project.type,
-  readTime: `${project.readTimeMinutes} min`,
-});
-
-export default function FeaturedProjects({ projects }: FeaturedProjectsProps) {
+}) {
   return (
     <SectionShell id="projects" spacing="compact">
       <SectionHeader number="04." title="Blog" className="mb-12" />
       {projects.length > 0 ? (
-        <>
-          <PostsBento posts={projects.map(toCardProps)} priority={false} />
-          <ViewAllButton />
-        </>
+        <PostsBento posts={projects.map(toPostCard)} />
       ) : (
-        <>
-          <EmptyState message="Nothing featured yet. Published posts appear on the blog." />
-          <ViewAllButton />
-        </>
+        <EmptyState message="Nothing featured yet. Published posts appear on the blog." />
       )}
+      <ViewAllButton />
     </SectionShell>
   );
 }

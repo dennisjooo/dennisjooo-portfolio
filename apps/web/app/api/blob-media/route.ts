@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isPublicObjectUrl } from "@/lib/utils/blobUrls";
+import { isPublicObjectUrl } from "@/lib/storage/urls";
 import { isSvgImageSrc } from "@/lib/utils/imageSrc";
 
 export async function GET(request: Request) {

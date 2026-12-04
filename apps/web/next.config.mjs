@@ -79,6 +79,9 @@ const createConfig = (phase) => {
       formats: ["image/avif", "image/webp"],
       qualities: [70, 75, 90],
       remotePatterns: [
+        ...(process.env.R2_PUBLIC_ORIGIN
+          ? [new URL("/**", process.env.R2_PUBLIC_ORIGIN)]
+          : []),
         {
           protocol: "https",
           hostname: "*.r2.dev",
@@ -101,7 +104,6 @@ const createConfig = (phase) => {
         "@radix-ui/react-visually-hidden",
         "react-syntax-highlighter",
         "cmdk",
-        "ogl",
         "lenis",
       ],
     },
@@ -135,6 +137,16 @@ const createConfig = (phase) => {
         {
           source: "/((?!admin(?:/|$)|shots(?:/|$)).*)",
           headers: staticCspHeaders,
+        },
+        // Proxied SVGs come from storage; sandboxed, a script in one cannot run on this origin.
+        {
+          source: "/api/blob-media",
+          headers: [
+            {
+              key: "Content-Security-Policy",
+              value: "sandbox; default-src 'none'; style-src 'unsafe-inline'",
+            },
+          ],
         },
       ];
     },

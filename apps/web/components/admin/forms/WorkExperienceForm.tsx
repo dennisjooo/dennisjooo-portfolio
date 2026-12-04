@@ -1,18 +1,15 @@
 "use client";
 
 import type { WorkExperience } from "@/lib/db/schema";
+import { WORK_FOLDER } from "@/lib/storage/paths";
+import { FormField } from "@/components/admin/shared/FormField";
 import { formStyles } from "@/components/admin/shared/formStyles";
 import { FormActions } from "@/components/admin/shared/FormActions";
-import { useImageUpload } from "@/lib/hooks/domain/useImageUpload";
-import {
-  useAdminEntityForm,
-  useAdminSubmitHandler,
-} from "@/components/admin/hooks";
+import { useImageUpload } from "@/components/admin/hooks/useImageUpload";
+import { useAdminEntityForm } from "@/components/admin/hooks/useAdminEntityForm";
 import { cn } from "@/lib/utils";
 import { CompanyLogoField } from "./CompanyLogoField";
-import { WorkExperienceDetailsFields } from "./WorkExperienceDetailsFields";
 import { ResponsibilityList } from "./ResponsibilityList";
-import { createResponsibilityHandlers } from "./responsibilityHandlers";
 
 interface WorkExperienceFormProps {
   initialData?: WorkExperience;
@@ -32,73 +29,83 @@ export default function WorkExperienceForm({
   initialData,
   onSubmit,
 }: WorkExperienceFormProps) {
-  const { formData, setFormData } = useAdminEntityForm(defaultFormState, {
-    title: initialData?.title,
-    company: initialData?.company,
-    date: initialData?.date,
-    imageSrc: initialData?.imageSrc,
-    responsibilities: initialData?.responsibilities ?? [""],
-    order: initialData?.order ?? 0,
-  });
-  const { submitting, handleFormSubmit } = useAdminSubmitHandler(onSubmit);
-
-  const { uploading, upload } = useImageUpload({
-    folder: "work",
-    onSuccess: (url) => setFormData((prev) => ({ ...prev, imageSrc: url })),
+  const { formData, setField, submitting, handleSubmit } = useAdminEntityForm({
+    defaults: defaultFormState,
+    initialData,
+    onSubmit,
+    toData: (data) => ({
+      ...data,
+      responsibilities: data.responsibilities.filter((r) => r.trim() !== ""),
+    }),
   });
 
-  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files?.[0]) return;
-    await upload(e.target.files[0]);
-  };
-
-  const getSubmitData = () => ({
-    ...formData,
-    responsibilities: formData.responsibilities.filter((r) => r.trim() !== ""),
+  const { uploading, onFileChange } = useImageUpload({
+    folder: WORK_FOLDER,
+    onUploaded: (url) => setField("imageSrc", url),
   });
-
-  const {
-    addResponsibility,
-    removeResponsibility,
-    updateResponsibility,
-    reorderResponsibilities,
-  } = createResponsibilityHandlers(setFormData);
-
-  const handleFieldChange = (
-    field: "title" | "company" | "date" | "order",
-    value: string | number,
-  ) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-  };
 
   return (
     <form
-      onSubmit={handleFormSubmit(getSubmitData)}
+      onSubmit={handleSubmit}
       className={cn(formStyles.panel, "max-w-3xl space-y-6")}
     >
       <CompanyLogoField
         imageSrc={formData.imageSrc}
         uploading={uploading}
-        onUpload={handleUpload}
-        onUrlChange={(url) =>
-          setFormData((prev) => ({ ...prev, imageSrc: url }))
-        }
+        onUpload={onFileChange}
+        onUrlChange={(url) => setField("imageSrc", url)}
       />
 
-      <WorkExperienceDetailsFields
-        title={formData.title}
-        company={formData.company}
-        date={formData.date}
-        order={formData.order}
-        onFieldChange={handleFieldChange}
-      />
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <FormField label="Job Title">
+          <input
+            type="text"
+            required
+            className={formStyles.input}
+            placeholder="e.g. AI/ML Engineer"
+            value={formData.title}
+            onChange={(e) => setField("title", e.target.value)}
+          />
+        </FormField>
+
+        <FormField label="Company">
+          <input
+            type="text"
+            required
+            className={formStyles.input}
+            placeholder="e.g. Sinar Mas Land"
+            value={formData.company}
+            onChange={(e) => setField("company", e.target.value)}
+          />
+        </FormField>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <FormField label="Date Range">
+          <input
+            type="text"
+            required
+            className={formStyles.input}
+            placeholder="e.g. February 2024 - Now"
+            value={formData.date}
+            onChange={(e) => setField("date", e.target.value)}
+          />
+        </FormField>
+
+        <FormField label="Display Order" hint="Lower numbers appear first">
+          <input
+            type="number"
+            className={formStyles.input}
+            placeholder="0"
+            value={formData.order}
+            onChange={(e) => setField("order", parseInt(e.target.value) || 0)}
+          />
+        </FormField>
+      </div>
 
       <ResponsibilityList
-        responsibilities={formData.responsibilities}
-        onAdd={addResponsibility}
-        onRemove={removeResponsibility}
-        onUpdate={updateResponsibility}
-        onReorder={reorderResponsibilities}
+        value={formData.responsibilities}
+        onChange={(next) => setField("responsibilities", next)}
       />
 
       <FormActions

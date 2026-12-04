@@ -1,20 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { AccordionPanel } from "@/components/shared/layout/AccordionPanel";
-import { useExpandableList } from "@/lib/hooks/data/useExpandableList";
-import { useAccordionAnchor } from "@/lib/hooks/ui/useAccordionAnchor";
+import { useAccordionAnchor } from "@/components/shared/layout/useAccordionAnchor";
 import { cn } from "@/lib/utils";
-
-interface RoleResponsibilitiesListProps {
-  responsibilities: string[];
-  initialCount?: number;
-  itemKeyPrefix?: string;
-  variant?: "desktop" | "mobile";
-  onToggleClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
-}
 
 const variantStyles = {
   desktop: {
+    initialCount: 3,
     list: "space-y-3",
     item: "flex items-start text-lg md:text-xl font-light text-muted-foreground leading-relaxed",
     bullet:
@@ -24,6 +17,7 @@ const variantStyles = {
     expandLabel: { more: "Read More", less: "Read Less" },
   },
   mobile: {
+    initialCount: 2,
     list: "space-y-2",
     item: "flex items-start text-base font-light text-muted-foreground leading-relaxed",
     bullet: "mr-3 mt-2 w-1 h-1 rounded-full bg-foreground/40 shrink-0",
@@ -35,47 +29,42 @@ const variantStyles = {
 
 export function RoleResponsibilitiesList({
   responsibilities,
-  initialCount = 3,
-  itemKeyPrefix = "role",
-  variant = "desktop",
-  onToggleClick,
-}: RoleResponsibilitiesListProps) {
+  variant,
+}: {
+  responsibilities: string[];
+  variant: keyof typeof variantStyles;
+}) {
   const styles = variantStyles[variant];
-  const { isExpanded, toggle, initialItems, expandedItems, hasMore } =
-    useExpandableList(responsibilities, initialCount);
+  const [isExpanded, setIsExpanded] = useState(false);
   const keepAnchor = useAccordionAnchor();
+  const shown = responsibilities.slice(0, styles.initialCount);
+  const hidden = responsibilities.slice(styles.initialCount);
+  const hasMore = hidden.length > 0;
 
   const handleToggle = (event: React.MouseEvent<HTMLButtonElement>) => {
-    keepAnchor(event.currentTarget, () => {
-      onToggleClick?.(event);
-      toggle();
-    });
+    keepAnchor(event.currentTarget, () => setIsExpanded((open) => !open));
   };
 
-  const renderItem = (resp: string, key: string) => (
-    <li key={key} className={styles.item}>
-      <span className={styles.bullet} />
-      <span>{resp}</span>
-    </li>
+  const renderList = (items: string[]) => (
+    <ul className={styles.list}>
+      {items.map((item, index) => (
+        <li key={index} className={styles.item}>
+          <span className={styles.bullet} />
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
   );
 
   return (
     <>
-      <ul className={styles.list}>
-        {initialItems.map((resp, idx) =>
-          renderItem(resp, `${itemKeyPrefix}-${idx}`),
-        )}
-      </ul>
+      {renderList(shown)}
 
-      {hasMore ? (
+      {hasMore && (
         <AccordionPanel open={isExpanded} innerClassName="pt-2">
-          <ul className={styles.list}>
-            {expandedItems.map((resp, idx) =>
-              renderItem(resp, `${itemKeyPrefix}-expanded-${idx}`),
-            )}
-          </ul>
+          {renderList(hidden)}
         </AccordionPanel>
-      ) : null}
+      )}
 
       {hasMore && (
         <button type="button" onClick={handleToggle} className={styles.button}>

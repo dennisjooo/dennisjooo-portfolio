@@ -7,22 +7,19 @@ import {
   CommandItem,
   CommandSeparator,
 } from "@/components/ui/command";
-import { resolveContactLinks } from "@/lib/content/defaultContactLinks";
 import { CONTACT_ICON_MAP } from "@/lib/constants/contactIcons";
 import type { ContactLinkData } from "@/lib/types/contacts";
 
 interface SocialsGroupProps {
-  contacts?: ContactLinkData[];
+  contacts: ContactLinkData[];
   onSelect: (command: () => unknown) => void;
 }
 
 export function SocialsGroup({ contacts, onSelect }: SocialsGroupProps) {
-  const links = resolveContactLinks(contacts);
-
   return (
     <>
       <CommandGroup heading="Socials">
-        {links.map((link) => {
+        {contacts.map((link) => {
           const Icon = CONTACT_ICON_MAP[link.icon];
 
           return (

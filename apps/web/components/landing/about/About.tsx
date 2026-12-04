@@ -6,7 +6,7 @@ import { SectionHeader } from "@/components/shared/layout/SectionHeader";
 import { sectionInnerClasses } from "@/components/shared/layout/SectionShell";
 import { MobileView } from "./MobileView";
 import { DesktopView } from "./DesktopView";
-import { useAboutAnimations } from "@/lib/hooks/domain/useAboutAnimations";
+import { useAboutAnimations } from "./useAboutAnimations";
 import {
   resolveAboutContent,
   type AboutContent,
@@ -24,7 +24,6 @@ interface AboutProps {
 const About: React.FC<AboutProps> = ({ profileImageUrl, aboutContent }) => {
   const sectionRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const scrollContentRef = useRef<HTMLDivElement>(null);
 
   const contentSections = useMemo(
     () => resolveAboutContent(aboutContent),
@@ -70,7 +69,6 @@ const About: React.FC<AboutProps> = ({ profileImageUrl, aboutContent }) => {
           />
           <DesktopView
             contentSections={contentSections}
-            scrollContentRef={scrollContentRef}
             profileImageUrl={profileImageUrl}
           />
         </div>

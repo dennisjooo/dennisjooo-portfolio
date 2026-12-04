@@ -7,16 +7,12 @@ import { AdminSidebarFooter } from "./AdminSidebarFooter";
 interface AdminSidebarProps {
   collapsed: boolean;
   onToggle: () => void;
-  mounted: boolean;
 }
 
 export function AdminSidebar({
-  collapsed,
+  collapsed: isCollapsed,
   onToggle,
-  mounted,
 }: AdminSidebarProps) {
-  const isCollapsed = mounted && collapsed;
-
   return (
     <aside
       className={`fixed top-0 left-0 z-40 hidden h-screen flex-col overflow-hidden border-r border-border bg-background lg:flex ${

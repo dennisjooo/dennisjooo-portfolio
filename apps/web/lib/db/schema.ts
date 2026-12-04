@@ -74,16 +74,11 @@ export const siteConfig = pgTable("site_config", {
 });
 
 export type Blog = typeof blogs.$inferSelect;
-export type NewBlog = typeof blogs.$inferInsert;
 
 export type Contact = typeof contacts.$inferSelect;
-export type NewContact = typeof contacts.$inferInsert;
 
 export type WorkExperience = typeof workExperiences.$inferSelect;
-export type NewWorkExperience = typeof workExperiences.$inferInsert;
 
 export type Certification = typeof certifications.$inferSelect;
-export type NewCertification = typeof certifications.$inferInsert;
 
 export type SiteConfig = typeof siteConfig.$inferSelect;
-export type NewSiteConfig = typeof siteConfig.$inferInsert;

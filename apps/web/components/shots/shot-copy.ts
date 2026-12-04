@@ -1,30 +1,24 @@
-import type { AdminStatusFilter, RecordStatus } from "@/schemas/shot";
+import { MAX_IMAGE_BYTES } from "@/config/limits";
+import type { RecordStatus } from "@/schemas/shot";
 import type { GallerySortValue } from "@/schemas/shot-sort";
 
+const MAX_IMAGE_MB = MAX_IMAGE_BYTES / (1024 * 1024);
+
 export const SHOT_COPY = {
-  siteName: "Dennis' Photo Gallery",
-  adminSection: "Admin",
   hero: {
     eyebrow: "Photo gallery",
     title: "Shots",
     caption: "Photos I've taken along the way.",
   },
   backToGallery: "Back to gallery",
-  website: "Dennis' website",
   backToAdmin: "Back to all photos",
 
   loading: "Loading…",
-  errorTitle: "Something went wrong.",
-  errorBody: "This page could not load. Try again.",
   retry: "Try again",
   readStory: "Read the story",
   notFound: "This photo is not available.",
-  pageNotFound: "This page does not exist.",
   emptyGallery: "Nothing here yet. Check back soon.",
   galleryMoreFailed: "More photos could not load.",
-  deniedAccess: "This account is not on the list.",
-  signOut: "Sign out",
-  addedBy: "By",
   viewPhoto: "View photo",
   shotNavLabel: "More photos",
   previousShot: "Previous photo",
@@ -40,37 +34,17 @@ export const SHOT_COPY = {
     "place:asc": "Place A-Z",
     "place:desc": "Place Z-A",
   } satisfies Record<GallerySortValue, string>,
-  theme: {
-    toDark: "Switch to dark mode",
-    toLight: "Switch to light mode",
-  },
 
   admin: {
-    newShot: "New photo",
-    newShotTitle: "New photo",
-    editShotTitle: "Edit photo",
     statusFilterLabel: "Status",
-    pageSizeLabel: "Rows",
-    previousPage: "Previous page",
-    nextPage: "Next page",
-    pageLabel: "Page",
-    resizeColumn: "Resize column",
-    keptYes: "Kept",
-    keptNo: "—",
   },
 
   rowActions: {
-    column: "Actions",
     menu: "Shot actions",
     edit: "Edit",
     view: "View public page",
     keep: "Mark as keeper",
     unkeep: "Unmark keeper",
-  },
-
-  roles: {
-    owner: "Owner",
-    writer: "Writer",
   },
 
   columns: {
@@ -80,8 +54,6 @@ export const SHOT_COPY = {
     createDate: "Added",
     recordStatus: "Status",
     isKept: "Kept",
-    notes: "Notes",
-    addedBy: "Posted by",
   },
 
   form: {
@@ -95,21 +67,17 @@ export const SHOT_COPY = {
       "Optional. Taken from the photo when it has a date. Leave blank to use the date it was added. The time is optional too.",
     takenTime: "Time taken",
     pickDate: "Pick a date",
-    hintTrigger: "More info",
     notes: "Notes",
     notesHint: "Shown under the photo on the photo page.",
     isKept: "Keeper",
     photo: "Photo",
-    photoHint: "JPEG, PNG, or WebP. Up to 20 MB.",
-    photoChoose: "Choose a photo",
+    photoHint: `JPEG, PNG, or WebP. Up to ${MAX_IMAGE_MB} MB.`,
     photoDrop: "Drop a photo here",
     photoDropReplace: "Drop to replace",
     photoRequired: "Choose a photo.",
-    photoInvalid: "Use a JPEG, PNG, or WebP under 20 MB.",
+    photoInvalid: `Use a JPEG, PNG, or WebP under ${MAX_IMAGE_MB} MB.`,
     photoUploading: "Uploading…",
-    photoReplace: "Replace photo",
     photoUploadFailed: "The photo did not upload. Try again.",
-    photoDuplicate: "This photo is already in the log.",
     photoSaveAgain: "The photo uploaded. Save the photo again.",
     create: "Create photo",
     save: "Save",
@@ -147,12 +115,6 @@ export const SHOT_COPY = {
 } as const;
 
 export const STATUS_LABELS: Record<RecordStatus, string> = {
-  Active: "Active",
-  Deactive: "Inactive",
-};
-
-export const STATUS_FILTER_LABELS: Record<AdminStatusFilter, string> = {
-  all: "All",
   Active: "Active",
   Deactive: "Inactive",
 };

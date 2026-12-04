@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ThemeToggle } from "@/components/theme";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { NavItem } from "@/lib/content/navbarContent";
 
 interface MobileMenuProps {

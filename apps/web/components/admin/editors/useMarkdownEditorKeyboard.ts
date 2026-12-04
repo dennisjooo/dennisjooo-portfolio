@@ -1,74 +1,58 @@
 import { useCallback } from "react";
-import { applyFormatting } from "./markdownFormatting";
+import {
+  applyFormatting,
+  replaceAndSelect,
+  type FormatType,
+} from "./markdownFormatting";
+
+const SHORTCUTS: Record<string, FormatType> = {
+  b: "bold",
+  i: "italic",
+  k: "link",
+};
+
+const INDENT = "  ";
 
 export function useMarkdownEditorKeyboard(
   onContentChange: (content: string) => void,
 ) {
-  const handleKeyDown = useCallback(
+  return useCallback(
     (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
       const textarea = e.currentTarget;
+      const { selectionStart: start, selectionEnd: end, value } = textarea;
 
       if (e.key === "Tab") {
         e.preventDefault();
-        const { selectionStart, selectionEnd, value } = textarea;
-
-        if (e.shiftKey) {
-          const lineStart = value.lastIndexOf("\n", selectionStart - 1) + 1;
-          const linePrefix = value.substring(lineStart, lineStart + 2);
-          const spacesToRemove =
-            linePrefix === "  " ? 2 : linePrefix.startsWith(" ") ? 1 : 0;
-          if (spacesToRemove > 0) {
-            const newText =
-              value.substring(0, lineStart) +
-              value.substring(lineStart + spacesToRemove);
-            onContentChange(newText);
-            setTimeout(() => {
-              textarea.focus();
-              textarea.setSelectionRange(
-                selectionStart - spacesToRemove,
-                selectionEnd - spacesToRemove,
-              );
-            }, 0);
-          }
-        } else {
-          const newText =
-            value.substring(0, selectionStart) +
-            "  " +
-            value.substring(selectionEnd);
-          onContentChange(newText);
-          setTimeout(() => {
-            textarea.focus();
-            textarea.setSelectionRange(selectionStart + 2, selectionStart + 2);
-          }, 0);
+        if (!e.shiftKey) {
+          replaceAndSelect(
+            textarea,
+            value.slice(0, start) + INDENT + value.slice(end),
+            start + INDENT.length,
+            start + INDENT.length,
+            onContentChange,
+          );
+          return;
         }
+        const lineStart = value.lastIndexOf("\n", start - 1) + 1;
+        const removed = /^ {0,2}/.exec(value.slice(lineStart))![0].length;
+        if (!removed) return;
+        replaceAndSelect(
+          textarea,
+          value.slice(0, lineStart) + value.slice(lineStart + removed),
+          start - removed,
+          end - removed,
+          onContentChange,
+        );
         return;
       }
 
-      if ((e.ctrlKey || e.metaKey) && !e.altKey) {
-        if (e.shiftKey && e.key.toLowerCase() === "k") {
-          e.preventDefault();
-          applyFormatting(textarea, "codeBlock", onContentChange);
-          return;
-        }
-
-        switch (e.key.toLowerCase()) {
-          case "b":
-            e.preventDefault();
-            applyFormatting(textarea, "bold", onContentChange);
-            break;
-          case "i":
-            e.preventDefault();
-            applyFormatting(textarea, "italic", onContentChange);
-            break;
-          case "k":
-            e.preventDefault();
-            applyFormatting(textarea, "link", onContentChange);
-            break;
-        }
-      }
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const key = e.key.toLowerCase();
+      const type = e.shiftKey && key === "k" ? "codeBlock" : SHORTCUTS[key];
+      if (!type) return;
+      e.preventDefault();
+      applyFormatting(textarea, type, onContentChange);
     },
     [onContentChange],
   );
-
-  return handleKeyDown;
 }

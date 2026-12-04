@@ -37,13 +37,6 @@ export type ShotNeighbors = {
 export type UpdateShotResult =
   { ok: true; shot: Shot } | { ok: false; error: "not_found" | "conflict" };
 
-export type SoftDeleteShotResult =
-  { ok: true; shot: Shot } | { ok: false; error: "not_found" };
-
-export type ReactivateShotResult = SoftDeleteShotResult;
-export type SetShotKeptResult = SoftDeleteShotResult;
-export type HardDeleteShotResult = SoftDeleteShotResult;
-
 function toPage(result: ShotPageResult, sort: ShotSort): ShotPage {
   return {
     items: result.items,
@@ -96,7 +89,6 @@ export async function getPublicShot(
   return shot && isPubliclyVisible(shot) ? shot : null;
 }
 
-/** The Active shots on either side of this one in the public gallery's order. */
 export async function getPublicShotNeighbors(
   repository: ShotRepository,
   shot: Shot,
@@ -117,20 +109,6 @@ export async function getPublicShotNeighbors(
   };
 }
 
-export async function getAdminShot(
-  repository: ShotRepository,
-  id: string,
-): Promise<Shot | null> {
-  return repository.findShotById(id);
-}
-
-export async function findShotIdByImageSha256(
-  repository: ShotRepository,
-  sha256: string,
-): Promise<string | null> {
-  return repository.findShotIdByImageSha256(sha256);
-}
-
 export function isImageSha256TakenByOther(
   ownerId: string | null,
   exceptId?: string,
@@ -144,7 +122,6 @@ export async function createShot(
     content: ShotContentInput;
     idempotencyKey: string;
     actorSub: string;
-    now?: Date;
   },
 ): Promise<Shot> {
   // Claim first so two requests with one key resolve to one id, and insertShot is
@@ -155,7 +132,7 @@ export async function createShot(
   );
   return repository.insertShot(
     shotId,
-    completeShotContent(params.content, params.now ?? new Date()),
+    completeShotContent(params.content, new Date()),
     params.actorSub,
   );
 }
@@ -181,72 +158,48 @@ export async function updateShot(
     : { ok: false, error: "conflict" };
 }
 
-export async function softDeleteShot(
+/**
+ * The shot after an idempotent write. The repository writes nothing when the
+ * shot is already in the wanted state, so the stored shot is the answer then.
+ * Null means the shot is missing.
+ */
+async function writtenOrCurrent(
   repository: ShotRepository,
-  params: { id: string; actorSub: string },
-): Promise<SoftDeleteShotResult> {
-  const current = await repository.findShotById(params.id);
-  if (!current) return { ok: false, error: "not_found" };
-  if (current.recordStatus === "Deactive") return { ok: true, shot: current };
-
-  const removed = await repository.softDeleteShot(params.id, params.actorSub);
-  if (removed) return { ok: true, shot: removed };
-
-  // Lost a race with another soft-delete; the shot is Deactive either way.
-  const latest = await repository.findShotById(params.id);
-  return latest
-    ? { ok: true, shot: latest }
-    : { ok: false, error: "not_found" };
+  id: string,
+  write: Promise<Shot | null>,
+): Promise<Shot | null> {
+  return (await write) ?? repository.findShotById(id);
 }
 
-export async function hardDeleteShot(
+export function softDeleteShot(
   repository: ShotRepository,
-  params: { id: string; actorSub: string },
-): Promise<HardDeleteShotResult> {
-  const current = await repository.findShotById(params.id);
-  if (!current) return { ok: false, error: "not_found" };
-  const removed = await repository.hardDeleteShot(params.id);
-  return removed
-    ? { ok: true, shot: removed }
-    : { ok: false, error: "not_found" };
-}
-
-export async function reactivateShot(
-  repository: ShotRepository,
-  params: { id: string; actorSub: string },
-): Promise<ReactivateShotResult> {
-  const current = await repository.findShotById(params.id);
-  if (!current) return { ok: false, error: "not_found" };
-  if (current.recordStatus === "Active") return { ok: true, shot: current };
-
-  const restored = await repository.reactivateShot(params.id, params.actorSub);
-  if (restored) return { ok: true, shot: restored };
-
-  // Lost a race with another reactivate; the shot is Active either way.
-  const latest = await repository.findShotById(params.id);
-  return latest
-    ? { ok: true, shot: latest }
-    : { ok: false, error: "not_found" };
-}
-
-export async function setShotKept(
-  repository: ShotRepository,
-  params: { id: string; isKept: boolean; actorSub: string },
-): Promise<SetShotKeptResult> {
-  const current = await repository.findShotById(params.id);
-  if (!current) return { ok: false, error: "not_found" };
-  if (current.isKept === params.isKept) return { ok: true, shot: current };
-
-  const updated = await repository.setShotKept(
-    params.id,
-    params.isKept,
-    params.actorSub,
+  { id, actorSub }: { id: string; actorSub: string },
+) {
+  return writtenOrCurrent(
+    repository,
+    id,
+    repository.softDeleteShot(id, actorSub),
   );
-  if (updated) return { ok: true, shot: updated };
+}
 
-  // Lost a race with another toggle to the same value.
-  const latest = await repository.findShotById(params.id);
-  return latest
-    ? { ok: true, shot: latest }
-    : { ok: false, error: "not_found" };
+export function reactivateShot(
+  repository: ShotRepository,
+  { id, actorSub }: { id: string; actorSub: string },
+) {
+  return writtenOrCurrent(
+    repository,
+    id,
+    repository.reactivateShot(id, actorSub),
+  );
+}
+
+export function setShotKept(
+  repository: ShotRepository,
+  { id, isKept, actorSub }: { id: string; isKept: boolean; actorSub: string },
+) {
+  return writtenOrCurrent(
+    repository,
+    id,
+    repository.setShotKept(id, isKept, actorSub),
+  );
 }

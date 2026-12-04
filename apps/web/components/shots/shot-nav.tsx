@@ -59,7 +59,6 @@ function goToShot(router: ReturnType<typeof useRouter>, href: string | null) {
   return true;
 }
 
-/** Previous and next in the gallery order. Left and right arrow keys do the same. */
 export function ShotNav({
   previousHref,
   nextHref,
@@ -103,7 +102,6 @@ export function ShotNav({
   );
 }
 
-/** Horizontal swipe on the photo, so a phone can change shots without the arrows. */
 export function ShotSwipeArea({
   previousHref,
   nextHref,

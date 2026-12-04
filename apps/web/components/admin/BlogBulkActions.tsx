@@ -6,6 +6,7 @@ import { siteToast } from "@/lib/ui/siteToast";
 import { TrashIcon } from "@heroicons/react/24/outline";
 import { BLOG_STATUS_LABELS } from "@/lib/constants/blogStatus";
 import { BLOG_STATUSES } from "@/lib/types/blog";
+import { fromDateTimeLocal } from "@/lib/utils/dateTimeLocal";
 import { useTRPCClient } from "@/lib/trpc/client";
 import { formStyles } from "@/components/admin/shared/formStyles";
 import { Select } from "@/components/admin/shared/Select";
@@ -32,7 +33,8 @@ export function BlogBulkActions({
       trpcClient.blogs.updateManyStatus.mutate({
         ids: Array.from(selectedIds),
         status: bulkStatus as (typeof BLOG_STATUSES)[number],
-        publishAt: bulkStatus === "scheduled" ? bulkPublishAt : null,
+        publishAt:
+          bulkStatus === "scheduled" ? fromDateTimeLocal(bulkPublishAt) : null,
       }),
     onSuccess: async (result) => {
       if (result.updated > 0) {
@@ -59,7 +61,6 @@ export function BlogBulkActions({
   });
 
   const handleBulkStatusUpdate = () => {
-    if (selectedIds.size === 0) return;
     if (!bulkStatus) {
       siteToast.error("Select a status to apply");
       return;
@@ -70,8 +71,6 @@ export function BlogBulkActions({
     }
     updateMutation.mutate();
   };
-
-  if (selectedIds.size === 0) return null;
 
   return (
     <div className="animate-fade-in flex items-center gap-4 rounded-lg border border-border bg-muted/30 px-4 py-2.5">

@@ -1,120 +1,68 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState } from "react";
 import { siteToast } from "@/lib/ui/siteToast";
 import { useTRPCClient } from "@/lib/trpc/client";
-import { deleteAdminItem, type AdminListEntity } from "./adminEntities";
+import { capitalize } from "@/lib/utils";
+import { adminEntity, type AdminEntityKey } from "./adminEntities";
 
-interface UseAdminListDeleteOptions {
-  entity: AdminListEntity;
-  itemName: string;
-  deleteSuccessMessage?: string;
-  refresh: () => Promise<void>;
-}
+/** `id` is the row being deleted, or null for the current selection. */
+type Target = { id: string | null };
 
 export function useAdminListDelete({
   entity,
-  itemName,
-  deleteSuccessMessage,
+  selectedIds,
+  clearSelection,
   refresh,
-}: UseAdminListDeleteOptions) {
+}: {
+  entity: AdminEntityKey;
+  selectedIds: Set<string>;
+  clearSelection: () => void;
+  refresh: () => Promise<void>;
+}) {
   const trpcClient = useTRPCClient();
-  const [deleteDialog, setDeleteDialog] = useState({
-    open: false,
-    id: null as string | null,
-    loading: false,
-  });
-  const [bulkDeleteMode, setBulkDeleteMode] = useState(false);
+  const { itemName, remove } = adminEntity(entity);
+  const [target, setTarget] = useState<Target | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  const handleDelete = useCallback((id: string) => {
-    setBulkDeleteMode(false);
-    setDeleteDialog({ open: true, id, loading: false });
-  }, []);
-
-  const confirmDelete = useCallback(async () => {
-    const { id } = deleteDialog;
-    if (!id) return;
-
-    const successMsg =
-      deleteSuccessMessage ||
-      `${itemName.charAt(0).toUpperCase() + itemName.slice(1)} deleted successfully`;
-    setDeleteDialog((prev) => ({ ...prev, loading: true }));
-
+  const confirmDelete = async () => {
+    if (!target || !remove) return;
+    const ids = target.id ? [target.id] : [...selectedIds];
+    setLoading(true);
     try {
-      await deleteAdminItem(trpcClient, entity, id);
-      await refresh();
-      siteToast.success(successMsg);
-    } catch (error) {
-      console.error("Error deleting:", error);
-      siteToast.error("Failed to delete");
-    } finally {
-      setDeleteDialog({ open: false, id: null, loading: false });
-    }
-  }, [
-    deleteDialog,
-    deleteSuccessMessage,
-    entity,
-    itemName,
-    refresh,
-    trpcClient,
-  ]);
-
-  const cancelDelete = useCallback(() => {
-    setDeleteDialog({ open: false, id: null, loading: false });
-    setBulkDeleteMode(false);
-  }, []);
-
-  const handleBulkDelete = useCallback((selectedIds: Set<string>) => {
-    if (selectedIds.size === 0) return;
-    setBulkDeleteMode(true);
-    setDeleteDialog({ open: true, id: null, loading: false });
-  }, []);
-
-  const confirmBulkDelete = useCallback(
-    async (selectedIds: Set<string>, clearSelection: () => void) => {
-      if (selectedIds.size === 0) return;
-      setDeleteDialog((prev) => ({ ...prev, loading: true }));
-
-      try {
-        const results = await Promise.allSettled(
-          Array.from(selectedIds).map((id) =>
-            deleteAdminItem(trpcClient, entity, id),
-          ),
+      const results = await Promise.allSettled(
+        ids.map((id) => remove(trpcClient, id)),
+      );
+      const failed = results.filter((r) => r.status === "rejected");
+      const deleted = ids.length - failed.length;
+      if (deleted > 0) {
+        siteToast.success(
+          target.id
+            ? `${capitalize(itemName)} deleted successfully`
+            : `${deleted} ${itemName}${deleted > 1 ? "s" : ""} deleted`,
         );
-        const successCount = results.filter(
-          (r) => r.status === "fulfilled",
-        ).length;
-
-        if (successCount > 0) {
-          siteToast.success(
-            `${successCount} ${itemName}${successCount > 1 ? "s" : ""} deleted`,
-          );
-          await refresh();
-        }
-        if (successCount < selectedIds.size) {
-          siteToast.error(
-            `${selectedIds.size - successCount} failed to delete`,
-          );
-        }
-      } catch (error) {
-        console.error("Bulk delete error:", error);
-        siteToast.error("Something went wrong");
-      } finally {
-        setDeleteDialog({ open: false, id: null, loading: false });
-        setBulkDeleteMode(false);
-        clearSelection();
+        await refresh();
       }
-    },
-    [entity, itemName, refresh, trpcClient],
-  );
+      if (failed.length > 0) {
+        console.error("Delete failed:", failed);
+        siteToast.error(
+          target.id ? "Failed to delete" : `${failed.length} failed to delete`,
+        );
+      }
+    } finally {
+      setLoading(false);
+      if (!target.id) clearSelection();
+      setTarget(null);
+    }
+  };
 
   return {
-    deleteDialog,
-    bulkDeleteMode,
-    handleDelete,
+    deleteDialog: { open: target !== null, id: target?.id ?? null, loading },
+    handleDelete: (id: string) => setTarget({ id }),
+    handleBulkDelete: () => {
+      if (selectedIds.size > 0) setTarget({ id: null });
+    },
     confirmDelete,
-    cancelDelete,
-    handleBulkDelete,
-    confirmBulkDelete,
+    cancelDelete: () => setTarget(null),
   };
 }

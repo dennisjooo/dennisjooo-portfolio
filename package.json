@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "build": "turbo run build",
+    "build-start": "turbo run build-start",
     "check": "turbo run lint typecheck knip && prettier --check .",
     "dev": "turbo run dev",
     "format": "prettier --write .",

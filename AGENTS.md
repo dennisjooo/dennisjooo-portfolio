@@ -111,7 +111,7 @@ The site uses a vertical stacking context to create depth.
 - **Motion:** GSAP + Framer Motion + Lenis
 - **Fonts:** the `geist` package via `app/fonts.ts` (Geist Sans, Geist Mono, Geist Serif; Serif is not on Google Fonts). Tailwind maps `font-sans` / `font-mono` / `font-serif` to `--font-geist-sans` / `--font-geist-mono` / `--font-geist-serif`. The favicon, apple icon and OG images use Geist Serif too, from a TTF copy in `lib/og/fonts/` loaded by `lib/og/serifFont.ts` (next/og cannot read woff2)
 - **Auth / data:** Clerk, Neon Postgres, Drizzle ORM, Cloudflare R2 for media
-- **Blob paths:** blog media under `blog/{slug}/`, work logos under `work/`, certificates under `certifications/` (`lib/utils/blobPaths.ts`). Public R2/Blob SVGs are proxied through `/api/blob-media` via `publicImageSrc`
+- **Media storage:** one R2 bucket. Folder names live in `lib/storage/paths.ts` (`blog/{slug}/`, `work/`, `certifications/`, `profile/`, `shots/`), URL and origin checks in `lib/storage/urls.ts`, server access in `lib/storage/r2.ts`. Stored SVGs are proxied through `/api/blob-media` (sandboxed by CSP) via `publicImageSrc`
 - **Auth boundary:** `proxy.ts` (Clerk) protects `/admin` and sends the nonce CSP on `/admin` and `/shots`; write API routes call `requireAuth`. Every Clerk user is an admin, so Clerk sign-ups must stay Restricted
 - **Build pipeline:** `bump-version.mjs` → `generate-site-files` → `next build`; date-based versioning
 - **Hygiene:** `pnpm check` runs lint, typecheck, knip, and format:check. There is no test suite
@@ -139,13 +139,13 @@ The same content entity uses different names by layer. Use this table when namin
 | `lib/content/`   | Static content and fallbacks (nav, skills, about defaults, contact links)        |
 | `lib/constants/` | Site identity and copy (`site.ts`), cache, blog status, scroll tuning, icon maps |
 | `lib/data/`      | Server-only DB fetchers with caching (`blogs.ts`, `site.ts`)                     |
-| `lib/db/`        | Drizzle schema and queries                                                       |
-| `lib/api/`       | Route helpers and CRUD / list / reorder factories                                |
-| `lib/hooks/`     | Client hooks, grouped by `data`, `domain`, `nav`, `scroll`, `ui`                 |
+| `lib/db/`        | Drizzle schema, queries, shared pagination (`paginate.ts`) and reorder           |
+| `lib/storage/`   | R2 client, folder names, URL checks and the browser upload call                  |
+| `lib/utils/`     | Framework-light helpers; hooks live beside the feature that uses them            |
 
-Shots keep their own layers: `schemas/` (zod contracts), `domain/` (service and repository types), `data-access/` (raw `pg` on the `shot_log` schema, created on first connect), `server/` (tRPC, uploads, logging) and `config/` (env and limits). New table and column names are full snake_case.
+Shots keep their own layers: `schemas/` (zod contracts), `domain/` (service and repository types), `data-access/` (raw `pg` on the `shot_log` schema, created before the first query), `server/` (tRPC, uploads, logging) and `config/` (env and limits). New table and column names are full snake_case.
 
-All media shares one R2 bucket: `shots/`, `blog/`, `certifications/`, `work/` and `profile/`. Shot deletes only accept keys under `shots/`.
+Shot deletes only accept keys under `shots/`.
 
 ## 8. Icon Libraries
 
@@ -155,8 +155,8 @@ All media shares one R2 bucket: `shots/`, `blog/`, `certifications/`, `work/` an
 
 ## 9. Admin & Code Organization
 
-- Admin CMS uses factory patterns for list/edit pages; shared column builders in `components/admin/columns/`
-- Motion variants and spring configs live in `components/motion/`
+- Admin entities are declared once in `components/admin/hooks/adminEntities.ts`; list, new and edit pages come from `components/admin/factories/`, columns from `components/admin/columns/`
+- Motion variants live in `components/motion/`
 - Landing uses shared `SectionShell` layout primitive
 
 ## Learned User Preferences

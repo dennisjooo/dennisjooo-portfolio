@@ -17,7 +17,7 @@ import { FormField } from "@/components/admin/shared/FormField";
 import { formStyles } from "@/components/admin/shared/formStyles";
 import { sha256Hex } from "@/components/shot-admin/sha256-hex";
 import { ShotPhotoField } from "@/components/shot-admin/shot-photo-field";
-import { useRefreshShots } from "@/components/shot-admin/use-refresh-shots";
+import { useRefreshAdmin } from "@/components/admin/hooks/useRefreshAdmin";
 import {
   emptyPhotoMetadataUpdates,
   readShotPhotoMetadata,
@@ -25,7 +25,6 @@ import {
 import {
   prepareShotPhoto,
   putPreparedShotPhoto,
-  thumbUrlWithFrame,
   type PreparedShotPhoto,
 } from "@/components/shot-admin/upload-shot-photo";
 import { DatePicker } from "@/components/shot-admin/date-picker";
@@ -35,9 +34,14 @@ import {
   splitTakenAt,
   toTakenAtInputValue,
 } from "@/components/shots/format-shot-date";
+import { withImageFrame } from "@/components/shots/image-frame";
 import { SHOT_COPY } from "@/components/shots/shot-copy";
 import { useTRPC } from "@/lib/trpc/client";
-import { ShotCreateSchema, ShotUpdateSchema } from "@/schemas/shot";
+import {
+  PHOTO_DUPLICATE_MESSAGE,
+  ShotCreateSchema,
+  ShotUpdateSchema,
+} from "@/schemas/shot";
 import type { ShotAdminDto } from "@/schemas/shot-dto";
 import type { AppRouter } from "@/lib/trpc/router";
 
@@ -99,7 +103,7 @@ export function ShotForm({
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const router = useRouter();
-  const refresh = useRefreshShots();
+  const refresh = useRefreshAdmin("shots");
   // One key per form instance, so a resubmit after a failure cannot create a second shot.
   const [idempotencyKey] = useState(() => crypto.randomUUID());
   const [serverError, setServerError] = useState<string | null>(null);
@@ -151,9 +155,7 @@ export function ShotForm({
       if (place && !fieldString(form.getValues("place"))) {
         form.setValue("place", place);
       }
-    } catch {
-      // Keep whatever the admin already typed.
-    }
+    } catch {}
   }
 
   async function onSaved() {
@@ -173,7 +175,6 @@ export function ShotForm({
 
   const create = useMutation(
     trpc.shots.create.mutationOptions({
-      trpc: { context: { idempotencyKey } },
       onError: onFailed,
     }),
   );
@@ -202,9 +203,11 @@ export function ShotForm({
       changeNoRef.current = saved.changeNo;
       return;
     }
-    const saved = await create.mutateAsync(
-      imageSha256 ? { ...values, imageSha256 } : values,
-    );
+    const saved = await create.mutateAsync({
+      ...values,
+      ...(imageSha256 ? { imageSha256 } : {}),
+      idempotencyKey,
+    });
     persistedIdRef.current = saved.id;
     changeNoRef.current = saved.changeNo;
   }
@@ -213,12 +216,14 @@ export function ShotForm({
     event.preventDefault();
     setServerError(null);
     const file = stagedFileRef.current;
-    const ready = await form.trigger(file ? METADATA_FIELDS : FIELD_NAMES);
-    if (!ready) return;
-    if (!file && !form.getValues("imageUrl")) {
+    const hasPhoto = Boolean(file || form.getValues("imageUrl"));
+    const ready = await form.trigger(
+      file || !hasPhoto ? METADATA_FIELDS : FIELD_NAMES,
+    );
+    if (!hasPhoto) {
       form.setError("imageUrl", { message: SHOT_COPY.form.photoRequired });
-      return;
     }
+    if (!ready || !hasPhoto) return;
 
     let imageSha256 = imageSha256Ref.current;
     let prepared = preparedPhotoRef.current;
@@ -234,7 +239,7 @@ export function ShotForm({
         });
         if (inUse) {
           form.setError("imageUrl", {
-            message: SHOT_COPY.form.photoDuplicate,
+            message: PHOTO_DUPLICATE_MESSAGE,
           });
           return;
         }
@@ -247,7 +252,10 @@ export function ShotForm({
         }
         imageSha256 = sha256;
         form.setValue("imageUrl", prepared.signed.image.publicUrl);
-        form.setValue("thumbUrl", thumbUrlWithFrame(prepared));
+        form.setValue(
+          "thumbUrl",
+          withImageFrame(prepared.signed.thumb.publicUrl, prepared.thumbSize),
+        );
       } catch {
         form.setError("imageUrl", {
           message: SHOT_COPY.form.photoUploadFailed,
@@ -412,14 +420,7 @@ export function ShotForm({
               imageUrl={imageUrl}
               label={SHOT_COPY.form.photo}
               hint={SHOT_COPY.form.photoHint}
-              error={
-                !errors.imageUrl?.message
-                  ? undefined
-                  : errors.imageUrl.message ===
-                      "Enter a full http or https URL."
-                    ? SHOT_COPY.form.photoRequired
-                    : errors.imageUrl.message
-              }
+              error={errors.imageUrl?.message}
               disabled={isBusy}
               onError={(message) => {
                 if (message) {

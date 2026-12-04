@@ -3,7 +3,7 @@
 import ProjectLinks from "@/components/blogs/article/ProjectLinks";
 import { BackLink } from "@/components/shared/BackLink";
 import TableOfContents from "@/components/blogs/article/TableOfContents";
-import { ReadingProgress } from "@/components/shared";
+import ReadingProgress from "@/components/shared/scroll/ReadingProgress";
 import { ArticleHero } from "@/components/blogs/article/ArticleHero";
 import type { Blog } from "@/lib/db/schema";
 import {

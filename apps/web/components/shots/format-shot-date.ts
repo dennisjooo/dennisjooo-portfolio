@@ -26,7 +26,6 @@ export function formatShotDate(iso: string): string {
   );
 }
 
-/** The form's takenAt value: a bare day, or a day and clock time ending in Z. */
 export function toTakenAtInputValue(iso: string): string {
   const parts = utcParts(iso);
   const day = format(parts, "yyyy-MM-dd");

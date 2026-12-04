@@ -22,8 +22,6 @@ export default function EditShotPage() {
   const trpc = useTRPC();
   const [removal, setRemoval] = useState<ShotRemoval | null>(null);
   const reactivate = useReactivateShot();
-  // No cache and no background refetch: the form must start from the stored shot
-  // and only move when a mutation here changes it.
   const query = useQuery(
     trpc.shots.adminById.queryOptions(
       { id },

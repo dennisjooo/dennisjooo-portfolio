@@ -2,7 +2,7 @@ import { z } from "zod";
 import { RECORD_STATUSES } from "@/schemas/shot";
 
 // Response shapes. Dates are ISO strings so the wire format is plain JSON, and only listed
-// fields survive the output parse, so _id, __v, and audit subjects cannot leak.
+// fields survive the output parse, so audit subjects cannot leak.
 
 export const ShotPublicDtoSchema = z.object({
   id: z.string(),

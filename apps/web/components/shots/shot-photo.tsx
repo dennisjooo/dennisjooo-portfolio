@@ -9,16 +9,12 @@ import { cn } from "@/lib/utils";
 
 export function ShotPhoto({
   src,
-  alt,
   sizes,
-  priority = false,
   unoptimized,
   onReady,
 }: {
   src: string;
-  alt: string;
   sizes: string;
-  priority?: boolean;
   unoptimized: boolean;
   onReady?: (frame?: { width: number; height: number }) => void;
 }) {
@@ -49,11 +45,11 @@ export function ShotPhoto({
         )}
         <Image
           src={src}
-          alt={alt}
+          alt=""
           fill
           sizes={sizes}
           quality={PHOTO_DISPLAY_QUALITY}
-          priority={priority}
+          priority
           unoptimized={unoptimized}
           className={cn("object-contain", ready ? "opacity-100" : "opacity-0")}
           onLoad={(event) => finish(event.currentTarget)}

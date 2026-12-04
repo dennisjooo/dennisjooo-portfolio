@@ -2,24 +2,18 @@
 
 import { BsSun, BsMoon } from "react-icons/bs";
 import { cn } from "@/lib/utils";
-import { useThemeTransition } from "@/lib/hooks/ui/useThemeTransition";
+import { useThemeTransition } from "@/components/theme/useThemeTransition";
 
 interface ThemeToggleProps extends React.ComponentPropsWithoutRef<"button"> {
-  duration?: number;
-  textColorClass?: string;
   scrolled?: boolean;
 }
 
 export const ThemeToggle = ({
   className,
-  duration = 400,
-  textColorClass = "text-foreground",
   scrolled = false,
   ...props
 }: ThemeToggleProps) => {
-  const { mounted, isDark, buttonRef, toggleTheme } = useThemeTransition({
-    duration,
-  });
+  const { mounted, isDark, buttonRef, toggleTheme } = useThemeTransition();
 
   const hoverClass = scrolled
     ? "hover:bg-black/5 dark:hover:bg-white/10"
@@ -58,13 +52,9 @@ export const ThemeToggle = ({
     >
       <div className="relative h-5 w-5">
         {isDark ? (
-          <BsSun
-            className={`h-5 w-5 transition-opacity duration-200 ${textColorClass}`}
-          />
+          <BsSun className="h-5 w-5 text-foreground transition-opacity duration-200" />
         ) : (
-          <BsMoon
-            className={`h-5 w-5 transition-opacity duration-200 ${textColorClass}`}
-          />
+          <BsMoon className="h-5 w-5 text-foreground transition-opacity duration-200" />
         )}
       </div>
       <span className="sr-only">Toggle theme</span>

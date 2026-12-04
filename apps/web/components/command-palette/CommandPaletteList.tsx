@@ -4,10 +4,10 @@ import { useEffect, useRef } from "react";
 import { SearchX } from "lucide-react";
 import { CommandEmpty, CommandList } from "@/components/ui/command";
 import type {
-  FilteredProject,
-  FilteredShot,
-  FilteredWorkExperience,
-} from "@/lib/hooks/nav/useCommandPalette";
+  FoundProject,
+  FoundShot,
+  FoundWorkExperience,
+} from "./searchIndex";
 import type { SecretDefinition } from "@/lib/easter-eggs/types";
 import type { ContactLinkData } from "@/lib/types/contacts";
 import { NavigationGroup } from "./groups/NavigationGroup";
@@ -26,14 +26,16 @@ interface CommandPaletteListProps {
   copied: boolean;
   exactMatch: boolean;
   caseSensitive: boolean;
-  filteredProjects: FilteredProject[];
-  filteredWorkExperience: FilteredWorkExperience[];
-  filteredShots: FilteredShot[];
+  results: {
+    projects: FoundProject[];
+    workExperience: FoundWorkExperience[];
+    shots: FoundShot[];
+  };
   matchedSecrets: SecretDefinition[];
   showEasterEggProgress: boolean;
   pendingSecretsFocus: boolean;
   clearPendingSecretsFocus: () => void;
-  contacts?: ContactLinkData[];
+  contacts: ContactLinkData[];
   onCopyUrl: () => void;
   onSelect: (command: () => unknown) => void;
   onSecretSelect: (command: () => unknown, closePalette?: boolean) => void;
@@ -46,9 +48,7 @@ export function CommandPaletteList({
   copied,
   exactMatch,
   caseSensitive,
-  filteredProjects,
-  filteredWorkExperience,
-  filteredShots,
+  results,
   matchedSecrets,
   showEasterEggProgress,
   pendingSecretsFocus,
@@ -64,9 +64,9 @@ export function CommandPaletteList({
   const searchOptions = { caseSensitive, exactMatch };
 
   const hasSearchResults =
-    filteredProjects.length > 0 ||
-    filteredWorkExperience.length > 0 ||
-    filteredShots.length > 0 ||
+    results.projects.length > 0 ||
+    results.workExperience.length > 0 ||
+    results.shots.length > 0 ||
     matchedSecrets.length > 0 ||
     showEasterEggProgress;
 
@@ -109,21 +109,21 @@ export function CommandPaletteList({
       {searchTerm && (
         <>
           <ProjectsGroup
-            projects={filteredProjects}
+            projects={results.projects}
             searchTerm={searchTerm}
             searchOptions={searchOptions}
             onSelect={onSelect}
             onNavigate={onNavigate}
           />
           <ShotsGroup
-            shots={filteredShots}
+            shots={results.shots}
             searchTerm={searchTerm}
             searchOptions={searchOptions}
             onSelect={onSelect}
             onNavigate={onNavigate}
           />
           <WorkExperienceGroup
-            workExperience={filteredWorkExperience}
+            workExperience={results.workExperience}
             searchTerm={searchTerm}
             searchOptions={searchOptions}
             onSelect={onSelect}
@@ -146,7 +146,7 @@ export function CommandPaletteList({
 
       {showEasterEggProgress ? (
         <div ref={secretsSectionRef}>
-          <EasterEggProgressGroup open={open} />
+          <EasterEggProgressGroup />
         </div>
       ) : null}
     </CommandList>

@@ -86,12 +86,6 @@ h3 {
   line-height: 1.2;
 }
 
-.lead {
-  font-size: var(--text-lead);
-  line-height: 1.45;
-  max-width: 52ch;
-}
-
 p {
   margin: 0;
   text-wrap: pretty;
@@ -123,21 +117,6 @@ textarea {
   font: inherit;
 }
 
-.num,
-.figure,
-td.num {
-  font-variant-numeric: tabular-nums;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 [data-slot] {
   position: relative;
   overflow: hidden;
@@ -157,29 +136,10 @@ td.num {
   display: none !important;
 }
 
-@media (max-width: 60rem) {
-  :root {
-    --gutter: 24px;
-    --section-gap-s: 80px;
-    --section-gap: 96px;
-    --section-gap-l: 120px;
-  }
-}
-
-@media (max-width: 40rem) {
-  :root {
-    --gutter: 16px;
-    --section-gap-s: 56px;
-    --section-gap: 72px;
-    --section-gap-l: 96px;
-    --gap-columns: 16px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  *:not(.keep-motion),
-  *:not(.keep-motion)::before,
-  *:not(.keep-motion)::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
