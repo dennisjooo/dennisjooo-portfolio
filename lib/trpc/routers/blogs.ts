@@ -1,6 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
-import { del } from "@vercel/blob";
+import { del } from "@/lib/storage/r2";
 import { db, blogs } from "@/lib/db";
 import { getBlogs } from "@/lib/data/blogs";
 import { queryBlogList } from "@/lib/db/blogQueries";

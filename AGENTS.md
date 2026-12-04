@@ -102,8 +102,8 @@ The site uses a vertical stacking context to create depth.
 - **Styling:** Tailwind CSS with semantic tokens (`bg-background`, `text-foreground`, etc.)
 - **Motion:** GSAP + Framer Motion + Lenis
 - **Fonts:** the `geist` package via `app/fonts.ts` (Geist Sans, Geist Mono, Geist Serif; Serif is not on Google Fonts). Tailwind maps `font-sans` / `font-mono` / `font-serif` to `--font-geist-sans` / `--font-geist-mono` / `--font-geist-serif`. The favicon, apple icon and OG images use Geist Serif too, from a TTF copy in `lib/og/fonts/` loaded by `lib/og/serifFont.ts` (next/og cannot read woff2)
-- **Auth / data:** Clerk, Neon Postgres, Drizzle ORM, Vercel Blob for media
-- **Blob paths:** blog media under `blog/{slug}/`, work logos under `work/`, certificates under `certifications/` (`lib/utils/blobPaths.ts`). Public Blob SVGs are proxied through `/api/blob-media` via `publicImageSrc`
+- **Auth / data:** Clerk, Neon Postgres, Drizzle ORM, Cloudflare R2 for media
+- **Blob paths:** blog media under `blog/{slug}/`, work logos under `work/`, certificates under `certifications/` (`lib/utils/blobPaths.ts`). Public R2/Blob SVGs are proxied through `/api/blob-media` via `publicImageSrc`
 - **Auth boundary:** `proxy.ts` (Clerk) protects `/admin`; write API routes call `requireAuth`
 - **Build pipeline:** `bump-version.mjs` → `generate-site-files` → `next build`; date-based versioning
 - **Hygiene:** `npm run check` runs lint, format:check, and knip. There is no test suite

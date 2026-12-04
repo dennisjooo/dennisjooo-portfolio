@@ -1,4 +1,4 @@
-import { isPublicVercelBlobUrl } from "@/lib/utils/blobUrls";
+import { isPublicObjectUrl } from "@/lib/utils/blobUrls";
 
 export function isSvgImageSrc(src: string): boolean {
   const path = src.split(/[?#]/, 1)[0];
@@ -6,7 +6,7 @@ export function isSvgImageSrc(src: string): boolean {
 }
 
 export function publicImageSrc(src: string): string {
-  if (isSvgImageSrc(src) && isPublicVercelBlobUrl(src)) {
+  if (isSvgImageSrc(src) && isPublicObjectUrl(src)) {
     return `/api/blob-media?url=${encodeURIComponent(src)}`;
   }
   return src;

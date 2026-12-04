@@ -1,5 +1,5 @@
 /**
- * Migration script to reorganize blog images in Vercel Blob storage
+ * Migration script to reorganize blog images in R2 storage
  * into the canonical blog/{slug}/{filename} structure.
  *
  * Handles images at the blob root (uploaded before a title was set)
@@ -11,7 +11,7 @@
  *
  * Required environment variables (in .env.local):
  *   - DATABASE_URL: Your Neon PostgreSQL connection string
- *   - BLOB_READ_WRITE_TOKEN: Your Vercel Blob store token
+ *   - R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET, R2_PUBLIC_ORIGIN
  */
 
 import { neon } from "@neondatabase/serverless";
@@ -33,8 +33,14 @@ const DATABASE_URL = process.env.DATABASE_URL;
 if (!DATABASE_URL) {
   throw new Error("DATABASE_URL is required");
 }
-if (!process.env.BLOB_READ_WRITE_TOKEN) {
-  throw new Error("BLOB_READ_WRITE_TOKEN is required");
+if (
+  !process.env.R2_ACCOUNT_ID ||
+  !process.env.R2_ACCESS_KEY_ID ||
+  !process.env.R2_SECRET_ACCESS_KEY ||
+  !process.env.R2_BUCKET ||
+  !process.env.R2_PUBLIC_ORIGIN
+) {
+  throw new Error("R2 environment variables are required");
 }
 
 const dryRun = process.argv.includes("--dry-run");

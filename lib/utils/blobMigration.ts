@@ -1,4 +1,4 @@
-import { copy, del } from "@vercel/blob";
+import { copy, del } from "@/lib/storage/r2";
 import { extractBlobUrls } from "@/lib/utils/blobUrls";
 import {
   blogBlobObjectPath,
@@ -26,9 +26,7 @@ async function copyBlobToSlug(
   const filename = extractBlobFilename(oldUrl);
   const newPath = blogBlobObjectPath(newSlug, filename);
 
-  const newBlob = await copy(oldUrl, newPath, {
-    access: "public",
-  });
+  const newBlob = await copy(oldUrl, newPath);
 
   return newBlob.url;
 }
