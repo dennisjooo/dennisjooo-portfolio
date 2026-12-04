@@ -38,7 +38,9 @@ This project is a responsive and interactive portfolio website showcasing Dennis
    cd portfolio-page
    ```
 
-2. Install dependencies:
+2. Copy `.env.example` to `.env.local` and fill in Clerk, Neon, and R2 values.
+
+3. Install dependencies:
 
    ```
    npm install
@@ -50,7 +52,7 @@ This project is a responsive and interactive portfolio website showcasing Dennis
    yarn install
    ```
 
-3. Run the development server:
+4. Run the development server:
 
    ```
    npm run dev
@@ -62,4 +64,4 @@ This project is a responsive and interactive portfolio website showcasing Dennis
    yarn dev
    ```
 
-4. Open [http://localhost:3000](http://localhost:3000) in your browser to view the website.
+5. Open [http://localhost:3000](http://localhost:3000) in your browser to view the website.
