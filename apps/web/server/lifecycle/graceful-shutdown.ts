@@ -5,7 +5,7 @@ const globalForShutdown = globalThis as typeof globalThis & {
   shotLogDraining?: boolean;
 };
 
-export function markDraining(): void {
+function markDraining(): void {
   globalForShutdown.shotLogDraining = true;
 }
 
@@ -13,31 +13,20 @@ export function isDraining(): boolean {
   return globalForShutdown.shotLogDraining === true;
 }
 
-export type ShutdownTarget = {
-  once(
-    event: NodeJS.Signals,
-    listener: (signal: NodeJS.Signals) => void,
-  ): unknown;
-  exit: (code?: number) => void;
-};
-
 export function installGracefulShutdown(input: {
   closeResources: () => Promise<void>;
   timeoutMs: number;
   log: Logger;
-  onDrainStart: () => void;
-  target?: ShutdownTarget;
 }): void {
-  const target = input.target ?? process;
   let isStarted = false;
 
   function begin(signal: NodeJS.Signals) {
     if (isStarted) return;
     isStarted = true;
-    input.onDrainStart();
+    markDraining();
     input.log.info({ signal, timeoutMs: input.timeoutMs }, "shutdown started");
 
-    const exit = target.exit.bind(target);
+    const exit = process.exit.bind(process);
     const deadline = setTimeout(() => {
       input.log.error({ timeoutMs: input.timeoutMs }, "shutdown timed out");
       exit(1);
@@ -46,9 +35,9 @@ export function installGracefulShutdown(input: {
 
     // Next's own signal handler stops accepting, waits for in-flight requests, then calls
     // process.exit with no hook in between. Holding that exit is the one point where the
-    // last request is done and the Mongo pool can still close cleanly.
+    // last request is done and the Postgres pool can still close cleanly.
     let isExiting = false;
-    target.exit = (code) => {
+    process.exit = ((code?: number) => {
       if (isExiting) return;
       isExiting = true;
       void input
@@ -62,9 +51,9 @@ export function installGracefulShutdown(input: {
           clearTimeout(deadline);
           exit(code);
         });
-    };
+    }) as typeof process.exit;
   }
 
-  target.once("SIGTERM", begin);
-  target.once("SIGINT", begin);
+  process.once("SIGTERM", begin);
+  process.once("SIGINT", begin);
 }

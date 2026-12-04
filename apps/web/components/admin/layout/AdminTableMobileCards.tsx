@@ -1,53 +1,27 @@
-import { ReactNode } from "react";
 import { DragGripHandle } from "@/components/admin/shared/DragGripHandle";
 import { cn } from "@/lib/utils";
-import type { Column } from "./adminTableTypes";
-
-interface AdminTableMobileCardsProps<T extends { id?: string | number }> {
-  localData: T[];
-  columns: Column<T>[];
-  enableReorder: boolean;
-  enableSelect?: boolean;
-  selectedIds?: Set<string>;
-  dragIndex: number | null;
-  dragOverIndex: number | null;
-  onToggleSelect?: (id: string) => void;
-  onDragStart: (event: React.DragEvent, index: number) => void;
-  onDragOver: (event: React.DragEvent, index: number) => void;
-  onDrop: (index: number) => void;
-  getCellValue: (row: T, col: Column<T>) => ReactNode;
-}
+import type { AdminRowsProps } from "./adminTableTypes";
 
 export function AdminTableMobileCards<T extends { id?: string | number }>({
-  localData,
+  rows,
   columns,
   enableReorder,
   enableSelect,
   selectedIds,
-  dragIndex,
-  dragOverIndex,
   onToggleSelect,
-  onDragStart,
-  onDragOver,
-  onDrop,
+  drag,
   getCellValue,
-}: AdminTableMobileCardsProps<T>) {
+}: AdminRowsProps<T>) {
   const primaryColumn = columns.find((col) => col.primary) || columns[0];
-  const actionsColumn = columns.find(
-    (col) => col.header.toLowerCase() === "actions",
-  );
+  const actionsColumn = columns.find((col) => col.isActions);
   const detailColumns = columns.filter(
     (col) => col !== primaryColumn && col !== actionsColumn,
   );
 
   return (
     <div className="space-y-3 md:hidden">
-      {localData.map((row, rowIdx) => {
-        const isDragging = dragIndex === rowIdx;
-        const isDragOver =
-          dragOverIndex === rowIdx &&
-          dragIndex !== null &&
-          dragIndex !== rowIdx;
+      {rows.map((row, rowIdx) => {
+        const { isDragging, isDragOver } = drag.rowState(rowIdx);
 
         return (
           <div
@@ -58,12 +32,9 @@ export function AdminTableMobileCards<T extends { id?: string | number }>({
               isDragging && "bg-muted/50 opacity-50",
               isDragOver && "ring-2 ring-primary",
             )}
-            onDragOver={(e) => onDragOver(e, rowIdx)}
-            onDrop={() => onDrop(rowIdx)}
+            {...drag.rowProps(rowIdx)}
           >
-            {enableReorder && (
-              <DragGripHandle onDragStart={(e) => onDragStart(e, rowIdx)} />
-            )}
+            {enableReorder && <DragGripHandle {...drag.gripProps(rowIdx)} />}
             <div className="min-w-0 flex-1">
               <div className="mb-3 flex items-start justify-between gap-3">
                 <div className="flex min-w-0 flex-1 items-center gap-3">

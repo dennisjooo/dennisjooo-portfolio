@@ -1,5 +1,6 @@
 "use client";
 
+import { SHOT_ARTICLE_CLASS } from "@/components/shots/shot-frame-classes";
 import type { CSSProperties, ReactNode } from "react";
 import { useCallback, useState } from "react";
 import { PhotoPreviewProvider } from "@/components/shared/photo/PhotoPreviewProvider";
@@ -43,7 +44,7 @@ export function ShotLayout({
   return (
     <PhotoPreviewProvider>
       <article
-        className="mx-auto w-full max-w-[45rem] min-w-0 px-4 pt-4 lg:flex lg:max-h-(--shot-frame-h) lg:max-w-[90rem] lg:items-start lg:justify-center lg:gap-8 lg:px-8"
+        className={SHOT_ARTICLE_CLASS}
         style={
           frame
             ? ({
@@ -55,7 +56,6 @@ export function ShotLayout({
         {...(ready ? { "data-shot-ready": "" } : { "aria-busy": "true" })}
       >
         {ready ? null : <p className="sr-only">{SHOT_COPY.loading}</p>}
-        {/* Below lg the photo fills the first screen and stays put; caption and story slide over it. From lg: photo left, details right. */}
         <ShotSwipeArea
           className={cn(
             "sticky top-0 z-0 w-full min-w-0 max-lg:h-(--shot-frame-h) max-lg:min-h-48 lg:relative lg:max-h-(--shot-frame-h)",
@@ -66,9 +66,7 @@ export function ShotLayout({
         >
           <ShotPhoto
             src={src}
-            alt=""
             sizes={sizes}
-            priority
             unoptimized={unoptimized}
             onReady={onReady}
           />

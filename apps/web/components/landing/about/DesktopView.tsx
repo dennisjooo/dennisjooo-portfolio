@@ -1,17 +1,15 @@
-import React, { Ref } from "react";
+import React from "react";
 import { ProfileImage } from "./ProfileImage";
 import { ProfileMetadata } from "./ProfileMetadata";
 import { ContentSection } from "@/lib/content/aboutContent";
 
 interface DesktopViewProps {
   contentSections: ContentSection[];
-  scrollContentRef: Ref<HTMLDivElement>;
   profileImageUrl?: string;
 }
 
 export const DesktopView: React.FC<DesktopViewProps> = ({
   contentSections,
-  scrollContentRef,
   profileImageUrl,
 }) => (
   <div className="hidden h-full w-full md:flex">
@@ -25,7 +23,6 @@ export const DesktopView: React.FC<DesktopViewProps> = ({
     </div>
 
     <div
-      ref={scrollContentRef}
       className="animate-fade-in relative flex h-full w-[60%] items-center pl-16"
       style={{ animationDelay: "0.4s" }}
     >

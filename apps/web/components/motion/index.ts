@@ -9,24 +9,15 @@ export {
 export { viewportSettings } from "./config";
 
 export {
-  createStaggerContainer,
-  createFadeUpItem,
+  createFadeItem,
   staggerContainer,
   headerStaggerContainer,
-  fadeUpItem,
-  fadeUpItemLarge,
   timelineDesktopContainer,
-  timelineDesktopItem,
-  timelineMobileContainer,
-  timelineMobileItem,
+  fadeItem,
   dashboardContainerVariants,
   dashboardItemVariants,
   tabContentVariants,
-  articleHeroBackVariants,
-  articleHeroMetaVariants,
-  articleHeroTitleVariants,
-  articleHeroDescriptionVariants,
-  featuredCardVariants,
+  fadeIn,
 } from "./variants";
 
 export {
@@ -34,4 +25,3 @@ export {
   useMotionSafeProps,
   useInViewReveal,
 } from "./useMotionSafe";
-export { useFadeUpInView } from "./useFadeUpInView";

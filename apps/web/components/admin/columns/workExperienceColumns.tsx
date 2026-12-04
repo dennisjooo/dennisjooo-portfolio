@@ -1,3 +1,4 @@
+import { ADMIN_ENTITIES } from "@/components/admin/hooks/adminEntities";
 import { CompanyLogo } from "@/components/shared/CompanyLogo";
 import type { Column } from "@/components/admin/layout/adminTableTypes";
 import type { WorkExperience } from "@/lib/db/schema";
@@ -43,6 +44,9 @@ export function createWorkExperienceColumns(
     },
     createTimestampColumn<WorkExperience>("createdAt", "Created"),
     createTimestampColumn<WorkExperience>("updatedAt", "Updated"),
-    createActionsColumn<WorkExperience>("/admin/work-experience", handleDelete),
+    createActionsColumn<WorkExperience>(
+      ADMIN_ENTITIES.workExperience.path,
+      handleDelete,
+    ),
   ];
 }

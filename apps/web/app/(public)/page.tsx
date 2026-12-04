@@ -4,20 +4,15 @@ import About from "@/components/landing/about/About";
 import WorkExperience from "@/components/landing/work-experience/WorkExperience";
 import FeaturedProjects from "@/components/landing/featured-projects/FeaturedProjects";
 import dynamic from "next/dynamic";
+import { resolveAboutContent } from "@/lib/content/aboutContent";
 import { HomeEffects } from "@/components/landing/home/HomeEffects";
-import { SectionSkeleton } from "@/components/shared/SectionSkeleton";
 import {
   SITE_URL,
   SITE_NAME,
   SITE_DESCRIPTION,
   SITE_PORTFOLIO_NAME,
 } from "@/lib/constants/site";
-import {
-  getSiteConfig,
-  getWorkExperience,
-  getContacts,
-  buildAboutContent,
-} from "@/lib/data/site";
+import { getSiteConfig, getWorkExperience, getContacts } from "@/lib/data/site";
 import { getFeaturedProjects } from "@/lib/data/blogs";
 
 export const revalidate = 60;
@@ -28,13 +23,15 @@ export const metadata: Metadata = {
   },
 };
 
+const SectionPlaceholder = () => <div className="min-h-[50vh] bg-background" />;
+
 const Skills = dynamic(() => import("@/components/landing/skills/Skills"), {
-  loading: () => <SectionSkeleton height="min-h-[50vh]" />,
+  loading: SectionPlaceholder,
 });
 const Contacts = dynamic(
   () => import("@/components/landing/contacts/Contacts"),
   {
-    loading: () => <SectionSkeleton height="min-h-[50vh]" />,
+    loading: SectionPlaceholder,
   },
 );
 
@@ -49,7 +46,7 @@ export default async function Home() {
   ]);
 
   const profileImageUrl = config?.profileImageUrl ?? undefined;
-  const aboutContent = buildAboutContent(config);
+  const aboutContent = resolveAboutContent(config?.aboutSections);
 
   const personSchema = {
     "@context": "https://schema.org",

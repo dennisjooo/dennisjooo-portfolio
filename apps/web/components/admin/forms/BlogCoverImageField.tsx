@@ -8,16 +8,16 @@ interface BlogCoverImageFieldProps {
   imageUrl?: string | null;
   uploading: boolean;
   canUploadImages: boolean;
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  onCoverImageUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onUrlChange: (url: string) => void;
+  onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
 export function BlogCoverImageField({
   imageUrl,
   uploading,
   canUploadImages,
-  onChange,
-  onCoverImageUpload,
+  onUrlChange,
+  onFileChange,
 }: BlogCoverImageFieldProps) {
   return (
     <FormField label="Cover Image">
@@ -54,9 +54,8 @@ export function BlogCoverImageField({
         <div className="flex gap-2">
           <input
             type="text"
-            name="imageUrl"
             value={imageUrl ?? ""}
-            onChange={onChange}
+            onChange={(e) => onUrlChange(e.target.value)}
             placeholder="Paste image URL..."
             className={`${formStyles.input} font-mono text-xs`}
           />
@@ -77,7 +76,7 @@ export function BlogCoverImageField({
             <input
               type="file"
               accept="image/*"
-              onChange={onCoverImageUpload}
+              onChange={onFileChange}
               disabled={!canUploadImages || uploading}
               className="hidden"
             />

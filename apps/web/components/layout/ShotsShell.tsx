@@ -12,20 +12,24 @@ const CommandPalette = dynamic(() =>
     default: m.CommandPalette,
   })),
 );
+const Footer = dynamic(() => import("@/components/layout/Footer"));
 
 export function ShotsShell({
   children,
   contacts,
 }: {
   children: ReactNode;
-  contacts?: ContactLinkData[];
+  contacts: ContactLinkData[];
 }) {
   return (
     <MotionProvider>
       <NavbarClient />
       <CommandPalette contacts={contacts} />
       <div aria-hidden className="h-(--site-header-h)" />
-      <main className="pb-(--page-shell-pb)">{children}</main>
+      <div className="flex min-h-[calc(100dvh-var(--site-header-h))] flex-col">
+        <main className="flex-1">{children}</main>
+        <Footer />
+      </div>
       <BackToTop />
     </MotionProvider>
   );

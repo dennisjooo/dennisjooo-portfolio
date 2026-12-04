@@ -16,8 +16,6 @@ interface StatusResponse {
   version: string;
   timestamp: string;
   cached: boolean;
-  cacheAge?: number;
-  stale?: boolean;
 }
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
@@ -45,18 +43,13 @@ async function checkDatabase(): Promise<ServiceStatus> {
 
 async function checkBlobStorage(): Promise<ServiceStatus> {
   const start = Date.now();
-  const configured = Boolean(
-    process.env.R2_ACCOUNT_ID &&
-    process.env.R2_ACCESS_KEY_ID &&
-    process.env.R2_SECRET_ACCESS_KEY &&
-    process.env.R2_BUCKET &&
-    process.env.R2_PUBLIC_ORIGIN,
-  );
-  if (!configured) {
+  const { pingR2, r2Config } = await import("@/lib/storage/r2");
+  try {
+    r2Config();
+  } catch {
     return { status: "degraded", message: "R2 is not configured" };
   }
   try {
-    const { pingR2 } = await import("@/lib/storage/r2");
     await pingR2();
     return { status: "operational", latency: Date.now() - start };
   } catch (error) {
@@ -105,24 +98,11 @@ export const statusRouter = createTRPCRouter({
     const cacheAge = now - lastChecked;
 
     if (cachedStatus && cacheAge < CACHE_TTL_MS) {
-      return {
-        ...cachedStatus,
-        cached: true,
-        cacheAge: Math.round(cacheAge / 1000),
-      };
+      return { ...cachedStatus, cached: true };
     }
 
-    try {
-      const freshStatus = await fetchFreshStatus();
-      cachedStatus = freshStatus;
-      lastChecked = now;
-      return freshStatus;
-    } catch (error) {
-      console.error("Status check error:", error);
-      if (cachedStatus) {
-        return { ...cachedStatus, cached: true, stale: true };
-      }
-      throw error;
-    }
+    cachedStatus = await fetchFreshStatus();
+    lastChecked = now;
+    return cachedStatus;
   }),
 });

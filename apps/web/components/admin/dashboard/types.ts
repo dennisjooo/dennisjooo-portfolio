@@ -1,14 +1,5 @@
-export interface ServiceStatus {
-  status: "operational" | "degraded" | "down";
-  latency?: number;
-  message?: string;
-}
+import type { RouterOutputs } from "@/lib/trpc/router";
 
-export interface StatusData {
-  database: ServiceStatus;
-  blobStorage: ServiceStatus;
-  auth: ServiceStatus;
-  version: string;
-  timestamp: string;
-  cached?: boolean;
-}
+export type StatusData = RouterOutputs["status"]["get"];
+export type ServiceStatus = StatusData["database"];
+export type ActivityItem = RouterOutputs["admin"]["recentActivity"][number];

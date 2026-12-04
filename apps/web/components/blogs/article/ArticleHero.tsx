@@ -1,18 +1,11 @@
 "use client";
 
-import {
-  m,
-  articleHeroBackVariants,
-  articleHeroMetaVariants,
-  articleHeroTitleVariants,
-  articleHeroDescriptionVariants,
-  useMotionSafeProps,
-} from "@/components/motion";
+import { m, fadeIn, useMotionSafeProps } from "@/components/motion";
 import Image from "next/image";
 import { PhotoView } from "react-photo-view";
 import { BackLink } from "@/components/shared/BackLink";
 import { useLayoutEffect, useRef, useState } from "react";
-import { HoverImageFrame } from "@/components/shared/HoverImageFrame";
+import { ImageFrame } from "./ImageFrame";
 import { cn } from "@/lib/utils";
 import { getBlogTypeLabel } from "@/lib/utils/projectFormatting";
 
@@ -35,10 +28,10 @@ export const ArticleHero = ({
   imageUrl,
   type,
 }: ArticleHeroProps) => {
-  const backMotion = useMotionSafeProps(articleHeroBackVariants);
-  const metaMotion = useMotionSafeProps(articleHeroMetaVariants);
-  const titleMotion = useMotionSafeProps(articleHeroTitleVariants);
-  const descriptionMotion = useMotionSafeProps(articleHeroDescriptionVariants);
+  const backMotion = useMotionSafeProps(fadeIn());
+  const metaMotion = useMotionSafeProps(fadeIn(0.1));
+  const titleMotion = useMotionSafeProps(fadeIn(0.15, 0.45));
+  const descriptionMotion = useMotionSafeProps(fadeIn(0.2));
 
   return (
     <header className="mb-12 w-full md:mb-16">
@@ -99,7 +92,7 @@ function ArticleHeroImage({ src, alt }: { src: string; alt: string }) {
           loaded ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0",
         )}
       >
-        <HoverImageFrame frameClassName="bg-transparent">
+        <ImageFrame frameClassName="bg-transparent">
           <div className="w-full">
             <Image
               ref={imgRef}
@@ -113,7 +106,7 @@ function ArticleHeroImage({ src, alt }: { src: string; alt: string }) {
               onLoad={() => setLoaded(true)}
             />
           </div>
-        </HoverImageFrame>
+        </ImageFrame>
       </figure>
     </PhotoView>
   );

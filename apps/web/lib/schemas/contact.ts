@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { CONTACT_ICON_NAMES } from "@/lib/types/contacts";
-import { cursorListInput } from "./cursor";
 
 export const contactCreateInput = z.object({
   label: z.string().min(1),
@@ -12,9 +11,3 @@ export const contactCreateInput = z.object({
 export const contactUpdateInput = contactCreateInput.partial().extend({
   id: z.string().uuid(),
 });
-
-export const contactIdInput = z.object({
-  id: z.string().uuid(),
-});
-
-export const contactAdminListInput = cursorListInput;

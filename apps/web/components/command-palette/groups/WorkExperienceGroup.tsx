@@ -2,13 +2,11 @@
 
 import { Briefcase } from "lucide-react";
 import { SearchResultGroup } from "./SearchResultGroup";
-import {
-  type FilteredWorkExperience,
-  type SearchOptions,
-} from "@/lib/command-palette/utils";
+import type { FoundWorkExperience } from "../searchIndex";
+import type { SearchOptions } from "../textSearch";
 
 interface WorkExperienceGroupProps {
-  workExperience: FilteredWorkExperience[];
+  workExperience: FoundWorkExperience[];
   searchTerm: string;
   searchOptions: SearchOptions;
   onSelect: (command: () => unknown) => void;

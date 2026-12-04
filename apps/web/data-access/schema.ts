@@ -1,7 +1,12 @@
-import { getPool, rel, SHOT_SCHEMA } from "@/data-access/pg-connection";
+import type { Pool } from "pg";
 
-export async function ensureShotSchema(): Promise<void> {
-  const pool = getPool();
+export const SHOT_SCHEMA = "shot_log";
+
+export function rel(table: string): string {
+  return `${SHOT_SCHEMA}.${table}`;
+}
+
+export async function ensureShotSchema(pool: Pool): Promise<void> {
   await pool.query(`CREATE SCHEMA IF NOT EXISTS ${SHOT_SCHEMA}`);
   await pool.query(`
     CREATE TABLE IF NOT EXISTS ${rel("shots")} (

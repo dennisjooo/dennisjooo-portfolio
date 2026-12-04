@@ -4,7 +4,6 @@ import { MarkdownPreview } from "./MarkdownPreview";
 import { MarkdownToolbar } from "./MarkdownToolbar";
 import { MarkdownEditorModeTabs } from "./MarkdownEditorModeTabs";
 import { MarkdownEditorTextarea } from "./MarkdownEditorTextarea";
-import { MarkdownEditorStats } from "./MarkdownEditorStats";
 import { useMarkdownEditorScrollSync } from "./useMarkdownEditorScrollSync";
 import { useMarkdownEditorKeyboard } from "./useMarkdownEditorKeyboard";
 import { useMarkdownEditorImageDrop } from "./useMarkdownEditorImageDrop";
@@ -13,7 +12,6 @@ export type EditorMode = "write" | "preview" | "split";
 
 interface MarkdownEditorProps {
   content: string;
-  onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
   onContentChange: (content: string) => void;
   editorMode: EditorMode;
   onEditorModeChange: (mode: EditorMode) => void;
@@ -24,7 +22,6 @@ interface MarkdownEditorProps {
 
 export function MarkdownEditor({
   content,
-  onChange,
   onContentChange,
   editorMode,
   onEditorModeChange,
@@ -40,7 +37,7 @@ export function MarkdownEditor({
   }, [content]);
 
   const { handleEditorScroll, handlePreviewScroll } =
-    useMarkdownEditorScrollSync(editorMode, textareaRef, previewRef);
+    useMarkdownEditorScrollSync(textareaRef, previewRef);
   const handleKeyDown = useMarkdownEditorKeyboard(onContentChange);
   const { dragActive, handlePaste, handleDrag, handleDrop, handleImageUpload } =
     useMarkdownEditorImageDrop(canUploadImages, onInsertImage);
@@ -68,7 +65,7 @@ export function MarkdownEditor({
             editorMode={editorMode}
             dragActive={dragActive}
             textareaRef={textareaRef}
-            onChange={onChange}
+            onChange={onContentChange}
             onPaste={handlePaste}
             onKeyDown={handleKeyDown}
             onScroll={editorMode === "split" ? handleEditorScroll : undefined}
@@ -77,10 +74,6 @@ export function MarkdownEditor({
             onDragOver={handleDrag}
             onDrop={handleDrop}
           />
-        )}
-
-        {editorMode === "preview" && (
-          <input type="hidden" name="blogPost" value={content || ""} />
         )}
 
         {editorMode !== "write" && (
@@ -99,7 +92,13 @@ export function MarkdownEditor({
         )}
       </div>
 
-      <MarkdownEditorStats wordCount={wordCount} charCount={content.length} />
+      <div className="mt-2 flex items-center gap-4 px-1 text-xs text-muted-foreground/60">
+        <span>{wordCount} words</span>
+        <span className="text-border">•</span>
+        <span>{content.length.toLocaleString()} chars</span>
+        <span className="text-border">•</span>
+        <span>~{Math.max(1, Math.ceil(wordCount / 200))} min read</span>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-// Sort keys are names, not Mongo fields. Data access maps each one to a field (11.8).
+// Sort keys are names, not columns. Data access maps each one to an expression.
 export const SHOT_SORT_KEYS = [
   "date",
   "added",
@@ -9,7 +9,6 @@ export const SHOT_SORT_KEYS = [
 ] as const;
 export type ShotSortKey = (typeof SHOT_SORT_KEYS)[number];
 
-// Public gallery can order by these. Status and kept stay admin-only.
 export const GALLERY_SORT_KEYS = [
   "date",
   "added",

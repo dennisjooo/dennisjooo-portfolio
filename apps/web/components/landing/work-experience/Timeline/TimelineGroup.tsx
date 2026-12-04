@@ -2,25 +2,21 @@
 
 import React, { useRef } from "react";
 import { CompanyGroup } from "@/lib/utils/workExperience";
-import { useScrollActiveZone } from "@/lib/hooks/scroll/useScrollActiveZone";
+import { useScrollActiveZone } from "./useScrollActiveZone";
 import { cn } from "@/lib/utils";
 import { CompanyHeader } from "./CompanyHeader";
 import { TimelineRole } from "./TimelineRole";
 
 interface TimelineGroupProps {
   group: CompanyGroup;
-  isLast: boolean;
 }
 
-export const TimelineGroup: React.FC<TimelineGroupProps> = ({
-  group,
-  isLast,
-}) => {
+export const TimelineGroup: React.FC<TimelineGroupProps> = ({ group }) => {
   const groupRef = useRef<HTMLDivElement>(null);
   const isActive = useScrollActiveZone(groupRef);
 
   return (
-    <div ref={groupRef} className={`relative w-full ${!isLast ? "mb-0" : ""}`}>
+    <div ref={groupRef} className="relative w-full">
       <div className="hidden min-h-[50vh] md:grid md:grid-cols-12 md:gap-16">
         <div className="relative col-span-5">
           <div className="sticky top-32 flex flex-col items-end pb-20 will-change-transform">

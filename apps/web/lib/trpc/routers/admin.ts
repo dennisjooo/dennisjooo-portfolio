@@ -1,24 +1,21 @@
-import { desc, like, not, count } from "drizzle-orm";
+import { desc, count } from "drizzle-orm";
 import { db, blogs, contacts, workExperiences, certifications } from "@/lib/db";
-import { PREVIEW_SLUG_SUFFIX } from "@/lib/db/blogPreview";
+import { notPreviewFilter } from "@/lib/db/blogFilters";
 import { createTRPCRouter, protectedProcedure } from "../init";
 
 export const adminRouter = createTRPCRouter({
   counts: protectedProcedure.query(async () => {
     const [blogCount, workCount, certCount, contactCount] = await Promise.all([
-      db
-        .select({ count: count() })
-        .from(blogs)
-        .where(not(like(blogs.slug, `%${PREVIEW_SLUG_SUFFIX}`))),
+      db.select({ count: count() }).from(blogs).where(notPreviewFilter()),
       db.select({ count: count() }).from(workExperiences),
       db.select({ count: count() }).from(certifications),
       db.select({ count: count() }).from(contacts),
     ]);
     return {
-      "/admin/blogs": blogCount[0]?.count ?? 0,
-      "/admin/work-experience": workCount[0]?.count ?? 0,
-      "/admin/certifications": certCount[0]?.count ?? 0,
-      "/admin/contacts": contactCount[0]?.count ?? 0,
+      blogs: blogCount[0]?.count ?? 0,
+      workExperience: workCount[0]?.count ?? 0,
+      certifications: certCount[0]?.count ?? 0,
+      contacts: contactCount[0]?.count ?? 0,
     };
   }),
 
@@ -34,7 +31,7 @@ export const adminRouter = createTRPCRouter({
             updatedAt: blogs.updatedAt,
           })
           .from(blogs)
-          .where(not(like(blogs.slug, `%${PREVIEW_SLUG_SUFFIX}`)))
+          .where(notPreviewFilter())
           .orderBy(desc(blogs.updatedAt))
           .limit(5),
         db
@@ -73,7 +70,6 @@ export const adminRouter = createTRPCRouter({
         id: b.id,
         title: b.title,
         type: b.type as "blog" | "project",
-        href: `/admin/blogs/${b.id}`,
         updatedAt: b.updatedAt,
         meta: b.status,
       })),
@@ -81,7 +77,6 @@ export const adminRouter = createTRPCRouter({
         id: w.id,
         title: `${w.title} at ${w.company}`,
         type: "work-experience" as const,
-        href: `/admin/work-experience/${w.id}`,
         updatedAt: w.updatedAt,
         meta: undefined as string | undefined,
       })),
@@ -89,7 +84,6 @@ export const adminRouter = createTRPCRouter({
         id: c.id,
         title: c.title,
         type: "certification" as const,
-        href: `/admin/certifications/${c.id}`,
         updatedAt: c.updatedAt,
         meta: c.issuer,
       })),
@@ -97,7 +91,6 @@ export const adminRouter = createTRPCRouter({
         id: c.id,
         title: c.label,
         type: "contact" as const,
-        href: `/admin/contacts/${c.id}`,
         updatedAt: c.updatedAt,
         meta: undefined as string | undefined,
       })),

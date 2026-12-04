@@ -16,7 +16,6 @@ export const OBJECT_ID_PATTERN = /^[a-f0-9]{24}$/;
 
 export type ShotSortValue = Date | string | boolean;
 
-/** Where the previous page ended: the sorted column's value, then the id that breaks ties. */
 export type ShotCursorPosition = {
   value: ShotSortValue;
   id: string;
@@ -60,7 +59,6 @@ function fromBase64Url(encoded: string): string {
   );
 }
 
-// base64url over JSON so the client treats it as opaque and it survives a query string.
 export function encodeShotCursor({ sort, position }: ShotCursor): string {
   const { value, id } = position;
   return toBase64Url(

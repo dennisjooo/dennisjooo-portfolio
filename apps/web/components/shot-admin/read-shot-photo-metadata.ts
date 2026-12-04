@@ -147,9 +147,6 @@ function readTagValue(
     }
     return values;
   }
-  if (byteLength <= 4 && type === TYPE_LONG) {
-    return view.getUint32(valueOffset, little);
-  }
   return undefined;
 }
 

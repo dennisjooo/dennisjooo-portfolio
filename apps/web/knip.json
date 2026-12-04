@@ -24,13 +24,11 @@
     "domain/**/*.ts",
     "schemas/**/*.ts"
   ],
-  "ignore": ["scripts/export-favicon.tsx"],
   "ignoreDependencies": [
     "@tailwindcss/typography",
     "tailwind-scrollbar",
     "tailwindcss",
-    "tw-animate-css",
-    "image-size"
+    "tw-animate-css"
   ],
   "exclude": ["exports", "types"]
 }

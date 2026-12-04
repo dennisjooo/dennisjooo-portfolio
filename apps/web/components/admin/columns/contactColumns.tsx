@@ -1,3 +1,4 @@
+import { ADMIN_ENTITIES } from "@/components/admin/hooks/adminEntities";
 import type { Column } from "@/components/admin/layout/adminTableTypes";
 import type { Contact } from "@/lib/db/schema";
 import { CONTACT_ICON_MAP } from "@/lib/constants/contactIcons";
@@ -39,6 +40,6 @@ export function createContactColumns(
         </a>
       ),
     },
-    createActionsColumn<Contact>("/admin/contacts", handleDelete),
+    createActionsColumn<Contact>(ADMIN_ENTITIES.contacts.path, handleDelete),
   ];
 }

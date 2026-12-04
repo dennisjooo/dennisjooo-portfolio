@@ -1,4 +1,3 @@
-/** Distance a finger must travel before the swipe counts as previous/next. */
 export const SHOT_SWIPE_MIN_DISTANCE = 56;
 
 /** Ignore the click that follows a swipe, including after the next shot mounts. */
@@ -6,7 +5,6 @@ export const SHOT_SWIPE_CLICK_GUARD_MS = 500;
 
 let swipeClickGuardUntil = 0;
 
-/** |deltaY| / |deltaX| above this is a scroll, not a shot change. */
 export const SHOT_SWIPE_MAX_SLOPE = 0.6;
 
 /** Leave the screen edges to the browser's back/forward swipe. */
@@ -22,7 +20,6 @@ export function hrefFromKey(
   return null;
 }
 
-/** Swipe left (negative X) goes to next, like a page turn. */
 export function hrefFromSwipe(
   deltaX: number,
   deltaY: number,

@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { formStyles } from "@/components/admin/shared/formStyles";
 import type { EditorMode } from "./MarkdownEditor";
@@ -7,7 +8,7 @@ interface MarkdownEditorTextareaProps {
   editorMode: EditorMode;
   dragActive: boolean;
   textareaRef: React.RefObject<HTMLTextAreaElement | null>;
-  onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+  onChange: (content: string) => void;
   onPaste: (e: React.ClipboardEvent) => void;
   onKeyDown: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
   onScroll?: () => void;
@@ -31,14 +32,20 @@ export function MarkdownEditorTextarea({
   onDragOver,
   onDrop,
 }: MarkdownEditorTextareaProps) {
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (editorMode === "split" || !textarea) return;
+    textarea.style.height = "auto";
+    textarea.style.height = `${textarea.scrollHeight}px`;
+  }, [content, editorMode, textareaRef]);
+
   return (
     <div className="relative">
       <textarea
         ref={textareaRef}
-        name="blogPost"
         required={editorMode === "write"}
         value={content}
-        onChange={onChange}
+        onChange={(e) => onChange(e.target.value)}
         onPaste={onPaste}
         onKeyDown={onKeyDown}
         onScroll={onScroll}

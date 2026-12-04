@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { cursorListInput } from "./cursor";
 
 export const workExperienceCreateInput = z.object({
   title: z.string().min(1),
@@ -15,9 +14,3 @@ export const workExperienceUpdateInput = workExperienceCreateInput
   .extend({
     id: z.string().uuid(),
   });
-
-export const workExperienceIdInput = z.object({
-  id: z.string().uuid(),
-});
-
-export const workExperienceAdminListInput = cursorListInput;

@@ -1,19 +1,10 @@
 import { eq } from "drizzle-orm";
 import { db, siteConfig } from "@/lib/db";
-import {
-  defaultAboutContent,
-  type AboutContent,
-} from "@/lib/content/aboutContent";
+import { defaultAboutContent } from "@/lib/content/aboutContent";
 import { DEFAULT_PROFILE_IMAGE } from "@/lib/constants/site";
 import { siteConfigUpdateInput } from "@/lib/schemas/siteConfig";
 import { createTRPCRouter, protectedProcedure } from "../init";
 import { revalidateContent } from "../revalidate";
-
-function hasAboutSections(
-  sections: AboutContent | null | undefined,
-): sections is AboutContent {
-  return Array.isArray(sections) && sections.length > 0;
-}
 
 async function getOrCreateSiteConfig() {
   const [config] = await db.select().from(siteConfig).limit(1);
@@ -28,7 +19,7 @@ async function getOrCreateSiteConfig() {
     return created;
   }
 
-  if (!hasAboutSections(config.aboutSections)) {
+  if (!config.aboutSections?.length) {
     const [seeded] = await db
       .update(siteConfig)
       .set({ aboutSections: defaultAboutContent, updatedAt: new Date() })

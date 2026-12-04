@@ -1,16 +1,17 @@
 import { and, desc, eq, ne } from "drizzle-orm";
-import { del } from "@/lib/storage/r2";
-import { isPublicObjectUrl } from "@/lib/utils/blobUrls";
 import { db, workExperiences } from "@/lib/db";
+import { queryAll } from "@/lib/db/paginate";
+import { reorderRows } from "@/lib/db/reorder";
+import { deleteInBackground } from "@/lib/storage/r2";
+import { isPublicObjectUrl } from "@/lib/storage/urls";
+import { cursorListInput } from "@/lib/schemas/cursor";
+import { idInput } from "@/lib/schemas/id";
+import { reorderInput } from "@/lib/schemas/reorder";
 import {
-  workExperienceAdminListInput,
   workExperienceCreateInput,
-  workExperienceIdInput,
   workExperienceUpdateInput,
 } from "@/lib/schemas/workExperience";
-import { reorderInput } from "@/lib/schemas/reorder";
 import { createTRPCRouter, protectedProcedure } from "../init";
-import { querySortedPage, resolveSortDir } from "../listQuery";
 import { revalidateContent } from "../revalidate";
 import { notFound } from "../notFound";
 
@@ -20,41 +21,26 @@ const SORT_COLUMNS = {
   order: workExperiences.order,
   createdAt: workExperiences.createdAt,
   updatedAt: workExperiences.updatedAt,
-} as const;
+};
 
 export const workExperienceRouter = createTRPCRouter({
-  adminList: protectedProcedure
-    .input(workExperienceAdminListInput)
-    .query(async ({ input }) => {
-      const sortKey =
-        input.sortBy && input.sortBy in SORT_COLUMNS
-          ? (input.sortBy as keyof typeof SORT_COLUMNS)
-          : "order";
-      return querySortedPage({
-        table: workExperiences,
-        sortCol: SORT_COLUMNS[sortKey],
-        sortKey,
-        dir: resolveSortDir(
-          input.sortBy,
-          input.sortOrder,
-          sortKey === "order" ? "asc" : "desc",
-        ),
-        cursor: input.cursor,
-        limit: input.limit,
-        paginate: false,
-      });
+  adminList: protectedProcedure.input(cursorListInput).query(({ input }) =>
+    queryAll({
+      table: workExperiences,
+      columns: SORT_COLUMNS,
+      defaultSort: { key: "order", dir: "asc" },
+      input,
     }),
+  ),
 
-  getById: protectedProcedure
-    .input(workExperienceIdInput)
-    .query(async ({ input }) => {
-      const [item] = await db
-        .select()
-        .from(workExperiences)
-        .where(eq(workExperiences.id, input.id));
-      if (!item) notFound("Work experience");
-      return item;
-    }),
+  getById: protectedProcedure.input(idInput).query(async ({ input }) => {
+    const [item] = await db
+      .select()
+      .from(workExperiences)
+      .where(eq(workExperiences.id, input.id));
+    if (!item) notFound("Work experience");
+    return item;
+  }),
 
   create: protectedProcedure
     .input(workExperienceCreateInput)
@@ -90,52 +76,37 @@ export const workExperienceRouter = createTRPCRouter({
       return item;
     }),
 
-  delete: protectedProcedure
-    .input(workExperienceIdInput)
-    .mutation(async ({ input }) => {
-      const [experience] = await db
-        .select()
-        .from(workExperiences)
-        .where(eq(workExperiences.id, input.id));
-      if (!experience) notFound("Work experience");
+  delete: protectedProcedure.input(idInput).mutation(async ({ input }) => {
+    const [experience] = await db
+      .select()
+      .from(workExperiences)
+      .where(eq(workExperiences.id, input.id));
+    if (!experience) notFound("Work experience");
 
-      const imageUrl = experience.imageSrc;
-      let shouldDeleteBlob = false;
-      if (imageUrl && isPublicObjectUrl(imageUrl)) {
-        const [otherUsage] = await db
-          .select({ id: workExperiences.id })
-          .from(workExperiences)
-          .where(
-            and(
-              eq(workExperiences.imageSrc, imageUrl),
-              ne(workExperiences.id, input.id),
-            ),
-          )
-          .limit(1);
-        shouldDeleteBlob = !otherUsage;
-      }
+    const imageUrl = experience.imageSrc;
+    const [otherUsage] = await db
+      .select({ id: workExperiences.id })
+      .from(workExperiences)
+      .where(
+        and(
+          eq(workExperiences.imageSrc, imageUrl),
+          ne(workExperiences.id, input.id),
+        ),
+      )
+      .limit(1);
 
-      await db.delete(workExperiences).where(eq(workExperiences.id, input.id));
-      if (shouldDeleteBlob) {
-        del([imageUrl]).catch((err) =>
-          console.error("Failed to delete blob:", err),
-        );
-      }
-      revalidateContent();
-      return { ok: true };
-    }),
+    await db.delete(workExperiences).where(eq(workExperiences.id, input.id));
+    if (!otherUsage && isPublicObjectUrl(imageUrl)) {
+      deleteInBackground([imageUrl]);
+    }
+    revalidateContent();
+    return { ok: true };
+  }),
 
   reorder: protectedProcedure
     .input(reorderInput)
     .mutation(async ({ input }) => {
-      await Promise.all(
-        input.items.map((item) =>
-          db
-            .update(workExperiences)
-            .set({ order: item.order, updatedAt: new Date() })
-            .where(eq(workExperiences.id, item.id)),
-        ),
-      );
+      await reorderRows(workExperiences, input.items);
       revalidateContent();
       return { ok: true };
     }),

@@ -1,62 +1,39 @@
 import { toast, type ExternalToast } from "sonner";
 
-type SiteToastOptions = ExternalToast & {
-  label?: string;
-  playful?: boolean;
-};
-
-const EDITORIAL_CLASS = "site-toast--editorial";
+type SiteToastOptions = ExternalToast & { label?: string };
 
 function editorialToast(
-  message: string,
-  variant: "default" | "success" | "error",
-  options?: SiteToastOptions,
+  show: typeof toast.success,
+  defaults: SiteToastOptions,
+  extraClass: string,
 ) {
-  const label =
-    options?.label ??
-    (variant === "success"
-      ? "Saved"
-      : variant === "error"
-        ? "Failed"
-        : "Notice");
-
-  const className = [
-    EDITORIAL_CLASS,
-    options?.playful ? "site-toast--playful" : "",
-    options?.className,
-  ]
-    .filter(Boolean)
-    .join(" ");
-
-  const data: ExternalToast = {
-    ...options,
-    description: message,
-    className,
-    duration: options?.duration ?? (variant === "error" ? 4500 : 3000),
+  return (message: string, options?: SiteToastOptions) => {
+    const { label, className, ...rest } = { ...defaults, ...options };
+    return show(label, {
+      ...rest,
+      description: message,
+      className: ["site-toast--editorial", extraClass, className]
+        .filter(Boolean)
+        .join(" "),
+    });
   };
-
-  if (variant === "success") return toast.success(label, data);
-  if (variant === "error") return toast.error(label, data);
-  return toast(label, data);
 }
 
 export const siteToast = {
-  message: (message: string, options?: SiteToastOptions) =>
-    editorialToast(message, "default", options),
-
-  success: (message: string, options?: SiteToastOptions) =>
-    editorialToast(message, "success", { label: "Saved", ...options }),
-
-  error: (message: string, options?: SiteToastOptions) =>
-    editorialToast(message, "error", { label: "Failed", ...options }),
-
-  playful: (message: string, options?: SiteToastOptions) =>
-    editorialToast(message, "default", {
-      playful: true,
-      label: options?.label ?? "Notice",
-      ...options,
-    }),
-
-  copied: (message: string, options?: SiteToastOptions) =>
-    editorialToast(message, "success", { label: "Copied", ...options }),
+  success: editorialToast(
+    toast.success,
+    { label: "Saved", duration: 3000 },
+    "",
+  ),
+  error: editorialToast(toast.error, { label: "Failed", duration: 4500 }, ""),
+  playful: editorialToast(
+    toast,
+    { label: "Notice", duration: 3000 },
+    "site-toast--playful",
+  ),
+  copied: editorialToast(
+    toast.success,
+    { label: "Copied", duration: 3000 },
+    "",
+  ),
 };

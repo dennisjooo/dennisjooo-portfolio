@@ -1,5 +1,5 @@
-import { eq, or, and, lte, type SQL } from "drizzle-orm";
-import { sql } from "drizzle-orm";
+import { and, eq, like, lte, not, or, sql, type SQL } from "drizzle-orm";
+import { PREVIEW_SLUG_SUFFIX } from "@/lib/utils/blogPreview";
 import { blogs } from "./schema";
 
 export function visibleBlogsFilter(): SQL {
@@ -7,4 +7,9 @@ export function visibleBlogsFilter(): SQL {
     eq(blogs.status, "published"),
     and(eq(blogs.status, "scheduled"), lte(blogs.publishAt, sql`now()`)),
   )!;
+}
+
+/** Leaves out the throwaway rows the editor creates for previews. */
+export function notPreviewFilter(): SQL {
+  return not(like(blogs.slug, `%${PREVIEW_SLUG_SUFFIX}`));
 }

@@ -1,25 +1,13 @@
 "use client";
 
-import { createAdminListPage } from "@/components/admin/factories";
-import { createContactColumns } from "@/components/admin/columns";
-import { deleteDialogDescription } from "@/components/admin/shared/deleteDialogDescription";
+import { createContactColumns } from "@/components/admin/columns/contactColumns";
+import { createAdminListPage } from "@/components/admin/factories/createAdminListPage";
 
 export default createAdminListPage({
   entity: "contacts",
-  enableReorder: true,
-  disablePagination: true,
-  itemName: "contact",
-  deleteSuccessMessage: "Contact deleted successfully",
-  header: {
-    title: "Contacts",
-    titleAccent: "& Socials",
-    subtitle: "Manage your contact links and social profiles",
-    actionHref: "/admin/contacts/new",
-    actionLabel: "Add New",
-  },
-  deleteDialog: {
-    title: "Delete Contact",
-    description: deleteDialogDescription("contact"),
-  },
+  title: "Contacts",
+  titleAccent: "& Socials",
+  subtitle: "Manage your contact links and social profiles",
+  actionLabel: "Add New",
   createColumns: createContactColumns,
 });

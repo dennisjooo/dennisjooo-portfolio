@@ -2,14 +2,13 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { ConfirmDialog } from "@/components/admin/shared/ConfirmDialog";
-import { useRefreshShots } from "@/components/shot-admin/use-refresh-shots";
+import { useRefreshAdmin } from "@/components/admin/hooks/useRefreshAdmin";
 import { SHOT_COPY } from "@/components/shots/shot-copy";
 import { useTRPC } from "@/lib/trpc/client";
 import { siteToast } from "@/lib/ui/siteToast";
 
 export type ShotRemoval = "hide" | "delete";
 
-/** Confirms hiding a shot or deleting it for good. */
 export function ShotConfirmDialog({
   shotId,
   removal,
@@ -22,7 +21,7 @@ export function ShotConfirmDialog({
   onDone?: () => void;
 }) {
   const trpc = useTRPC();
-  const refresh = useRefreshShots();
+  const refresh = useRefreshAdmin("shots");
   const callbacks = {
     onSuccess: async () => {
       onClose();

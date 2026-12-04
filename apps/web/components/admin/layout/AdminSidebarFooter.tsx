@@ -1,5 +1,6 @@
 "use client";
 
+import { sidebarLabelClass, sidebarRowClass } from "./sidebarRow";
 import Link from "next/link";
 import {
   PowerIcon,
@@ -25,42 +26,27 @@ export function AdminSidebarFooter({
 
       <SignOutButton>
         <button
-          className={`flex w-full items-center rounded py-2 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive ${
-            isCollapsed ? "justify-center px-0" : "gap-3 pr-3 pl-[10px]"
-          }`}
+          className={sidebarRowClass(
+            isCollapsed,
+            "hover:bg-destructive/10 hover:text-destructive",
+          )}
         >
           <PowerIcon className="h-4 w-4 shrink-0" />
-          <span
-            className={`font-mono text-xs whitespace-nowrap transition-colors duration-200 ${
-              isCollapsed ? "w-0 overflow-hidden opacity-0" : "opacity-100"
-            }`}
-          >
-            Sign Out
-          </span>
+          <span className={sidebarLabelClass(isCollapsed)}>Sign Out</span>
         </button>
       </SignOutButton>
 
       <Link
         href="/"
-        className={`flex w-full items-center rounded py-2 text-muted-foreground transition-colors hover:text-foreground ${
-          isCollapsed ? "justify-center px-0" : "gap-3 pr-3 pl-[10px]"
-        }`}
+        className={sidebarRowClass(isCollapsed, "hover:text-foreground")}
       >
         <ArrowTopRightOnSquareIcon className="h-4 w-4 shrink-0" />
-        <span
-          className={`font-mono text-xs whitespace-nowrap transition-colors duration-200 ${
-            isCollapsed ? "w-0 overflow-hidden opacity-0" : "opacity-100"
-          }`}
-        >
-          Exit to Site
-        </span>
+        <span className={sidebarLabelClass(isCollapsed)}>Exit to Site</span>
       </Link>
 
       <button
         onClick={onToggle}
-        className={`flex w-full items-center rounded py-1.5 text-muted-foreground transition-colors hover:text-foreground ${
-          isCollapsed ? "justify-center px-0" : "gap-3 pr-3 pl-[10px]"
-        }`}
+        className={sidebarRowClass(isCollapsed, "py-1.5 hover:text-foreground")}
         aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
       >
         {isCollapsed ? (

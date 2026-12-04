@@ -5,7 +5,9 @@ import {
   clearPendingSectionScroll,
   resolveSectionScrollTarget,
   scrollToSectionWhenReady,
+  scrollToTop,
 } from "@/lib/utils/scrollHelpers";
+import { whenIdle } from "@/lib/utils/whenIdle";
 
 function setHomeVisibility(isVisible: boolean) {
   const visibility = isVisible ? "visible" : "hidden";
@@ -22,21 +24,7 @@ export function HomeEffects() {
     const isHashNav = sectionId !== "" && sectionId !== "home";
 
     if (!isHashNav) {
-      if (sectionId === "home" || window.location.hash === "#home") {
-        if (window.portfolioLenis) {
-          window.portfolioLenis.stop();
-        }
-        window.scrollTo(0, 0);
-        requestAnimationFrame(() => {
-          window.scrollTo(0, 0);
-          if (window.portfolioLenis) {
-            window.portfolioLenis.scrollTo(0, { immediate: true });
-            requestAnimationFrame(() => {
-              window.portfolioLenis?.start();
-            });
-          }
-        });
-      }
+      if (sectionId === "home") scrollToTop(true);
       clearPendingSectionScroll();
       setHomeVisibility(true);
       return;
@@ -56,14 +44,6 @@ export function HomeEffects() {
   }, []);
 
   useEffect(() => {
-    const win = window as Window & {
-      requestIdleCallback?: (
-        callback: IdleRequestCallback,
-        options?: IdleRequestOptions,
-      ) => number;
-      cancelIdleCallback?: (handle: number) => void;
-    };
-
     const heroElement =
       document.getElementById("home-hero-foreground") ??
       document.getElementById("home-hero");
@@ -76,11 +56,13 @@ export function HomeEffects() {
     ).matches;
     if (isMobile || prefersReducedMotion) return;
 
+    let disposed = false;
     let dispose: (() => void) | undefined;
     const initAnimations = async () => {
       const { gsap } = await import("@/lib/motion/gsapBootstrap").then((m) =>
         m.loadGsapWithScrollTrigger(),
       );
+      if (disposed) return;
 
       const tween = gsap.to(heroElement, {
         scale: 0.98,
@@ -100,24 +82,13 @@ export function HomeEffects() {
       };
     };
 
-    if (typeof win.requestIdleCallback === "function") {
-      const id = win.requestIdleCallback(
-        () => {
-          initAnimations();
-        },
-        { timeout: 2000 },
-      );
-      return () => {
-        win.cancelIdleCallback?.(id);
-        dispose?.();
-      };
-    }
-
-    const timer = setTimeout(() => {
-      initAnimations();
-    }, 1000);
+    const cancel = whenIdle(() => void initAnimations(), {
+      deadlineMs: 2000,
+      fallbackMs: 1000,
+    });
     return () => {
-      clearTimeout(timer);
+      disposed = true;
+      cancel();
       dispose?.();
     };
   }, []);

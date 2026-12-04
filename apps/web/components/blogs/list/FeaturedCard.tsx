@@ -1,44 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import {
-  m,
-  featuredCardVariants,
-  useMotionSafeProps,
-} from "@/components/motion";
+import { m, useMotionSafeProps, viewportSettings } from "@/components/motion";
 import { cn } from "@/lib/utils";
-import { TileImage, TileMeta } from "@/components/shared/list/ContentCard";
+import { TileImage, TileMeta } from "./ContentCard";
+import { formatPostNumber, type PostCard } from "./postCard";
 import { getBlogTypeLabel } from "@/lib/utils/projectFormatting";
 
-interface FeaturedCardProps {
-  title: string;
-  description: string;
-  date: string;
-  imageUrl?: string;
-  slug: string;
-  type?: "project" | "blog";
-  readTime?: string;
-  displayIndex?: number;
+export const FeaturedCard = ({
+  post,
+  priority = false,
+  wide = false,
+}: {
+  post: PostCard;
   priority?: boolean;
   wide?: boolean;
-}
-
-export const FeaturedCard = ({
-  title,
-  description,
-  date,
-  imageUrl,
-  slug,
-  type,
-  readTime,
-  displayIndex,
-  priority = true,
-  wide = false,
-}: FeaturedCardProps) => {
+}) => {
+  const { title, description, date, imageUrl, slug, type, readTime } = post;
   const heroMotion = useMotionSafeProps({
-    initial: featuredCardVariants.initial,
-    whileInView: featuredCardVariants.whileInView,
-    viewport: { once: true, margin: "-50px" },
+    initial: { opacity: 0 },
+    whileInView: { opacity: 1 },
+    viewport: viewportSettings.once,
     transition: { duration: 0.4, ease: [0.25, 0.1, 0.25, 1] },
   });
 
@@ -75,10 +57,8 @@ export const FeaturedCard = ({
         >
           <TileMeta
             parts={[
-              displayIndex !== undefined
-                ? String(displayIndex).padStart(2, "0")
-                : undefined,
-              type && getBlogTypeLabel(type),
+              formatPostNumber(1),
+              getBlogTypeLabel(type),
               date,
               readTime,
             ]}

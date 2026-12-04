@@ -16,7 +16,6 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 const HOURS = range(24);
 const MINUTES = range(60);
 
-/** Vertical scroll-snap wheel; the row centered under the highlight is the value. */
 function Wheel({
   label,
   options,

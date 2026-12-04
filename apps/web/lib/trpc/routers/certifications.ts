@@ -1,18 +1,26 @@
 import { eq } from "drizzle-orm";
 import { db, certifications } from "@/lib/db";
+import { queryPage } from "@/lib/db/paginate";
 import { getCertifications } from "@/lib/data/certifications";
-import { deleteCertificationBlobs } from "@/lib/utils/certificationBlobs";
+import { deleteInBackground, list } from "@/lib/storage/r2";
+import { CERTIFICATIONS_FOLDER } from "@/lib/storage/paths";
+import { isPublicObjectUrl } from "@/lib/storage/urls";
 import {
-  certificationAdminListInput,
   certificationCreateInput,
-  certificationIdInput,
   certificationUpdateInput,
 } from "@/lib/schemas/certification";
 import { cursorListInput } from "@/lib/schemas/cursor";
+import { idInput } from "@/lib/schemas/id";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "../init";
-import { querySortedPage, resolveSortDir } from "../listQuery";
 import { revalidateContent } from "../revalidate";
 import { notFound } from "../notFound";
+
+async function certificationObjectUrls(id: string, link: string) {
+  const { blobs } = await list({ prefix: `${CERTIFICATIONS_FOLDER}/${id}/` });
+  const urls = new Set(blobs.map((blob) => blob.url));
+  if (isPublicObjectUrl(link)) urls.add(link);
+  return [...urls];
+}
 
 const SORT_COLUMNS = {
   title: certifications.title,
@@ -20,41 +28,32 @@ const SORT_COLUMNS = {
   date: certifications.date,
   createdAt: certifications.createdAt,
   updatedAt: certifications.updatedAt,
-} as const;
+};
 
 export const certificationsRouter = createTRPCRouter({
-  list: publicProcedure.input(cursorListInput).query(async ({ input }) => {
-    const result = await getCertifications(input.cursor ?? null, input.limit);
-    return { items: result.data, pagination: result.pagination };
+  list: publicProcedure
+    .input(cursorListInput)
+    .query(({ input }) => getCertifications(input.cursor ?? null, input.limit)),
+
+  adminList: protectedProcedure.input(cursorListInput).query(({ input }) =>
+    queryPage({
+      table: certifications,
+      columns: SORT_COLUMNS,
+      defaultSort: { key: "date", dir: "desc" },
+      input,
+      cursor: input.cursor,
+      limit: input.limit,
+    }),
+  ),
+
+  getById: protectedProcedure.input(idInput).query(async ({ input }) => {
+    const [item] = await db
+      .select()
+      .from(certifications)
+      .where(eq(certifications.id, input.id));
+    if (!item) notFound("Certification");
+    return item;
   }),
-
-  adminList: protectedProcedure
-    .input(certificationAdminListInput)
-    .query(async ({ input }) => {
-      const sortKey =
-        input.sortBy && input.sortBy in SORT_COLUMNS
-          ? (input.sortBy as keyof typeof SORT_COLUMNS)
-          : "date";
-      return querySortedPage({
-        table: certifications,
-        sortCol: SORT_COLUMNS[sortKey],
-        sortKey,
-        dir: resolveSortDir(input.sortBy, input.sortOrder, "desc"),
-        cursor: input.cursor,
-        limit: input.limit,
-      });
-    }),
-
-  getById: protectedProcedure
-    .input(certificationIdInput)
-    .query(async ({ input }) => {
-      const [item] = await db
-        .select()
-        .from(certifications)
-        .where(eq(certifications.id, input.id));
-      if (!item) notFound("Certification");
-      return item;
-    }),
 
   create: protectedProcedure
     .input(certificationCreateInput)
@@ -78,19 +77,21 @@ export const certificationsRouter = createTRPCRouter({
       return item;
     }),
 
-  delete: protectedProcedure
-    .input(certificationIdInput)
-    .mutation(async ({ input }) => {
-      const [item] = await db
-        .select()
-        .from(certifications)
-        .where(eq(certifications.id, input.id));
-      if (!item) notFound("Certification");
-      await db.delete(certifications).where(eq(certifications.id, input.id));
-      deleteCertificationBlobs(input.id, item.link).catch((err) =>
-        console.error("Failed to delete certification blobs:", err),
-      );
-      revalidateContent();
-      return { ok: true };
-    }),
+  delete: protectedProcedure.input(idInput).mutation(async ({ input }) => {
+    const [item] = await db
+      .select()
+      .from(certifications)
+      .where(eq(certifications.id, input.id));
+    if (!item) notFound("Certification");
+    await db.delete(certifications).where(eq(certifications.id, input.id));
+    // Listing is part of the cleanup, so it must not fail the delete either.
+    deleteInBackground(
+      await certificationObjectUrls(input.id, item.link).catch((err) => {
+        console.error("Failed to list certification objects:", err);
+        return [];
+      }),
+    );
+    revalidateContent();
+    return { ok: true };
+  }),
 });

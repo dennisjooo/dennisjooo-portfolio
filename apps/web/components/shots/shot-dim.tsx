@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 
-/** Darkens the sticky photo as the caption and story scroll over it. */
 export function ShotDim() {
   const ref = useRef<HTMLDivElement>(null);
 

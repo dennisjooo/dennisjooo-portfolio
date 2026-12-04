@@ -7,49 +7,26 @@ import {
   scrollToTopWithRefresh,
 } from "@/lib/utils/scrollHelpers";
 
-/** Resets scroll position on route change (not a floating button — see BackToTop). */
 export const ScrollToTop = () => {
   const pathname = usePathname();
-  const prevPathname = useRef<string | null>(null);
-  const hasInitialized = useRef(false);
+  const previous = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!hasInitialized.current) {
-      hasInitialized.current = true;
+    const isFirstLoad = previous.current === null;
+    const changed = previous.current !== pathname;
+    previous.current = pathname;
+    if (!changed) return;
 
+    const reset = () => {
       if (isSectionNavigationPending()) return;
+      if (isFirstLoad) window.scrollTo(0, 0);
+      else scrollToTopWithRefresh();
+    };
 
-      window.scrollTo(0, 0);
-
-      const timeoutId = setTimeout(() => {
-        if (!isSectionNavigationPending()) {
-          window.scrollTo(0, 0);
-        }
-      }, 100);
-
-      return () => {
-        clearTimeout(timeoutId);
-      };
-    }
-  }, []);
-
-  useEffect(() => {
-    if (prevPathname.current !== null && prevPathname.current !== pathname) {
-      if (!isSectionNavigationPending()) {
-        scrollToTopWithRefresh();
-
-        const timeoutId = setTimeout(() => {
-          if (!isSectionNavigationPending()) {
-            scrollToTopWithRefresh();
-          }
-        }, 100);
-
-        return () => {
-          clearTimeout(timeoutId);
-        };
-      }
-    }
-    prevPathname.current = pathname;
+    reset();
+    // Again once the new page has laid out.
+    const timer = setTimeout(reset, 100);
+    return () => clearTimeout(timer);
   }, [pathname]);
 
   return null;

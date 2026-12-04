@@ -10,7 +10,6 @@ export type ShotIndexEntry = {
   takenAt: string;
 };
 
-/** Public shots, newest first, for search, the sitemap and llms.txt. */
 export async function fetchShotIndex(
   db: NeonHttpDatabase<typeof schema>,
 ): Promise<ShotIndexEntry[]> {

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PlusIcon } from "@heroicons/react/24/outline";
-import { useUnsavedChanges } from "@/components/admin/hooks";
+import { useUnsavedChanges } from "@/components/admin/hooks/unsavedChanges";
 
 interface AdminPageHeaderProps {
   title: string;
@@ -14,7 +14,6 @@ interface AdminPageHeaderProps {
   actionLabel?: string;
   actions?: ReactNode;
   showBack?: boolean;
-  backLabel?: string;
 }
 
 export function AdminPageHeader({
@@ -25,7 +24,6 @@ export function AdminPageHeader({
   actionLabel = "Add New",
   actions,
   showBack = false,
-  backLabel = "← Back",
 }: AdminPageHeaderProps) {
   const router = useRouter();
   const { requestNavigation } = useUnsavedChanges();
@@ -62,7 +60,7 @@ export function AdminPageHeader({
               className="font-mono text-xs text-muted-foreground transition-colors hover:text-accent"
               aria-label="Go back"
             >
-              {backLabel}
+              ← Back
             </button>
             {headerContent}
           </div>

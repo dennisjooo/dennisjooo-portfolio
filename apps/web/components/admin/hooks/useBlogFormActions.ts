@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import type { Blog } from "@/lib/db/schema";
 import { siteToast } from "@/lib/ui/siteToast";
 import {
   type PendingImage,
   processBlogContent,
   deleteOrphanedImages,
-} from "@/lib/admin/blogContentProcessing";
+} from "@/components/admin/editors/blogImages";
 import { useTRPCClient } from "@/lib/trpc/client";
 
 interface UseBlogFormActionsOptions {
@@ -15,8 +15,6 @@ interface UseBlogFormActionsOptions {
   pendingImages: PendingImage[];
   initialData?: Blog;
   onSubmit: (data: Partial<Blog>) => Promise<void>;
-  setLoading: (loading: boolean) => void;
-  setPreviewing: (previewing: boolean) => void;
 }
 
 export function useBlogFormActions({
@@ -24,9 +22,9 @@ export function useBlogFormActions({
   pendingImages,
   initialData,
   onSubmit,
-  setLoading,
-  setPreviewing,
 }: UseBlogFormActionsOptions) {
+  const [loading, setLoading] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
   const trpcClient = useTRPCClient();
   const handlePreview = useCallback(async () => {
     if (!formData.title) {
@@ -58,7 +56,7 @@ export function useBlogFormActions({
     } finally {
       setPreviewing(false);
     }
-  }, [formData, pendingImages, setPreviewing, trpcClient]);
+  }, [formData, pendingImages, trpcClient]);
 
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
@@ -66,11 +64,30 @@ export function useBlogFormActions({
       setLoading(true);
 
       try {
-        const finalContent = await processBlogContent(
-          formData.blogPost || "",
-          pendingImages,
-          { title: formData.title, slug: formData.slug ?? undefined },
-        );
+        let finalContent: string;
+        try {
+          finalContent = await processBlogContent(
+            formData.blogPost || "",
+            pendingImages,
+            { title: formData.title, slug: formData.slug ?? undefined },
+          );
+        } catch (error) {
+          console.error(error);
+          siteToast.error("Failed to upload images");
+          return;
+        }
+
+        const submitData = { ...formData, blogPost: finalContent };
+        if (submitData.status !== "scheduled") {
+          submitData.publishAt = null;
+        }
+        try {
+          await onSubmit(submitData);
+        } catch (error) {
+          // The page already told the user.
+          console.error(error);
+          return;
+        }
 
         if (initialData) {
           await deleteOrphanedImages(
@@ -78,23 +95,14 @@ export function useBlogFormActions({
             initialData.imageUrl,
             finalContent,
             formData.imageUrl,
-          );
+          ).catch((error) => console.error("Image cleanup failed:", error));
         }
-
-        const submitData = { ...formData, blogPost: finalContent };
-        if (submitData.status !== "scheduled") {
-          submitData.publishAt = null;
-        }
-        await onSubmit(submitData);
-      } catch (error) {
-        console.error(error);
-        siteToast.error("Failed to save blog post");
       } finally {
         setLoading(false);
       }
     },
-    [formData, pendingImages, initialData, onSubmit, setLoading],
+    [formData, pendingImages, initialData, onSubmit],
   );
 
-  return { handlePreview, handleSubmit };
+  return { loading, previewing, handlePreview, handleSubmit };
 }

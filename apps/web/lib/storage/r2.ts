@@ -6,41 +6,26 @@ import {
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
+import { after } from "next/server";
+import { getEnv } from "@/config/env";
+import { isLegacyBlobUrl, isUrlOnOrigin } from "@/lib/storage/urls";
 
 export type StoredObject = {
   url: string;
   pathname: string;
 };
 
-type R2Config = {
-  accountId: string;
-  accessKeyId: string;
-  secretAccessKey: string;
-  bucket: string;
-  publicOrigin: string;
-};
-
 let client: S3Client | null = null;
-let cachedConfig: R2Config | null = null;
 
-function requiredEnv(name: string): string {
-  const value = process.env[name]?.trim();
-  if (!value) {
-    throw new Error(`${name} is not configured`);
-  }
-  return value;
-}
-
-export function r2Config(): R2Config {
-  if (cachedConfig) return cachedConfig;
-  cachedConfig = {
-    accountId: requiredEnv("R2_ACCOUNT_ID"),
-    accessKeyId: requiredEnv("R2_ACCESS_KEY_ID"),
-    secretAccessKey: requiredEnv("R2_SECRET_ACCESS_KEY"),
-    bucket: requiredEnv("R2_BUCKET"),
-    publicOrigin: requiredEnv("R2_PUBLIC_ORIGIN").replace(/\/$/, ""),
+export function r2Config() {
+  const env = getEnv();
+  return {
+    accountId: env.R2_ACCOUNT_ID,
+    accessKeyId: env.R2_ACCESS_KEY_ID,
+    secretAccessKey: env.R2_SECRET_ACCESS_KEY,
+    bucket: env.R2_BUCKET,
+    publicOrigin: env.R2_PUBLIC_ORIGIN,
   };
-  return cachedConfig;
 }
 
 function r2Client(): S3Client {
@@ -65,7 +50,12 @@ export function publicObjectUrl(pathname: string): string {
   return `${r2Config().publicOrigin}/${encoded}`;
 }
 
-export function objectKeyFromUrl(url: string): string | null {
+/** Only our own objects, so a foreign URL with the same path cannot delete ours. */
+function isOwnUrl(url: string): boolean {
+  return isUrlOnOrigin(url, r2Config().publicOrigin) || isLegacyBlobUrl(url);
+}
+
+function objectKeyFromUrl(url: string): string | null {
   try {
     const parsed = new URL(url);
     const key = decodeURIComponent(parsed.pathname.replace(/^\//, ""));
@@ -101,6 +91,7 @@ export async function put(
 
 export async function del(urls: string | string[]): Promise<void> {
   const keys = (Array.isArray(urls) ? urls : [urls])
+    .filter(isOwnUrl)
     .map((url) => objectKeyFromUrl(url))
     .filter((key): key is string => Boolean(key));
   if (keys.length === 0) return;
@@ -153,17 +144,8 @@ export async function copy(
   const sourceKey = objectKeyFromUrl(sourceUrl);
   const destKey = destinationPath.replace(/^\//, "");
   const { bucket, publicOrigin } = r2Config();
-  const sameBucket =
-    sourceKey &&
-    (() => {
-      try {
-        return new URL(sourceUrl).origin === publicOrigin;
-      } catch {
-        return false;
-      }
-    })();
 
-  if (sameBucket && sourceKey) {
+  if (sourceKey && isUrlOnOrigin(sourceUrl, publicOrigin)) {
     await r2Client().send(
       new CopyObjectCommand({
         Bucket: bucket,
@@ -183,6 +165,14 @@ export async function copy(
   return put(destKey, Buffer.from(await upstream.arrayBuffer()), {
     contentType,
   });
+}
+
+/** Cleanup after a database write. A failure leaves an orphan, never a failed request. */
+export function deleteInBackground(urls: string[]): void {
+  if (urls.length === 0) return;
+  after(() =>
+    del(urls).catch((err) => console.error("Failed to delete objects:", err)),
+  );
 }
 
 export async function pingR2(): Promise<void> {

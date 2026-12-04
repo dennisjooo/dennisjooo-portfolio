@@ -1,3 +1,4 @@
+import { ADMIN_ENTITIES } from "@/components/admin/hooks/adminEntities";
 import type { Column } from "@/components/admin/layout/adminTableTypes";
 import type { Certification } from "@/lib/db/schema";
 import { createActionsColumn } from "./createActionsColumn";
@@ -22,6 +23,9 @@ export function createCertificationColumns(
       sortable: true,
     },
     createMonoBadgeColumn<Certification>("date", "Year"),
-    createActionsColumn<Certification>("/admin/certifications", handleDelete),
+    createActionsColumn<Certification>(
+      ADMIN_ENTITIES.certifications.path,
+      handleDelete,
+    ),
   ];
 }

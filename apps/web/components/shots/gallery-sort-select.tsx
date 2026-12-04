@@ -40,7 +40,6 @@ function useGallerySort() {
   };
 }
 
-/** Header menu, for screens without room for the side rail. */
 export function GallerySortSelect() {
   const { value, select } = useGallerySort();
 
@@ -79,7 +78,6 @@ export function GallerySortSelect() {
   );
 }
 
-/** Right-edge rail in the style of the blog's table of contents. */
 export function GallerySortRail() {
   const { value, select } = useGallerySort();
 

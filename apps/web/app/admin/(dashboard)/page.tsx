@@ -4,14 +4,12 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { useUser } from "@clerk/nextjs";
 import { useQuery } from "@tanstack/react-query";
-import {
-  DashboardHeader,
-  NavigationCards,
-  SystemAnalytics,
-  RecentActivity,
-  ContentStats,
-} from "@/components/admin/dashboard";
-import { useStatusData } from "@/components/admin/hooks";
+import { ContentStats } from "@/components/admin/dashboard/ContentStats";
+import { DashboardHeader } from "@/components/admin/dashboard/DashboardHeader";
+import { NavigationCards } from "@/components/admin/dashboard/NavigationCards";
+import { RecentActivity } from "@/components/admin/dashboard/RecentActivity";
+import { SystemAnalytics } from "@/components/admin/dashboard/SystemAnalytics";
+import { useStatusData } from "@/components/admin/hooks/useStatusData";
 import { PlusIcon } from "@heroicons/react/24/outline";
 import { adminCreateActions } from "@/lib/constants/adminNav";
 import { useTRPC } from "@/lib/trpc/client";
@@ -54,7 +52,7 @@ export default function AdminDashboard() {
       <NavigationCards
         counts={{
           ...countsQuery.data,
-          ...(photos && { "/admin/shots": photos.live + photos.hidden }),
+          ...(photos && { shots: photos.live + photos.hidden }),
         }}
         countsLoading={countsQuery.isPending}
       />

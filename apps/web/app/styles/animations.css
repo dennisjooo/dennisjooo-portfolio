@@ -7,17 +7,6 @@
   }
 }
 
-@keyframes fade-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @keyframes fade-in-down {
   from {
     opacity: 0;
@@ -33,23 +22,9 @@
   animation: fade-in 0.7s ease-out both;
 }
 
-.animate-fade-in-up {
-  animation: fade-in-up 0.7s ease-out both;
-  will-change: transform, opacity;
-}
-
 .animate-fade-in-down {
   animation: fade-in-down 0.7s ease-out both;
   will-change: transform, opacity;
-}
-
-@keyframes page-transition-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
 }
 
 @keyframes hero-settle {
@@ -71,12 +46,7 @@
   animation-delay: 60ms;
 }
 
-.page-transition-enter {
-  animation: page-transition-in 0.3s ease-out both;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .page-transition-enter,
   .hero-settle,
   .hero-settle-delay {
     animation: none !important;
@@ -85,7 +55,6 @@
   }
 
   .animate-fade-in,
-  .animate-fade-in-up,
   .animate-fade-in-down {
     animation: none !important;
     opacity: 1 !important;
@@ -99,7 +68,6 @@
   }
 }
 
-/* Stacked About slides share one box; hide extras until GSAP owns opacity. */
 .about-slide:not(:first-child) .about-title,
 .about-slide:not(:first-child) .about-body {
   opacity: 0;

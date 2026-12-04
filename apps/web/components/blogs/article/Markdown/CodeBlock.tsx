@@ -3,7 +3,7 @@
 import { type ReactNode } from "react";
 import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
-import { CopyButton } from "@/components/shared/CopyButton";
+import { BlockFrame } from "./BlockFrame";
 
 import typescript from "react-syntax-highlighter/dist/esm/languages/prism/typescript";
 import javascript from "react-syntax-highlighter/dist/esm/languages/prism/javascript";
@@ -34,32 +34,31 @@ interface CodeProps {
 }
 
 export const CodeBlock = ({ children, className }: CodeProps) => {
-  const match = /language-(\w+)/.exec(className || "");
-  const language = match ? match[1] : "";
+  const language = codeLanguage(className);
   const codeString = String(children).replace(/\n$/, "");
 
   return (
-    <div className="not-prose my-6">
-      <div className="overflow-hidden rounded-sm border border-border bg-card">
-        <div className="flex items-center justify-between border-b border-border bg-muted/40 px-4 py-2">
-          <span className="font-mono text-xs text-muted-foreground">
-            {language || "code"}
-          </span>
-          <CopyButton text={codeString} title="Copy code" />
-        </div>
-        <div className="overflow-x-auto">
-          <SyntaxHighlighter
-            style={vscDarkPlus}
-            language={language || "text"}
-            PreTag="div"
-            className="m-0! bg-transparent! p-4! text-sm leading-relaxed"
-          >
-            {codeString}
-          </SyntaxHighlighter>
-        </div>
+    <BlockFrame
+      label={language || "code"}
+      copyText={codeString}
+      copyTitle="Copy code"
+    >
+      <div className="overflow-x-auto">
+        <SyntaxHighlighter
+          style={vscDarkPlus}
+          language={language || "text"}
+          PreTag="div"
+          className="m-0! bg-transparent! p-4! text-sm leading-relaxed"
+        >
+          {codeString}
+        </SyntaxHighlighter>
       </div>
-    </div>
+    </BlockFrame>
   );
 };
+
+export function codeLanguage(className?: string): string {
+  return /language-(\w+)/.exec(className || "")?.[1] ?? "";
+}
 
 export type { CodeProps };

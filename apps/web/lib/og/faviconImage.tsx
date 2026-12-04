@@ -1,8 +1,7 @@
+import { ImageResponse } from "next/og";
 import { SITE_MARK } from "@/lib/constants/site";
-import { serifFontFamily } from "@/lib/og/serifFont";
-
-const DISC = "#fafafa";
-const MARK = "#000000";
+import { OG_INK, OG_PAPER } from "@/lib/og/ogPalette";
+import { loadSerifFont, serifFontFamily } from "@/lib/og/serifFont";
 
 /** Keep the disc off the canvas edge so tab UIs do not clip it. */
 const DISC_INSET_RATIO = 0.12;
@@ -11,16 +10,16 @@ type FaviconImageProps = {
   canvasSize: number;
 };
 
-export function faviconDiscSize(canvasSize: number): number {
+function faviconDiscSize(canvasSize: number): number {
   const inset = Math.max(2, Math.round(canvasSize * DISC_INSET_RATIO));
   return canvasSize - inset * 2;
 }
 
-export function faviconFontSize(canvasSize: number): number {
+function faviconFontSize(canvasSize: number): number {
   return Math.round(faviconDiscSize(canvasSize) * 0.38);
 }
 
-export function FaviconImage({ canvasSize }: FaviconImageProps) {
+function FaviconImage({ canvasSize }: FaviconImageProps) {
   const discSize = faviconDiscSize(canvasSize);
   const fontSize = faviconFontSize(canvasSize);
   const opticalShift = Math.round(fontSize * 0.06);
@@ -43,8 +42,8 @@ export function FaviconImage({ canvasSize }: FaviconImageProps) {
           width: discSize,
           height: discSize,
           borderRadius: "50%",
-          backgroundColor: DISC,
-          color: MARK,
+          backgroundColor: OG_PAPER,
+          color: OG_INK,
           fontFamily: serifFontFamily,
           fontWeight: 400,
           fontSize,
@@ -57,4 +56,15 @@ export function FaviconImage({ canvasSize }: FaviconImageProps) {
       </div>
     </div>
   );
+}
+
+export async function renderFavicon(size: { width: number; height: number }) {
+  const serif = await loadSerifFont();
+
+  return new ImageResponse(<FaviconImage canvasSize={size.width} />, {
+    ...size,
+    fonts: [
+      { name: serifFontFamily, data: serif, style: "normal", weight: 400 },
+    ],
+  });
 }

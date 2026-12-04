@@ -8,10 +8,7 @@ import {
   CommandItem,
   CommandSeparator,
 } from "@/components/ui/command";
-import {
-  highlightSearchTerm,
-  type SearchOptions,
-} from "@/lib/command-palette/utils";
+import { splitOnMatches, type SearchOptions } from "../textSearch";
 
 interface SearchResultGroupProps<T> {
   heading: string;
@@ -69,16 +66,21 @@ export function SearchResultGroup<T>({
                 </div>
                 {renderSecondary?.(item)}
                 {context && (
-                  <span
-                    className="mt-0.5 block max-w-full truncate text-xs text-muted-foreground/70"
-                    dangerouslySetInnerHTML={{
-                      __html: highlightSearchTerm(
-                        context,
-                        searchTerm,
-                        searchOptions,
-                      ),
-                    }}
-                  />
+                  <span className="mt-0.5 block max-w-full truncate text-xs text-muted-foreground/70">
+                    {splitOnMatches(context, searchTerm, searchOptions).map(
+                      (part, i) =>
+                        i % 2 ? (
+                          <mark
+                            key={i}
+                            className="rounded bg-accent/30 px-0.5 py-px font-medium text-foreground"
+                          >
+                            {part}
+                          </mark>
+                        ) : (
+                          part
+                        ),
+                    )}
+                  </span>
                 )}
               </div>
             </CommandItem>

@@ -1,36 +1,29 @@
 "use client";
 
-import { ReactNode, useEffect, useRef } from "react";
-import { disableScrollRestoration } from "@/lib/utils/scrollHelpers";
+import { ReactNode, useEffect } from "react";
+import {
+  canUseSmoothScroll,
+  disableScrollRestoration,
+  SCROLL_EVENTS,
+} from "@/lib/utils/scrollHelpers";
+import { whenIdle } from "@/lib/utils/whenIdle";
 
-interface SmoothScrollProps {
-  children: ReactNode;
-}
-
-export const SmoothScroll = ({ children }: SmoothScrollProps) => {
-  const isMounted = useRef(false);
-
+export const SmoothScroll = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     disableScrollRestoration();
+    if (!canUseSmoothScroll()) return;
 
-    isMounted.current = true;
+    let disposed = false;
+    let dispose: (() => void) | undefined;
 
-    const isMobile = window.innerWidth < 768 || "ontouchstart" in window;
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-
-    if (isMobile || prefersReducedMotion) return;
-
-    const initLenis = async () => {
-      if (!isMounted.current) return () => {};
-
+    const init = async () => {
       const [{ default: Lenis }, { gsap, ScrollTrigger }] = await Promise.all([
         import("lenis"),
         import("@/lib/motion/gsapBootstrap").then((m) =>
           m.loadGsapWithScrollTrigger(),
         ),
       ]);
+      if (disposed) return;
 
       const lenis = new Lenis({
         duration: 0.9,
@@ -39,47 +32,31 @@ export const SmoothScroll = ({ children }: SmoothScrollProps) => {
         gestureOrientation: "vertical",
         smoothWheel: true,
       });
+      const raf = (time: number) => lenis.raf(time * 1000);
 
       window.portfolioLenis = lenis;
-      window.dispatchEvent(new Event("portfolio:lenis-ready"));
-
+      window.dispatchEvent(new Event(SCROLL_EVENTS.lenisReady));
       lenis.on("scroll", ScrollTrigger.update);
-
-      gsap.ticker.add((time) => {
-        lenis.raf(time * 1000);
-      });
+      gsap.ticker.add(raf);
       gsap.ticker.lagSmoothing(0);
 
-      return () => {
+      dispose = () => {
+        gsap.ticker.remove(raf);
         lenis.destroy();
         delete window.portfolioLenis;
-        gsap.ticker.remove(lenis.raf);
       };
     };
 
-    let cleanup: (() => void) | undefined;
+    const cancel = whenIdle(() => void init(), {
+      deadlineMs: 3000,
+      fallbackMs: 1500,
+    });
 
-    const startInit = () => {
-      initLenis().then((cleanupFn) => {
-        cleanup = cleanupFn;
-      });
+    return () => {
+      disposed = true;
+      cancel();
+      dispose?.();
     };
-
-    if ("requestIdleCallback" in window) {
-      const idleId = window.requestIdleCallback(startInit, { timeout: 3000 });
-      return () => {
-        window.cancelIdleCallback(idleId);
-        isMounted.current = false;
-        cleanup?.();
-      };
-    } else {
-      const timeoutId = setTimeout(startInit, 1500);
-      return () => {
-        clearTimeout(timeoutId);
-        isMounted.current = false;
-        cleanup?.();
-      };
-    }
   }, []);
 
   return <>{children}</>;

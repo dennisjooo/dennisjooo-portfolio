@@ -1,33 +1,31 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
+import { cn } from "@/lib/utils";
 import { AdminSidebar } from "./AdminSidebar";
+
+const STORAGE_KEY = "admin-sidebar-collapsed";
 
 export function SidebarLayout({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const stored = localStorage.getItem("admin-sidebar-collapsed");
-    if (stored) setCollapsed(JSON.parse(stored));
-    setMounted(true);
+    setCollapsed(localStorage.getItem(STORAGE_KEY) === "true");
   }, []);
 
-  const toggle = useCallback(() => {
-    setCollapsed((prev) => {
-      const next = !prev;
-      localStorage.setItem("admin-sidebar-collapsed", JSON.stringify(next));
-      return next;
-    });
-  }, []);
+  const toggle = () => {
+    localStorage.setItem(STORAGE_KEY, String(!collapsed));
+    setCollapsed(!collapsed);
+  };
 
   return (
     <>
-      <AdminSidebar collapsed={collapsed} onToggle={toggle} mounted={mounted} />
+      <AdminSidebar collapsed={collapsed} onToggle={toggle} />
       <main
-        className={`relative z-10 min-h-screen min-w-0 flex-1 p-6 transition-[margin] duration-300 ease-in-out md:p-10 lg:p-14 ${
-          mounted ? (collapsed ? "lg:ml-16" : "lg:ml-56") : "lg:ml-56"
-        }`}
+        className={cn(
+          "relative z-10 min-h-screen min-w-0 flex-1 p-6 transition-[margin] duration-300 ease-in-out md:p-10 lg:p-14",
+          collapsed ? "lg:ml-16" : "lg:ml-56",
+        )}
       >
         {children}
       </main>

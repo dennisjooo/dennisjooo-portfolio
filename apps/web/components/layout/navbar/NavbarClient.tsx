@@ -1,38 +1,33 @@
 "use client";
 
 import { Suspense, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { NavLogo } from "./NavLogo";
 import { BurgerButton } from "./BurgerButton";
 import { CommandMenuTrigger } from "./CommandMenuTrigger";
 import { MobileMenu } from "./MobileMenu";
 import { GallerySortSelect } from "@/components/shots/gallery-sort-select";
-import { ThemeToggle } from "@/components/theme";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { useReducedMotion } from "@/components/motion";
 import { navItems } from "@/lib/content/navbarContent";
-import { useHeroSectionState } from "@/lib/hooks/nav/useHeroSectionState";
-import { useSectionNavigation } from "@/lib/hooks/nav/useSectionNavigation";
-import { useMounted } from "@/lib/hooks/ui/useMounted";
+import { goToSection } from "@/lib/utils/scrollHelpers";
+import { useNavbarScrollState } from "./useNavbarScrollState";
 
 export default function NavbarClient() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname() ?? "/";
-  const isClientReady = useMounted();
+  const router = useRouter();
   const prefersReducedMotion = useReducedMotion();
-  const { scrolled, isNavbarVisible } = useHeroSectionState(
-    isClientReady,
+  const { scrolled, isNavbarVisible } = useNavbarScrollState({
     pathname,
-    {
-      isMenuOpen,
-      prefersReducedMotion: prefersReducedMotion ?? false,
-    },
-  );
-
-  const handleNavigation = useSectionNavigation({
-    isClientReady,
-    pathname,
-    closeMenu: () => setIsMenuOpen(false),
+    isMenuOpen,
+    prefersReducedMotion: prefersReducedMotion ?? false,
   });
+
+  const handleNavigation = (sectionId: string) => {
+    goToSection(sectionId, pathname, router);
+    setIsMenuOpen(false);
+  };
 
   const visibilityClass = isNavbarVisible
     ? "translate-y-0 opacity-100"
@@ -55,17 +50,14 @@ export default function NavbarClient() {
             )}
             <CommandMenuTrigger />
             <ThemeToggle className="hidden md:flex" scrolled={scrolled} />
-            <BurgerButton
-              isMenuOpen={isMenuOpen}
-              onToggle={(nextIsMenuOpen) => setIsMenuOpen(nextIsMenuOpen)}
-            />
+            <BurgerButton isMenuOpen={isMenuOpen} onToggle={setIsMenuOpen} />
           </div>
         </div>
         <MobileMenu
           navItems={navItems}
           isMenuOpen={isMenuOpen}
           onNavigate={handleNavigation}
-          onToggle={(nextIsMenuOpen) => setIsMenuOpen(nextIsMenuOpen)}
+          onToggle={setIsMenuOpen}
         />
       </div>
     </nav>

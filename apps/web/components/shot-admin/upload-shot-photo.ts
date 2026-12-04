@@ -13,15 +13,7 @@ export type PreparedShotPhoto = {
   thumbSize: { width: number; height: number };
 };
 
-// The gallery lays out columns from w and h on the thumb URL before the file loads.
-export function thumbUrlWithFrame(prepared: PreparedShotPhoto): string {
-  const url = new URL(prepared.signed.thumb.publicUrl);
-  url.searchParams.set("w", String(prepared.thumbSize.width));
-  url.searchParams.set("h", String(prepared.thumbSize.height));
-  return url.toString();
-}
-
-export async function putToR2(put: PresignedPut, body: Blob): Promise<void> {
+async function putToR2(put: PresignedPut, body: Blob): Promise<void> {
   const response = await fetch(put.uploadUrl, {
     method: "PUT",
     headers: {
@@ -61,13 +53,9 @@ export async function prepareShotPhoto(
 
 export async function putPreparedShotPhoto(
   prepared: PreparedShotPhoto,
-): Promise<{ imageUrl: string; thumbUrl: string }> {
+): Promise<void> {
   await Promise.all([
     putToR2(prepared.signed.image, prepared.image),
     putToR2(prepared.signed.thumb, prepared.thumb),
   ]);
-  return {
-    imageUrl: prepared.signed.image.publicUrl,
-    thumbUrl: thumbUrlWithFrame(prepared),
-  };
 }

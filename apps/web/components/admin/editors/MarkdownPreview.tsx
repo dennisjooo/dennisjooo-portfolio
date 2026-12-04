@@ -11,19 +11,17 @@ const ArticleContent = dynamic(
 
 interface MarkdownPreviewProps {
   content: string;
-  debounceMs?: number;
 }
 
-export function MarkdownPreview({
-  content,
-  debounceMs = 300,
-}: MarkdownPreviewProps) {
+const DEBOUNCE_MS = 300;
+
+export function MarkdownPreview({ content }: MarkdownPreviewProps) {
   const [debouncedContent, setDebouncedContent] = useState(content);
 
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedContent(content), debounceMs);
+    const timer = setTimeout(() => setDebouncedContent(content), DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [content, debounceMs]);
+  }, [content]);
 
   if (!debouncedContent) {
     return (

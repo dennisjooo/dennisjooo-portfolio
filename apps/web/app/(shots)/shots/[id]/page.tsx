@@ -1,3 +1,7 @@
+import {
+  SHOT_CAPTION_SCRIM_CLASS,
+  SHOT_CAPTION_SHEET_CLASS,
+} from "@/components/shots/shot-frame-classes";
 import { ChevronDown } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -13,6 +17,7 @@ import { ShotLayout } from "@/components/shots/shot-layout";
 import { ShotNav } from "@/components/shots/shot-nav";
 import { isAllowListedImageUrl } from "@/config/image-hosts";
 import { SITE_NAME } from "@/lib/constants/site";
+import { cn } from "@/lib/utils";
 import { ShotIdSchema } from "@/schemas/shot";
 import { getShotsCaller, isNotFoundError } from "@/server/trpc/server-caller";
 
@@ -88,8 +93,13 @@ export default async function ShotPage({
         previousHref={previousHref}
         nextHref={nextHref}
       >
-        <div className="shot-caption pointer-events-none relative z-10 mt-[calc(var(--shot-frame-h)*-1)] flex min-h-(--shot-frame-h) flex-col justify-end lg:pointer-events-auto lg:contents">
-          <div className="pointer-events-auto bg-gradient-to-t from-background from-[calc(100%-2.5rem)] via-background/80 via-[calc(100%-1.25rem)] to-background/0 pt-10 lg:contents lg:bg-none lg:pt-0">
+        <div
+          className={cn(
+            SHOT_CAPTION_SHEET_CLASS,
+            "shot-caption pointer-events-none lg:pointer-events-auto lg:contents",
+          )}
+        >
+          <div className={cn("pointer-events-auto", SHOT_CAPTION_SCRIM_CLASS)}>
             <div className="bg-background lg:contents">
               <div className="flex items-start justify-between gap-4 lg:contents">
                 <div className="min-w-0 lg:row-start-1">
@@ -137,7 +147,7 @@ export default async function ShotPage({
               id="shot-story"
               // Focusable so the keyboard can scroll the story on wide screens.
               tabIndex={0}
-              className="max-w-prose pt-6 pb-(--page-shell-pb) text-sm leading-relaxed break-words whitespace-pre-line lg:row-start-2 lg:mt-2 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:pr-3 lg:pb-0 lg:text-[0.8125rem]"
+              className="max-w-prose pt-6 pb-8 text-sm leading-relaxed break-words whitespace-pre-line lg:row-start-2 lg:mt-2 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:pr-3 lg:pb-0 lg:text-[0.8125rem]"
             >
               {shot.notes}
             </p>

@@ -1,7 +1,7 @@
 import { AdminCommandPalette } from "@/components/admin/layout/AdminCommandPalette";
 import { AdminMobileMenu } from "@/components/admin/layout/AdminMobileMenu";
 import { SidebarLayout } from "@/components/admin/layout/SidebarLayout";
-import { UnsavedChangesProvider } from "@/components/admin/hooks";
+import { UnsavedChangesProvider } from "@/components/admin/hooks/unsavedChanges";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 

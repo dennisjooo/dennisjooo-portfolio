@@ -6,10 +6,7 @@ import { formStyles } from "@/components/admin/shared/formStyles";
 import { Select } from "@/components/admin/shared/Select";
 import { FormActions } from "@/components/admin/shared/FormActions";
 import { FormField } from "@/components/admin/shared/FormField";
-import {
-  useAdminEntityForm,
-  useAdminSubmitHandler,
-} from "@/components/admin/hooks";
+import { useAdminEntityForm } from "@/components/admin/hooks/useAdminEntityForm";
 
 interface ContactFormProps {
   initialData?: Contact;
@@ -32,17 +29,15 @@ export default function ContactForm({
   initialData,
   onSubmit,
 }: ContactFormProps) {
-  const { formData, setFormData } = useAdminEntityForm(defaultFormState, {
-    label: initialData?.label,
-    href: initialData?.href,
-    icon: initialData?.icon ?? "mail",
-    order: initialData?.order ?? 0,
+  const { formData, setField, submitting, handleSubmit } = useAdminEntityForm({
+    defaults: defaultFormState,
+    initialData,
+    onSubmit,
   });
-  const { submitting, handleFormSubmit } = useAdminSubmitHandler(onSubmit);
 
   return (
     <form
-      onSubmit={handleFormSubmit(() => formData)}
+      onSubmit={handleSubmit}
       className={`${formStyles.panel} max-w-3xl space-y-6`}
     >
       <div className="space-y-4">
@@ -53,9 +48,7 @@ export default function ContactForm({
             className={formStyles.input}
             placeholder="e.g. Email, GitHub, LinkedIn"
             value={formData.label}
-            onChange={(e) =>
-              setFormData((prev) => ({ ...prev, label: e.target.value }))
-            }
+            onChange={(e) => setField("label", e.target.value)}
           />
         </FormField>
 
@@ -66,9 +59,7 @@ export default function ContactForm({
             className={formStyles.input}
             placeholder="e.g. mailto:email@example.com or https://github.com/username"
             value={formData.href}
-            onChange={(e) =>
-              setFormData((prev) => ({ ...prev, href: e.target.value }))
-            }
+            onChange={(e) => setField("href", e.target.value)}
           />
         </FormField>
 
@@ -80,10 +71,7 @@ export default function ContactForm({
               aria-label="Icon"
               value={formData.icon}
               onChange={(value) =>
-                setFormData((prev) => ({
-                  ...prev,
-                  icon: value as typeof formData.icon,
-                }))
+                setField("icon", value as typeof formData.icon)
               }
               options={CONTACT_ICON_OPTIONS}
             />
@@ -95,12 +83,7 @@ export default function ContactForm({
               className={formStyles.input}
               placeholder="0"
               value={formData.order}
-              onChange={(e) =>
-                setFormData((prev) => ({
-                  ...prev,
-                  order: parseInt(e.target.value) || 0,
-                }))
-              }
+              onChange={(e) => setField("order", parseInt(e.target.value) || 0)}
             />
           </FormField>
         </div>

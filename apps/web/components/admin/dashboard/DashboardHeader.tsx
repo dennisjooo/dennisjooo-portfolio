@@ -34,14 +34,14 @@ function getOverallStatus(
 
 interface DashboardHeaderProps {
   userName?: string | null;
-  statusData?: StatusData | null;
-  statusLoading?: boolean;
+  statusData: StatusData | null;
+  statusLoading: boolean;
 }
 
 export function DashboardHeader({
   userName,
-  statusData = null,
-  statusLoading = true,
+  statusData,
+  statusLoading,
 }: DashboardHeaderProps) {
   const greeting = getGreeting();
   const status = getOverallStatus(statusData, statusLoading);

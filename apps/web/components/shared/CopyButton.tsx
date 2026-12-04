@@ -1,6 +1,6 @@
 "use client";
 
-import { useCopyToClipboard } from "@/lib/hooks/domain/useCopyToClipboard";
+import { useCopyToClipboard } from "./useCopyToClipboard";
 import { cn } from "@/lib/utils";
 
 interface CopyButtonProps {

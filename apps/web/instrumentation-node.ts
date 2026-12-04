@@ -1,10 +1,7 @@
 import { getEnv } from "@/config/env";
 import { SHUTDOWN_TIMEOUT_MS } from "@/config/limits";
 import { disconnectDb } from "@/data-access/pg-connection";
-import {
-  installGracefulShutdown,
-  markDraining,
-} from "@/server/lifecycle/graceful-shutdown";
+import { installGracefulShutdown } from "@/server/lifecycle/graceful-shutdown";
 import { logger } from "@/server/logging/logger";
 
 try {
@@ -19,5 +16,4 @@ installGracefulShutdown({
   closeResources: disconnectDb,
   timeoutMs: SHUTDOWN_TIMEOUT_MS,
   log: logger,
-  onDrainStart: markDraining,
 });

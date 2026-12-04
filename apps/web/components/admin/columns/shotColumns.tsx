@@ -8,7 +8,6 @@ import { SHOT_COPY, STATUS_LABELS } from "@/components/shots/shot-copy";
 import { cn } from "@/lib/utils";
 import type { ShotAdminDto } from "@/schemas/shot-dto";
 
-// Hidden shots read muted across the row.
 function cellText(shot: ShotAdminDto, children: ReactNode, className?: string) {
   return (
     <span
@@ -86,6 +85,7 @@ export function createShotColumns(): Column<ShotAdminDto>[] {
     {
       header: "Actions",
       className: "text-right",
+      isActions: true,
       cell: (shot) => <ShotRowMenu shot={shot} />,
     },
   ];

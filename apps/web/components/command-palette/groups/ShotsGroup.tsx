@@ -2,10 +2,11 @@
 
 import { Camera } from "lucide-react";
 import { SearchResultGroup } from "./SearchResultGroup";
-import type { FilteredShot, SearchOptions } from "@/lib/command-palette/utils";
+import type { FoundShot } from "../searchIndex";
+import type { SearchOptions } from "../textSearch";
 
 interface ShotsGroupProps {
-  shots: FilteredShot[];
+  shots: FoundShot[];
   searchTerm: string;
   searchOptions: SearchOptions;
   onSelect: (command: () => unknown) => void;

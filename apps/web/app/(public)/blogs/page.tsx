@@ -1,4 +1,5 @@
-import { BackToTop } from "@/components/shared";
+import { BlogsPageShell } from "@/components/blogs/list/BlogsPageShell";
+import BackToTop from "@/components/shared/scroll/BackToTop";
 import { BlogsTabs } from "@/components/blogs/list/BlogsTabs";
 import { getBlogs } from "@/lib/data/blogs";
 import { getCertifications } from "@/lib/data/certifications";
@@ -33,24 +34,19 @@ export default async function ProjectsAndCertificationsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <section
-        id="projects-and-certifications"
-        className="flex flex-col py-8 md:py-12"
-      >
+      <BlogsPageShell>
         <BlogsTabs
-          initialProjects={initialBlogsData.data}
-          initialPagination={initialBlogsData.pagination}
-          initialCertifications={initialCertificationsData.data}
-          initialCertificationsPagination={initialCertificationsData.pagination}
+          blogs={initialBlogsData}
+          certifications={initialCertificationsData}
         />
-      </section>
+      </BlogsPageShell>
 
       <BackToTop />
-    </div>
+    </>
   );
 }

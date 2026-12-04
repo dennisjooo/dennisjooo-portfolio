@@ -5,17 +5,19 @@ import {
   CommandItem,
   CommandSeparator,
 } from "@/components/ui/command";
-import { useEasterEggProgress } from "@/lib/hooks/domain/useEasterEggProgress";
-import { resetFoundSecrets } from "@/lib/easter-eggs/unlock";
+import { getEasterEggHint } from "@/lib/easter-eggs/hints";
+import {
+  ALL_SECRETS,
+  resetFoundSecrets,
+  useFoundSecretIds,
+} from "@/lib/easter-eggs/unlock";
 import { siteToast } from "@/lib/ui/siteToast";
 
-interface EasterEggProgressGroupProps {
-  open: boolean;
-}
-
-export function EasterEggProgressGroup({ open }: EasterEggProgressGroupProps) {
-  const { found, total, hint } = useEasterEggProgress(open);
-  const progress = total > 0 ? (found / total) * 100 : 0;
+export function EasterEggProgressGroup() {
+  const foundIds = useFoundSecretIds();
+  const found = foundIds.length;
+  const total = ALL_SECRETS.length;
+  const progress = (found / total) * 100;
   const isComplete = found >= total;
 
   return (
@@ -68,7 +70,7 @@ export function EasterEggProgressGroup({ open }: EasterEggProgressGroupProps) {
             </div>
           ) : (
             <p className="w-full font-mono text-[11px] leading-snug text-muted-foreground">
-              {hint}
+              {getEasterEggHint(foundIds)}
             </p>
           )}
         </CommandItem>

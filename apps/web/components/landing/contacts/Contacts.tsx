@@ -4,30 +4,27 @@ import React from "react";
 import Link from "next/link";
 import { SectionHeader } from "@/components/shared/layout/SectionHeader";
 import { SectionShell } from "@/components/shared/layout/SectionShell";
-import { resolveContactLinks } from "@/lib/content/defaultContactLinks";
 import { CONTACT_ICON_MAP } from "@/lib/constants/contactIcons";
 import type { ContactLinkData } from "@/lib/types/contacts";
 import {
   m,
   viewportSettings,
   staggerContainer,
-  fadeUpItem,
-  fadeUpItemLarge,
+  fadeItem,
   useInViewReveal,
   useMotionSafe,
 } from "@/components/motion";
 
 interface ContactsProps {
-  contacts?: ContactLinkData[];
+  contacts: ContactLinkData[];
 }
 
 const Contacts: React.FC<ContactsProps> = ({ contacts }) => {
   const headingMotion = useInViewReveal(staggerContainer);
   const listMotion = useInViewReveal(staggerContainer);
-  const fadeUp = useMotionSafe(fadeUpItem);
-  const fadeUpLarge = useMotionSafe(fadeUpItemLarge);
+  const fade = useMotionSafe(fadeItem);
 
-  const links = resolveContactLinks(contacts).map((contact) => {
+  const links = contacts.map((contact) => {
     const Icon = CONTACT_ICON_MAP[contact.icon];
     return {
       href: contact.href,
@@ -52,13 +49,13 @@ const Contacts: React.FC<ContactsProps> = ({ contacts }) => {
           className="flex max-w-xl flex-col items-center text-center"
         >
           <m.h2
-            variants={fadeUpLarge}
+            variants={fade}
             className="font-serif text-5xl leading-tight text-foreground md:text-7xl"
           >
             Let&apos;s talk
           </m.h2>
           <m.p
-            variants={fadeUp}
+            variants={fade}
             className="mt-6 font-sans text-base leading-relaxed text-muted-foreground md:text-lg"
           >
             AI ideas, half-finished side projects, sim racing lap times, or a
@@ -72,7 +69,7 @@ const Contacts: React.FC<ContactsProps> = ({ contacts }) => {
           className="mt-12 flex items-center gap-2"
         >
           {links.map(({ href, ariaLabel, icon }) => (
-            <m.li key={ariaLabel} variants={fadeUpLarge}>
+            <m.li key={ariaLabel} variants={fade}>
               <Link
                 href={href}
                 target="_blank"

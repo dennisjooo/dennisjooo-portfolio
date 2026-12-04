@@ -43,20 +43,10 @@ const CommandDialog = ({
   }, [open]);
 
   return (
-    <DialogPrimitive.Root
-      modal={false}
-      open={open}
-      onOpenChange={onOpenChange}
-      {...props}
-    >
+    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange} {...props}>
       <DialogPrimitive.Portal>
-        {/* Radix renders no Overlay for a non-modal dialog. */}
-        <div
-          aria-hidden
-          className="fixed inset-0 z-50 animate-in bg-black/60 backdrop-blur-sm fade-in-0"
-          onWheel={(event) => event.preventDefault()}
-          onTouchMove={(event) => event.preventDefault()}
-        />
+        {/* Only a modal Radix dialog's Overlay locks page scroll. */}
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 animate-in bg-black/60 backdrop-blur-sm fade-in-0" />
 
         <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center">
           <DialogPrimitive.Content
@@ -206,22 +196,6 @@ const CommandItem = React.forwardRef<
 
 CommandItem.displayName = CommandPrimitive.Item.displayName;
 
-const CommandShortcut = ({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLSpanElement>) => {
-  return (
-    <span
-      className={cn(
-        "ml-auto font-sans text-xs text-muted-foreground",
-        className,
-      )}
-      {...props}
-    />
-  );
-};
-CommandShortcut.displayName = "CommandShortcut";
-
 export {
   Command,
   CommandDialog,
@@ -230,6 +204,5 @@ export {
   CommandEmpty,
   CommandGroup,
   CommandItem,
-  CommandShortcut,
   CommandSeparator,
 };

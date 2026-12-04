@@ -1,25 +1,26 @@
 import { TRPCError } from "@trpc/server";
-import { eq } from "drizzle-orm";
-import { del } from "@/lib/storage/r2";
+import { eq, inArray } from "drizzle-orm";
+import { deleteInBackground } from "@/lib/storage/r2";
+import {
+  copyBlogImagesToSlug,
+  previewOnlyImageUrls,
+} from "@/lib/storage/blogImages";
+import { extractStorageUrls } from "@/lib/storage/urls";
 import { db, blogs } from "@/lib/db";
 import { getBlogs } from "@/lib/data/blogs";
-import { queryBlogList } from "@/lib/db/blogQueries";
-import { getPreviewExclusiveBlobUrls } from "@/lib/api/blogHelpers";
-import { isPreviewSlug, toPreviewSlug } from "@/lib/db/blogPreview";
-import { migrateAllBlogImages } from "@/lib/utils/blobMigration";
-import { extractBlobUrls } from "@/lib/utils/blobUrls";
+import { countBlogsByStatus, queryBlogList } from "@/lib/db/blogQueries";
+import { isPreviewSlug, toPreviewSlug } from "@/lib/utils/blogPreview";
 import { resolveBlogSlug } from "@/lib/utils/urlHelpers";
 import {
   adminBlogListInput,
   blogBulkStatusInput,
   blogCreateInput,
-  blogIdInput,
-  blogIdsInput,
   blogPreviewInput,
   blogPreviewSlugInput,
   blogUpdateInput,
   publicBlogListInput,
 } from "@/lib/schemas/blog";
+import { idInput } from "@/lib/schemas/id";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "../init";
 import { revalidateContent } from "../revalidate";
 import { prepareBlogFields } from "../blogPrepare";
@@ -36,78 +37,28 @@ async function deletePreviewBySlug(slug: string) {
   const [preview] = await db.select().from(blogs).where(eq(blogs.slug, slug));
   if (!preview) return { message: "No preview to delete" };
 
-  const imagesToDelete = await getPreviewExclusiveBlobUrls(
-    preview.imageUrl,
-    preview.blogPost,
-    slug,
-  );
-
+  const images = await previewOnlyImageUrls({ ...preview, slug });
   await db.delete(blogs).where(eq(blogs.id, preview.id));
-
-  if (imagesToDelete.length > 0) {
-    del(imagesToDelete).catch((err) =>
-      console.error("Failed to delete preview blobs:", err),
-    );
-  }
-
+  deleteInBackground(images);
   return { message: "Preview deleted" };
 }
 
 export const blogsRouter = createTRPCRouter({
-  list: publicProcedure.input(publicBlogListInput).query(async ({ input }) => {
-    const result = await getBlogs(
-      input.cursor ?? null,
-      input.limit,
-      input.type ?? "all",
-    );
-    return { items: result.data, pagination: result.pagination };
-  }),
+  list: publicProcedure
+    .input(publicBlogListInput)
+    .query(({ input }) =>
+      getBlogs(input.cursor ?? null, input.limit, input.type ?? "all"),
+    ),
 
   adminList: protectedProcedure
     .input(adminBlogListInput)
-    .query(async ({ input }) => {
-      const { rows, total, hasMore, nextCursor } = await queryBlogList({
-        limit: input.limit,
-        cursor: input.cursor,
-        type: input.type,
-        status: input.status,
-        searchQuery: input.q,
-        sortBy: input.sortBy,
-        sortOrder: input.sortOrder ?? "desc",
-        visibility: input.status ? "admin-status" : "admin-all",
-        isAuthenticated: true,
-      });
-      return {
-        items: rows,
-        pagination: {
-          total,
-          limit: input.limit,
-          hasMore,
-          nextCursor,
-        },
-      };
-    }),
+    .query(({ input }) =>
+      queryBlogList({ ...input, scope: "admin", searchQuery: input.q }),
+    ),
 
-  countsByStatus: protectedProcedure.query(async () => {
-    const statuses = ["draft", "scheduled", "published"] as const;
-    const results = await Promise.all(
-      statuses.map(async (status) => {
-        const { total } = await queryBlogList({
-          limit: 1,
-          status,
-          visibility: "admin-status",
-          isAuthenticated: true,
-        });
-        return [status, total] as const;
-      }),
-    );
-    return Object.fromEntries(results) as Record<
-      (typeof statuses)[number],
-      number
-    >;
-  }),
+  countsByStatus: protectedProcedure.query(() => countBlogsByStatus()),
 
-  getById: protectedProcedure.input(blogIdInput).query(async ({ input }) => {
+  getById: protectedProcedure.input(idInput).query(async ({ input }) => {
     const [blog] = await db.select().from(blogs).where(eq(blogs.id, input.id));
     if (!blog) notFound("Blog");
     return blog;
@@ -173,20 +124,18 @@ export const blogsRouter = createTRPCRouter({
         updateData.publishAt = prepared.publishAt;
 
       const newSlug = (updateData.slug as string | undefined) || existing.slug;
+      let movedFrom: string[] = [];
       if (newSlug && newSlug !== existing.slug) {
-        const currentImageUrl =
-          (updateData.imageUrl as string | undefined) ?? existing.imageUrl;
-        const currentBlogPost =
-          (updateData.blogPost as string | undefined) ?? existing.blogPost;
         try {
-          const migrated = await migrateAllBlogImages(
+          const moved = await copyBlogImagesToSlug(
             newSlug,
-            currentImageUrl,
-            currentBlogPost,
+            (updateData.imageUrl as string | undefined) ?? existing.imageUrl,
+            (updateData.blogPost as string | undefined) ?? existing.blogPost,
           );
-          if (migrated.migrated > 0) {
-            updateData.imageUrl = migrated.imageUrl;
-            updateData.blogPost = migrated.blogPost;
+          if (moved.oldUrls.length > 0) {
+            updateData.imageUrl = moved.imageUrl;
+            updateData.blogPost = moved.blogPost;
+            movedFrom = moved.oldUrls;
           }
         } catch (err) {
           console.error("Image migration failed (saving anyway):", err);
@@ -199,44 +148,21 @@ export const blogsRouter = createTRPCRouter({
         .where(eq(blogs.id, id))
         .returning();
       if (!blog) notFound("Blog");
+      deleteInBackground(movedFrom);
       revalidateContent();
       return blog;
     }),
 
-  delete: protectedProcedure.input(blogIdInput).mutation(async ({ input }) => {
-    const [blog] = await db.select().from(blogs).where(eq(blogs.id, input.id));
+  delete: protectedProcedure.input(idInput).mutation(async ({ input }) => {
+    const [blog] = await db
+      .delete(blogs)
+      .where(eq(blogs.id, input.id))
+      .returning();
     if (!blog) notFound("Blog");
-
-    const imagesToDelete = extractBlobUrls(blog.imageUrl, blog.blogPost);
-    await db.delete(blogs).where(eq(blogs.id, input.id));
-    if (imagesToDelete.length > 0) {
-      del(imagesToDelete).catch((err) =>
-        console.error("Failed to delete blobs:", err),
-      );
-    }
+    deleteInBackground(extractStorageUrls(blog.imageUrl, blog.blogPost));
     revalidateContent();
     return { ok: true };
   }),
-
-  deleteMany: protectedProcedure
-    .input(blogIdsInput)
-    .mutation(async ({ input }) => {
-      let deleted = 0;
-      for (const id of input.ids) {
-        const [blog] = await db.select().from(blogs).where(eq(blogs.id, id));
-        if (!blog) continue;
-        const imagesToDelete = extractBlobUrls(blog.imageUrl, blog.blogPost);
-        await db.delete(blogs).where(eq(blogs.id, id));
-        if (imagesToDelete.length > 0) {
-          del(imagesToDelete).catch((err) =>
-            console.error("Failed to delete blobs:", err),
-          );
-        }
-        deleted += 1;
-      }
-      if (deleted > 0) revalidateContent();
-      return { deleted };
-    }),
 
   updateManyStatus: protectedProcedure
     .input(blogBulkStatusInput)
@@ -245,21 +171,17 @@ export const blogsRouter = createTRPCRouter({
         status: input.status,
         publishAt: input.publishAt,
       });
-      let updated = 0;
-      for (const id of input.ids) {
-        const [item] = await db
-          .update(blogs)
-          .set({
-            status: input.status,
-            publishAt: prepared.publishAt ?? null,
-            updatedAt: new Date(),
-          })
-          .where(eq(blogs.id, id))
-          .returning();
-        if (item) updated += 1;
-      }
-      if (updated > 0) revalidateContent();
-      return { updated };
+      const updated = await db
+        .update(blogs)
+        .set({
+          status: input.status,
+          publishAt: prepared.publishAt ?? null,
+          updatedAt: new Date(),
+        })
+        .where(inArray(blogs.id, input.ids))
+        .returning({ id: blogs.id });
+      if (updated.length > 0) revalidateContent();
+      return { updated: updated.length };
     }),
 
   createPreview: protectedProcedure

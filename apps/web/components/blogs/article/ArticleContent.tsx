@@ -8,25 +8,13 @@ import rehypeKatex from "rehype-katex";
 import rehypeSlug from "rehype-slug";
 import { markdownComponents } from "./Markdown/MarkdownComponents";
 import { rehypeLeadParagraph } from "@/lib/utils/dropCap";
-
-function preprocessImageSizes(markdown: string): string {
-  return markdown.replace(
-    /!\[([^\]]*)\]\((\S+)\s+=(\d*)x(\d*)(?:\s+"([^"]*)")?\)/g,
-    (_, alt, url, w, h, title) => {
-      const dim = `#dim=${w || ""}x${h || ""}`;
-      const titlePart = title ? ` "${title}"` : "";
-      return `![${alt}](${url}${dim}${titlePart})`;
-    },
-  );
-}
+import { encodeImageSizes } from "@/lib/utils/imageSize";
 
 interface ArticleContentProps {
   content: string;
 }
 
 export default function ArticleContent({ content }: ArticleContentProps) {
-  const processed = preprocessImageSizes(content);
-
   return (
     <article className="article-content prose prose-sm max-w-none prose-gray sm:prose-base md:prose-lg dark:prose-invert prose-img:my-0 prose-picture:my-0">
       <ReactMarkdown
@@ -34,7 +22,7 @@ export default function ArticleContent({ content }: ArticleContentProps) {
         remarkPlugins={[remarkMath, remarkGfm]}
         rehypePlugins={[rehypeSlug, rehypeKatex, rehypeLeadParagraph]}
       >
-        {processed}
+        {encodeImageSizes(content)}
       </ReactMarkdown>
     </article>
   );

@@ -5,7 +5,8 @@ import { EyeIcon } from "@heroicons/react/24/outline";
 import { cn } from "@/lib/utils";
 import { formStyles } from "@/components/admin/shared/formStyles";
 import { useBlogForm } from "@/components/admin/hooks/useBlogForm";
-import { BlogFormFields } from "./BlogFormFields";
+import { BlogCoverImageField } from "./BlogCoverImageField";
+import { BlogFormMetadataFields } from "./BlogFormMetadataFields";
 import { LinkManager } from "./LinkManager";
 import { MarkdownEditor } from "@/components/admin/editors/MarkdownEditor";
 
@@ -17,7 +18,9 @@ interface BlogFormProps {
 export function BlogForm({ initialData, onSubmit }: BlogFormProps) {
   const {
     formData,
-    setFormData,
+    setField,
+    setTitle,
+    setSlug,
     editorMode,
     setEditorMode,
     loading,
@@ -25,12 +28,7 @@ export function BlogForm({ initialData, onSubmit }: BlogFormProps) {
     uploading,
     canUploadImages,
     textareaRef,
-    handleChange,
-    handleCoverImageUpload,
-    addLink,
-    removeLink,
-    updateLink,
-    reorderLinks,
+    onCoverFileChange,
     insertImageToMarkdown,
     handlePreview,
     handleSubmit,
@@ -45,29 +43,32 @@ export function BlogForm({ initialData, onSubmit }: BlogFormProps) {
         editorMode === "split" ? "max-w-7xl" : "max-w-4xl",
       )}
     >
-      <BlogFormFields
-        formData={formData}
-        onChange={handleChange}
-        onFormDataChange={setFormData}
-        uploading={uploading}
-        canUploadImages={canUploadImages}
-        onCoverImageUpload={handleCoverImageUpload}
-      />
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <BlogFormMetadataFields
+          formData={formData}
+          setField={setField}
+          setTitle={setTitle}
+          setSlug={setSlug}
+        />
+        <div className="space-y-6">
+          <BlogCoverImageField
+            imageUrl={formData.imageUrl}
+            uploading={uploading}
+            canUploadImages={canUploadImages}
+            onUrlChange={(url) => setField("imageUrl", url)}
+            onFileChange={onCoverFileChange}
+          />
+        </div>
+      </div>
 
       <LinkManager
-        links={formData.links || []}
-        onAdd={addLink}
-        onRemove={removeLink}
-        onUpdate={updateLink}
-        onReorder={reorderLinks}
+        value={formData.links || []}
+        onChange={(links) => setField("links", links)}
       />
 
       <MarkdownEditor
         content={formData.blogPost || ""}
-        onChange={handleChange}
-        onContentChange={(content) =>
-          setFormData((prev) => ({ ...prev, blogPost: content }))
-        }
+        onContentChange={(content) => setField("blogPost", content)}
         editorMode={editorMode}
         onEditorModeChange={setEditorMode}
         canUploadImages={canUploadImages}

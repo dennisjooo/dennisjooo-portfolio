@@ -9,32 +9,53 @@ import {
   LinkIcon,
 } from "@heroicons/react/24/outline";
 import { formatRelativeTime } from "@/lib/utils/relativeTime";
+import {
+  ADMIN_FORM_ENTITIES,
+  type AdminFormEntityKey,
+} from "@/components/admin/hooks/adminEntities";
+import { BLOG_TYPE_LABELS } from "@/lib/constants/blogStatus";
 import { useTRPC } from "@/lib/trpc/client";
-
-type ActivityType =
-  "blog" | "project" | "contact" | "work-experience" | "certification";
+import type { ActivityItem } from "./types";
 
 const typeConfig: Record<
-  ActivityType,
-  { icon: typeof DocumentTextIcon; label: string; color: string }
+  ActivityItem["type"],
+  {
+    icon: typeof DocumentTextIcon;
+    label: string;
+    color: string;
+    entity: AdminFormEntityKey;
+  }
 > = {
-  blog: { icon: DocumentTextIcon, label: "Blog", color: "text-accent" },
+  blog: {
+    icon: DocumentTextIcon,
+    label: BLOG_TYPE_LABELS.blog,
+    color: "text-accent",
+    entity: "blogs",
+  },
   project: {
     icon: DocumentTextIcon,
-    label: "Project",
+    label: BLOG_TYPE_LABELS.project,
     color: "text-foreground",
+    entity: "blogs",
   },
   "work-experience": {
     icon: BriefcaseIcon,
     label: "Experience",
     color: "text-muted-foreground",
+    entity: "workExperience",
   },
   certification: {
     icon: AcademicCapIcon,
     label: "Cert",
     color: "text-foreground/70",
+    entity: "certifications",
   },
-  contact: { icon: LinkIcon, label: "Contact", color: "text-accent/80" },
+  contact: {
+    icon: LinkIcon,
+    label: "Contact",
+    color: "text-accent/80",
+    entity: "contacts",
+  },
 };
 
 function SkeletonRow() {
@@ -63,15 +84,8 @@ export function RecentActivity() {
       </h3>
 
       <div className="scrollbar-thin max-h-[240px] scrollbar-thumb-border/40 scrollbar-track-transparent divide-y divide-border/30 overflow-y-auto">
-        {loading && (
-          <>
-            <SkeletonRow />
-            <SkeletonRow />
-            <SkeletonRow />
-            <SkeletonRow />
-            <SkeletonRow />
-          </>
-        )}
+        {loading &&
+          Array.from({ length: 5 }, (_, i) => <SkeletonRow key={i} />)}
 
         {!loading && items.length === 0 && (
           <div className="px-6 py-8 text-center text-sm text-muted-foreground">
@@ -86,7 +100,7 @@ export function RecentActivity() {
             return (
               <Link
                 key={item.id}
-                href={item.href}
+                href={`${ADMIN_FORM_ENTITIES[config.entity].path}/${item.id}`}
                 className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-accent/5"
               >
                 <div

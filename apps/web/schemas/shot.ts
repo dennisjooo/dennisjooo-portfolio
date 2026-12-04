@@ -81,21 +81,22 @@ export const ShotUpdateSchema = z.strictObject({
     .describe("changeNo the client last saw. A mismatch is a conflict."),
 });
 
-export const IdempotencyKeySchema = z
-  .uuid()
-  .describe("Client-generated key that makes a create safe to retry.");
+export const ShotCreateRequestSchema = ShotCreateSchema.extend({
+  idempotencyKey: z
+    .uuid()
+    .describe("Client-generated key that makes a create safe to retry."),
+});
 
-function listInputShape(defaultPageSize: number) {
-  return {
-    cursor: ShotCursorSchema.optional(),
-    limit: z
-      .number()
-      .int()
-      .min(1)
-      .transform((limit) => Math.min(limit, MAX_PAGE_SIZE))
-      .default(defaultPageSize)
-      .describe(`Page size. Values above ${MAX_PAGE_SIZE} are clamped.`),
-  };
+export const PHOTO_DUPLICATE_MESSAGE = "This photo is already in the log.";
+
+function pageLimit(defaultPageSize: number) {
+  return z
+    .number()
+    .int()
+    .min(1)
+    .transform((limit) => Math.min(limit, MAX_PAGE_SIZE))
+    .default(defaultPageSize)
+    .describe(`Page size. Values above ${MAX_PAGE_SIZE} are clamped.`);
 }
 
 const CURSOR_SORT_MISMATCH = {
@@ -105,7 +106,8 @@ const CURSOR_SORT_MISMATCH = {
 
 export const ShotListInputSchema = z
   .strictObject({
-    ...listInputShape(DEFAULT_PAGE_SIZE),
+    cursor: ShotCursorSchema.optional(),
+    limit: pageLimit(DEFAULT_PAGE_SIZE),
     sort: z
       .enum(GALLERY_SORT_KEYS)
       .default(DEFAULT_SHOT_SORT.key)
@@ -136,13 +138,7 @@ export const AdminShotListInputSchema = z.strictObject({
     .optional()
     .describe("Matches part of the title or place."),
   page: z.number().int().min(1).default(1).describe("1-based page number."),
-  limit: z
-    .number()
-    .int()
-    .min(1)
-    .transform((limit) => Math.min(limit, MAX_PAGE_SIZE))
-    .default(ADMIN_PAGE_SIZE)
-    .describe(`Page size. Values above ${MAX_PAGE_SIZE} are clamped.`),
+  limit: pageLimit(ADMIN_PAGE_SIZE),
   status: z
     .enum(ADMIN_STATUS_FILTERS)
     .default("all")
@@ -214,7 +210,6 @@ export const ShotUpdateRequestSchema = z.strictObject({
 });
 
 export type ShotContentInput = z.output<typeof ShotCreateSchema>;
-/** Stored content: title and takenAt are always filled in. */
 export type ShotContent = Omit<ShotContentInput, "title" | "takenAt"> & {
   title: string;
   takenAt: Date;

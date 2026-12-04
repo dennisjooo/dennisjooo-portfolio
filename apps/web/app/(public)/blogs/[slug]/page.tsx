@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BackToTop } from "@/components/shared";
+import BackToTop from "@/components/shared/scroll/BackToTop";
 import ArticlePageClient from "@/components/blogs/article/ArticlePageClient";
 import ArticleContent from "@/components/blogs/article/ArticleContent";
 import { extractHeadings } from "@/lib/utils/markdownHelpers";
 import { findBlogBySlug, getPublishedBlogBySlug } from "@/lib/data/blogs";
 import { auth } from "@clerk/nextjs/server";
 import { PreviewBanner } from "@/components/blogs/article/PreviewBanner";
+import { BLOG_TYPE_LABELS } from "@/lib/constants/blogStatus";
 import { SITE_URL, SITE_NAME } from "@/lib/constants/site";
 
 type ProjectPageProps = {
@@ -14,20 +15,24 @@ type ProjectPageProps = {
   searchParams: Promise<{ preview?: string }>;
 };
 
-const getProject = getPublishedBlogBySlug;
-const getProjectForPreview = (slug: string) => findBlogBySlug(slug);
-
-export async function generateMetadata({
-  params,
-  searchParams,
-}: ProjectPageProps): Promise<Metadata> {
+async function loadProject({ params, searchParams }: ProjectPageProps) {
   const { slug } = await params;
-  const { preview } = await searchParams;
-  const isPreview = preview === "true";
+  const isPreview = (await searchParams).preview === "true";
+  if (!isPreview) {
+    return { slug, isPreview, project: await getPublishedBlogBySlug(slug) };
+  }
+  const { userId } = await auth();
+  return {
+    slug,
+    isPreview,
+    project: userId ? await findBlogBySlug(slug) : null,
+  };
+}
 
-  const project = isPreview
-    ? await getProjectForPreview(slug)
-    : await getProject(slug);
+export async function generateMetadata(
+  props: ProjectPageProps,
+): Promise<Metadata> {
+  const { slug, project } = await loadProject(props);
 
   if (!project) {
     return {
@@ -48,7 +53,7 @@ export async function generateMetadata({
       url: `/blogs/${slug}`,
       publishedTime: new Date(project.date).toISOString(),
       authors: [SITE_NAME],
-      section: project.type === "project" ? "Project" : "Blog",
+      section: BLOG_TYPE_LABELS[project.type],
     },
     twitter: {
       card: "summary_large_image",
@@ -58,20 +63,8 @@ export async function generateMetadata({
   };
 }
 
-export default async function Page({ params, searchParams }: ProjectPageProps) {
-  const { slug } = await params;
-  const { preview } = await searchParams;
-  const isPreview = preview === "true";
-
-  let project;
-
-  if (isPreview) {
-    const { userId } = await auth();
-    if (!userId) notFound();
-    project = await getProjectForPreview(slug);
-  } else {
-    project = await getProject(slug);
-  }
+export default async function Page(props: ProjectPageProps) {
+  const { slug, isPreview, project } = await loadProject(props);
 
   if (!project) {
     notFound();

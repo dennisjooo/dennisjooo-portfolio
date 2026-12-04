@@ -41,14 +41,7 @@ export function AdminTable<T extends { id?: string | number }>({
   sortOrder,
   onSortChange,
 }: AdminTableProps<T>) {
-  const {
-    localData,
-    dragIndex,
-    dragOverIndex,
-    handleDragStart,
-    handleDragOver,
-    handleDrop,
-  } = useAdminTableReorder(data, enableReorder, onReorder);
+  const { rows, drag } = useAdminTableReorder(data, enableReorder, onReorder);
 
   const getCellValue = (row: T, col: Column<T>) => {
     if (col.cell) return col.cell(row);
@@ -66,7 +59,7 @@ export function AdminTable<T extends { id?: string | number }>({
     );
   }
 
-  if (!localData || localData.length === 0) {
+  if (rows.length === 0) {
     return (
       <div className="flex h-40 w-full items-center justify-center rounded-lg border border-border bg-card/30">
         <div className="font-mono text-sm text-muted-foreground">
@@ -77,17 +70,13 @@ export function AdminTable<T extends { id?: string | number }>({
   }
 
   const sharedProps = {
-    localData,
+    rows,
     columns,
     enableReorder,
     enableSelect,
     selectedIds,
-    dragIndex,
-    dragOverIndex,
+    drag,
     onToggleSelect,
-    onDragStart: handleDragStart,
-    onDragOver: handleDragOver,
-    onDrop: handleDrop,
     getCellValue,
   };
 

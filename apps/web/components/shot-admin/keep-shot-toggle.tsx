@@ -2,7 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { Star } from "lucide-react";
-import { useRefreshShots } from "@/components/shot-admin/use-refresh-shots";
+import { useRefreshAdmin } from "@/components/admin/hooks/useRefreshAdmin";
 import { SHOT_COPY } from "@/components/shots/shot-copy";
 import { useTRPC } from "@/lib/trpc/client";
 import { siteToast } from "@/lib/ui/siteToast";
@@ -15,7 +15,7 @@ export function KeepShotToggle({
   shot: Pick<ShotAdminDto, "id" | "isKept">;
 }) {
   const trpc = useTRPC();
-  const refresh = useRefreshShots();
+  const refresh = useRefreshAdmin("shots");
   const setKept = useMutation(
     trpc.shots.setKept.mutationOptions({
       onSuccess: refresh,

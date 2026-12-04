@@ -4,7 +4,7 @@ import { useEffect, useCallback } from "react";
 import { EyeIcon } from "@heroicons/react/24/outline";
 import superjson from "superjson";
 import { BLOG_STATUS_LABELS } from "@/lib/constants/blogStatus";
-import { isPreviewSlug } from "@/lib/db/blogPreview";
+import { isPreviewSlug } from "@/lib/utils/blogPreview";
 import { isBlogStatus } from "@/lib/types/blog";
 
 interface PreviewBannerProps {

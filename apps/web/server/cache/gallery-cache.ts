@@ -1,17 +1,8 @@
-import { LRUCache } from "lru-cache";
-import { DEFAULT_PAGE_SIZE } from "@/config/limits";
+import { DEFAULT_PAGE_SIZE, GALLERY_CACHE_TTL_MS } from "@/config/limits";
 import type { ShotListInput } from "@/schemas/shot";
 import type { ShotPublicPage } from "@/schemas/shot-dto";
 import { DEFAULT_SHOT_SORT } from "@/schemas/shot-sort";
 
-export type GalleryCache = {
-  getOrLoad(load: () => Promise<ShotPublicPage>): Promise<ShotPublicPage>;
-  invalidate(): void;
-};
-
-const KEY = "gallery";
-
-/** One entry, so only the page a visitor lands on: first page, default order and size. */
 export function isCachedGalleryView(input: ShotListInput): boolean {
   return (
     !input.cursor &&
@@ -21,30 +12,34 @@ export function isCachedGalleryView(input: ShotListInput): boolean {
   );
 }
 
-// Process-local cache-aside (7.9). No shared cache: another instance keeps its own copy
+// Process-local cache-aside. No shared cache: another instance keeps its own copy
 // until its TTL, which is why the TTL stays short.
-export function createGalleryCache(input: { ttlMs: number }): GalleryCache {
-  const cache = new LRUCache<string, ShotPublicPage>({
-    max: 1,
-    ttl: input.ttlMs,
-  });
-  // Bumped on every invalidate, so a load that started before a write cannot store the
-  // pre-write page after that write cleared the cache.
-  let generation = 0;
-
-  return {
-    async getOrLoad(load) {
-      const hit = cache.get(KEY);
-      if (hit) return hit;
-      const startedAt = generation;
-      const page = await load();
-      if (generation === startedAt) cache.set(KEY, page);
-      return page;
-    },
-
-    invalidate() {
-      generation += 1;
-      cache.delete(KEY);
-    },
+// Pages and route handlers can load separate copies of a module. The write in /api/trpc
+// must clear the same cache the gallery page reads, so it lives on globalThis.
+const globalForCache = globalThis as typeof globalThis & {
+  shotLogGallery?: {
+    entry?: { page: ShotPublicPage; expiresAt: number };
+    generation: number;
   };
+};
+const cache = (globalForCache.shotLogGallery ??= { generation: 0 });
+
+export async function getCachedGallery(
+  load: () => Promise<ShotPublicPage>,
+): Promise<ShotPublicPage> {
+  if (cache.entry && Date.now() < cache.entry.expiresAt) {
+    return cache.entry.page;
+  }
+  const startedAt = cache.generation;
+  const page = await load();
+  // A load that started before a write must not store the pre-write page.
+  if (cache.generation === startedAt) {
+    cache.entry = { page, expiresAt: Date.now() + GALLERY_CACHE_TTL_MS };
+  }
+  return page;
+}
+
+export function invalidateGallery(): void {
+  cache.generation += 1;
+  cache.entry = undefined;
 }

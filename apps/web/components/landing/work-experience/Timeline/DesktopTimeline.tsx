@@ -8,7 +8,7 @@ import {
   m,
   viewportSettings,
   timelineDesktopContainer,
-  timelineDesktopItem,
+  fadeItem,
   useInViewReveal,
   useMotionSafe,
 } from "@/components/motion";
@@ -20,7 +20,7 @@ interface DesktopTimelineProps {
 export const DesktopTimeline: React.FC<DesktopTimelineProps> = ({ items }) => {
   const groupedItems = useMemo(() => groupItemsByCompany(items), [items]);
   const containerMotion = useInViewReveal(timelineDesktopContainer);
-  const itemVariants = useMotionSafe(timelineDesktopItem);
+  const itemVariants = useMotionSafe(fadeItem);
 
   return (
     <m.div
@@ -30,10 +30,7 @@ export const DesktopTimeline: React.FC<DesktopTimelineProps> = ({ items }) => {
     >
       {groupedItems.map((group, index) => (
         <m.div key={index} variants={itemVariants}>
-          <TimelineGroup
-            group={group}
-            isLast={index === groupedItems.length - 1}
-          />
+          <TimelineGroup group={group} />
         </m.div>
       ))}
     </m.div>

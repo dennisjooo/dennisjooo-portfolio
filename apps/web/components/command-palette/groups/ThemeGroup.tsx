@@ -5,6 +5,12 @@ import { useTheme } from "next-themes";
 import { CommandItemLabel } from "../CommandItemLabel";
 import { CommandGroup, CommandItem } from "@/components/ui/command";
 
+const THEMES = [
+  { value: "light", label: "Light", icon: Sun },
+  { value: "dark", label: "Dark", icon: Moon },
+  { value: "system", label: "System", icon: Laptop },
+];
+
 interface ThemeGroupProps {
   onSelect: (command: () => unknown) => void;
 }
@@ -14,27 +20,20 @@ export function ThemeGroup({ onSelect }: ThemeGroupProps) {
 
   return (
     <CommandGroup heading="Theme">
-      <CommandItem onSelect={() => onSelect(() => setTheme("light"))}>
-        <Sun className="h-4 w-4" />
-        <CommandItemLabel>Light</CommandItemLabel>
-        {theme === "light" && (
-          <span className="ml-auto font-sans text-xs text-accent">Active</span>
-        )}
-      </CommandItem>
-      <CommandItem onSelect={() => onSelect(() => setTheme("dark"))}>
-        <Moon className="h-4 w-4" />
-        <CommandItemLabel>Dark</CommandItemLabel>
-        {theme === "dark" && (
-          <span className="ml-auto font-sans text-xs text-accent">Active</span>
-        )}
-      </CommandItem>
-      <CommandItem onSelect={() => onSelect(() => setTheme("system"))}>
-        <Laptop className="h-4 w-4" />
-        <CommandItemLabel>System</CommandItemLabel>
-        {theme === "system" && (
-          <span className="ml-auto font-sans text-xs text-accent">Active</span>
-        )}
-      </CommandItem>
+      {THEMES.map(({ value, label, icon: Icon }) => (
+        <CommandItem
+          key={value}
+          onSelect={() => onSelect(() => setTheme(value))}
+        >
+          <Icon className="h-4 w-4" />
+          <CommandItemLabel>{label}</CommandItemLabel>
+          {theme === value && (
+            <span className="ml-auto font-sans text-xs text-accent">
+              Active
+            </span>
+          )}
+        </CommandItem>
+      ))}
     </CommandGroup>
   );
 }

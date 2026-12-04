@@ -51,7 +51,7 @@ export type ShotRepository = {
     isKept: boolean,
     actorSub: string,
   ): Promise<Shot | null>;
-  /** Removes the document. Returns null when the shot is missing. */
+  /** Removes the row. Returns null when the shot is missing. */
   hardDeleteShot(id: string): Promise<Shot | null>;
   /** Id of the shot that stored this original-photo hash, if any. Includes Deactive. */
   findShotIdByImageSha256(sha256: string): Promise<string | null>;

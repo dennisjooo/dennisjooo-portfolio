@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import mermaid from "mermaid";
-import { CopyButton } from "@/components/shared/CopyButton";
+import { BlockFrame } from "./BlockFrame";
 
 mermaid.initialize({
   startOnLoad: false,
@@ -62,18 +62,14 @@ export const MermaidBlock = ({ children }: MermaidBlockProps) => {
   }
 
   return (
-    <div className="not-prose my-6">
-      <div className="overflow-hidden rounded-sm border border-border bg-card">
-        <div className="flex items-center justify-between border-b border-border bg-muted/40 px-4 py-2">
-          <span className="font-mono text-xs text-muted-foreground">
-            mermaid
-          </span>
-          <CopyButton text={children.trim()} title="Copy Mermaid source" />
-        </div>
-        <div className="flex justify-center overflow-x-auto p-6">
-          <div ref={containerRef} className="[&_svg]:max-w-full" />
-        </div>
+    <BlockFrame
+      label="mermaid"
+      copyText={children.trim()}
+      copyTitle="Copy Mermaid source"
+    >
+      <div className="flex justify-center overflow-x-auto p-6">
+        <div ref={containerRef} className="[&_svg]:max-w-full" />
       </div>
-    </div>
+    </BlockFrame>
   );
 };

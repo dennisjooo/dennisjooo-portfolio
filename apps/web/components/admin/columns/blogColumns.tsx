@@ -1,3 +1,4 @@
+import { ADMIN_ENTITIES } from "@/components/admin/hooks/adminEntities";
 import type { Column } from "@/components/admin/layout/adminTableTypes";
 import { BLOG_STATUS_STYLES } from "@/lib/constants/blogStatus";
 import type { Blog } from "@/lib/db/schema";
@@ -62,6 +63,6 @@ export function createBlogColumns(
     },
     createTimestampColumn<Blog>("createdAt", "Created"),
     createTimestampColumn<Blog>("updatedAt", "Updated"),
-    createActionsColumn<Blog>("/admin/blogs", handleDelete),
+    createActionsColumn<Blog>(ADMIN_ENTITIES.blogs.path, handleDelete),
   ];
 }

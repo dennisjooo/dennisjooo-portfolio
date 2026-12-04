@@ -111,14 +111,13 @@ function OgViewfinderCorner({
         position: "absolute",
         width: size,
         height: size,
-        top: isTop ? -1 : "auto",
-        bottom: isTop ? "auto" : -1,
-        left: isLeft ? -1 : "auto",
-        right: isLeft ? "auto" : -1,
-        borderTop: isTop ? hair : "0px solid transparent",
-        borderBottom: isTop ? "0px solid transparent" : hair,
-        borderLeft: isLeft ? hair : "0px solid transparent",
-        borderRight: isLeft ? "0px solid transparent" : hair,
+        // Satori rejects "auto" for an offset, so each corner names only its own two sides.
+        ...(isTop
+          ? { top: -1, borderTop: hair }
+          : { bottom: -1, borderBottom: hair }),
+        ...(isLeft
+          ? { left: -1, borderLeft: hair }
+          : { right: -1, borderRight: hair }),
         opacity: 0.5,
       }}
     />

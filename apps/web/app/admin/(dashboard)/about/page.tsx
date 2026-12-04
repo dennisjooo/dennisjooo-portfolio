@@ -8,16 +8,14 @@ import {
   TrashIcon,
 } from "@heroicons/react/24/outline";
 import { siteToast } from "@/lib/ui/siteToast";
-import { useSiteConfig } from "@/lib/hooks/data/useSiteConfig";
-import { AdminPageHeader, LoadingSpinner } from "@/components/admin/shared";
+import { useSiteConfig } from "@/components/admin/hooks/useSiteConfig";
+import { AdminPageHeader } from "@/components/admin/shared/AdminPageHeader";
+import { LoadingSpinner } from "@/components/admin/shared/LoadingSpinner";
 import { AutoResizeTextarea } from "@/components/admin/shared/AutoResizeTextarea";
 import { DragGripHandle } from "@/components/admin/shared/DragGripHandle";
 import { formStyles } from "@/components/admin/shared/formStyles";
-import { useFormDirty } from "@/components/admin/hooks";
-import {
-  moveItem,
-  useDragReorder,
-} from "@/components/admin/hooks/useDragReorder";
+import { useFormDirty } from "@/components/admin/hooks/unsavedChanges";
+import { useDragReorder } from "@/components/admin/hooks/useDragReorder";
 import { cn } from "@/lib/utils";
 import {
   ABOUT_BODY_SOFT_LIMIT,
@@ -35,20 +33,11 @@ export default function AboutAdminPage() {
   const [saved, setSaved] = useState(false);
 
   const { reset } = useFormDirty(sections, initialized);
-  const {
-    dragIndex,
-    dragOverIndex,
-    handleDragStart,
-    handleDragOver,
-    handleDragEnd,
-    finishDrop,
-  } = useDragReorder("[data-about-section-row]");
-
-  const handleDrop = (index: number) => {
-    const moved = finishDrop(index);
-    if (!moved) return;
-    setSections((current) => moveItem(current, moved.from, moved.to));
-  };
+  const drag = useDragReorder({
+    items: sections,
+    onReorder: setSections,
+    rowSelector: "[data-about-section-row]",
+  });
 
   useEffect(() => {
     if (!loading && config && !initialized) {
@@ -65,9 +54,8 @@ export default function AboutAdminPage() {
       setSaved(true);
       siteToast.success("Changes saved successfully");
       setTimeout(() => setSaved(false), 2000);
-    } catch (error) {
-      console.error(error);
-      siteToast.error("Failed to save");
+    } catch {
+      // updateConfig has already reported it.
     } finally {
       setSaving(false);
     }
@@ -144,19 +132,13 @@ export default function AboutAdminPage() {
       <div className="space-y-6">
         {sections.map((section, index) => {
           const overLimit = section.body.length > ABOUT_BODY_SOFT_LIMIT;
-          const isDragging = dragIndex === index;
-          const isDragOver =
-            dragOverIndex === index &&
-            dragIndex !== null &&
-            dragIndex !== index;
+          const { isDragging, isDragOver } = drag.rowState(index);
 
           return (
             <div
               key={section.id}
               data-about-section-row
-              onDragOver={(event) => handleDragOver(event, index)}
-              onDrop={() => handleDrop(index)}
-              onDragEnd={handleDragEnd}
+              {...drag.rowProps(index)}
               className={cn(
                 "rounded-2xl border border-border border-border/50 bg-background p-6 transition-colors duration-200",
                 isDragging && "opacity-50",
@@ -165,9 +147,7 @@ export default function AboutAdminPage() {
             >
               <div className="mb-4 flex items-start gap-3">
                 {sections.length > 1 && (
-                  <DragGripHandle
-                    onDragStart={(event) => handleDragStart(event, index)}
-                  />
+                  <DragGripHandle {...drag.gripProps(index)} />
                 )}
                 <div className="min-w-0 flex-1">
                   <label className={formStyles.label}>Title</label>
