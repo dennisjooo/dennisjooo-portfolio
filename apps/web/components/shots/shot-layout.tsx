@@ -1,10 +1,18 @@
 "use client";
 
-import { SHOT_ARTICLE_CLASS } from "@/components/shots/shot-frame-classes";
-import type { CSSProperties, ReactNode } from "react";
+import {
+  SHOT_ARTICLE_CLASS,
+  SHOT_PHOTO_BOX_CLASS,
+  shotFrameStyle,
+} from "@/components/shots/shot-frame-classes";
+import type { ReactNode } from "react";
 import { useCallback, useState } from "react";
 import { PhotoPreviewProvider } from "@/components/shared/photo/PhotoPreviewProvider";
-import { imageFrameFromUrl } from "@/components/shots/image-frame";
+import { ShotBackLink } from "@/components/shots/shot-back-link";
+import {
+  FALLBACK_FRAME,
+  imageFrameFromUrl,
+} from "@/components/shots/image-frame";
 import { ShotCaptionSkeleton } from "@/components/shots/shot-caption-skeleton";
 import { SHOT_COPY } from "@/components/shots/shot-copy";
 import { ShotDim } from "@/components/shots/shot-dim";
@@ -29,8 +37,8 @@ export function ShotLayout({
   nextHref?: string | null;
   children: ReactNode;
 }) {
-  const [frame, setFrame] = useState<Frame | null>(() =>
-    imageFrameFromUrl(src),
+  const [frame, setFrame] = useState<Frame>(
+    () => imageFrameFromUrl(src) ?? FALLBACK_FRAME,
   );
   const [ready, setReady] = useState(false);
 
@@ -45,22 +53,13 @@ export function ShotLayout({
     <PhotoPreviewProvider>
       <article
         className={SHOT_ARTICLE_CLASS}
-        style={
-          frame
-            ? ({
-                "--shot-w": frame.width,
-                "--shot-h": frame.height,
-              } as CSSProperties)
-            : undefined
-        }
+        style={shotFrameStyle(frame)}
         {...(ready ? { "data-shot-ready": "" } : { "aria-busy": "true" })}
       >
+        <ShotBackLink />
         {ready ? null : <p className="sr-only">{SHOT_COPY.loading}</p>}
         <ShotSwipeArea
-          className={cn(
-            "sticky top-0 z-0 w-full min-w-0 max-lg:h-(--shot-frame-h) max-lg:min-h-48 lg:relative lg:max-h-(--shot-frame-h)",
-            frame ? "shot-photo-box" : "lg:h-(--shot-frame-h) lg:min-h-64",
-          )}
+          className={cn("sticky top-0 z-0 lg:relative", SHOT_PHOTO_BOX_CLASS)}
           previousHref={previousHref ?? null}
           nextHref={nextHref ?? null}
         >
@@ -72,7 +71,7 @@ export function ShotLayout({
           />
           <ShotDim />
         </ShotSwipeArea>
-        <div className="contents lg:grid lg:max-h-(--shot-frame-h) lg:w-72 lg:shrink-0 lg:grid-rows-[auto_minmax(0,1fr)_auto] lg:overflow-hidden">
+        <div className="contents lg:grid lg:max-h-(--shot-frame-h) lg:grid-rows-[auto_minmax(0,1fr)_auto] lg:overflow-hidden">
           {ready ? null : <ShotCaptionSkeleton />}
           <div className={ready ? "contents" : "hidden"}>{children}</div>
         </div>

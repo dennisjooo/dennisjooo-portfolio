@@ -26,10 +26,10 @@ export function ShotsShell({
       <NavbarClient />
       <CommandPalette contacts={contacts} />
       <div aria-hidden className="h-(--site-header-h)" />
-      <div className="flex min-h-[calc(100dvh-var(--site-header-h))] flex-col">
-        <main className="flex-1">{children}</main>
-        <Footer />
-      </div>
+      <main className="min-h-[calc(100dvh-var(--site-header-h))]">
+        {children}
+      </main>
+      <Footer />
       <BackToTop />
     </MotionProvider>
   );

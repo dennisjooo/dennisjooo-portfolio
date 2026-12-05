@@ -181,15 +181,23 @@
 
 @layer utilities {
   @media (min-width: 64rem) {
+    /* The photo column hugs the photo, so the back link and caption line up
+       with its edges while the whole group stays centered. */
+    .shot-article {
+      display: grid;
+      grid-template-columns:
+        min(
+          calc(100% - 18rem - 2rem),
+          calc(var(--shot-frame-h) * var(--shot-w) / var(--shot-h))
+        )
+        18rem;
+      place-content: center;
+      align-items: start;
+      column-gap: 2rem;
+      height: calc(100dvh - var(--site-header-h));
+    }
+
     .shot-photo-box {
-      height: auto;
-      max-height: var(--shot-frame-h);
-      min-height: 0;
-      flex: 0 0 auto;
-      width: min(
-        calc(100% - 18rem - 2rem),
-        calc(var(--shot-frame-h) * var(--shot-w) / var(--shot-h))
-      );
       aspect-ratio: var(--shot-w) / var(--shot-h);
     }
   }
