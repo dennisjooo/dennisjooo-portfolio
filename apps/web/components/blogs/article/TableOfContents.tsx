@@ -4,35 +4,37 @@ import { useState } from "react";
 import { m } from "@/components/motion";
 import { Heading } from "@/lib/utils/markdownHelpers";
 import { useActiveHeading } from "./useActiveHeading";
-import {
-  getDisplayActiveId,
-  handleTocClick,
-} from "@/lib/utils/tableOfContents";
-import { SCROLL_ANIMATION_DURATION } from "@/lib/constants/scrolling";
+import { scrollToCentered } from "@/lib/utils/scrollHelpers";
 
 interface TableOfContentsProps {
   headings: Heading[];
 }
 
+/** Collapsed, only top-level headings show, so a nested one lights up its parent. */
+function visibleActiveId(activeId: string, headings: Heading[]): string {
+  const minLevel = Math.min(...headings.map((h) => h.level));
+  const activeIndex = headings.findIndex((h) => h.id === activeId);
+  for (let i = activeIndex; i >= 0; i--) {
+    if (headings[i].level === minLevel) return headings[i].id;
+  }
+  return activeId;
+}
+
 export default function TableOfContents({ headings }: TableOfContentsProps) {
   const [isHovered, setIsHovered] = useState(false);
-  const [isManualClick, setIsManualClick] = useState(false);
-  const { activeId, setActiveId } = useActiveHeading(headings);
+  const { activeId, isLocked, select } = useActiveHeading(headings);
 
   const minLevel = Math.min(...headings.map((h) => h.level));
 
-  const displayActiveId = isManualClick
-    ? activeId
-    : getDisplayActiveId(activeId, headings, isHovered);
+  const displayActiveId =
+    isLocked || isHovered ? activeId : visibleActiveId(activeId, headings);
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-    setIsManualClick(true);
-
-    setTimeout(() => {
-      setIsManualClick(false);
-    }, SCROLL_ANIMATION_DURATION);
-
-    handleTocClick(e, id, setActiveId);
+    e.preventDefault();
+    e.stopPropagation();
+    select(id);
+    const element = document.getElementById(id);
+    if (element) scrollToCentered(element);
   };
 
   if (headings.length === 0) return null;

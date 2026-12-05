@@ -1,10 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { eq, inArray } from "drizzle-orm";
 import { deleteInBackground } from "@/lib/storage/r2";
-import {
-  copyBlogImagesToSlug,
-  previewOnlyImageUrls,
-} from "@/lib/storage/blogImages";
+import { copyBlogImagesToSlug } from "@/lib/storage/blogImages";
 import { extractStorageUrls } from "@/lib/storage/urls";
 import { db, blogs } from "@/lib/db";
 import { getBlogs } from "@/lib/data/blogs";
@@ -23,7 +20,7 @@ import {
 import { idInput } from "@/lib/schemas/id";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "../init";
 import { revalidateContent } from "../revalidate";
-import { prepareBlogFields } from "../blogPrepare";
+import { preparePublishAt, prepareSlug } from "../blogPrepare";
 import { notFound } from "../notFound";
 
 async function deletePreviewBySlug(slug: string) {
@@ -34,13 +31,14 @@ async function deletePreviewBySlug(slug: string) {
     });
   }
 
-  const [preview] = await db.select().from(blogs).where(eq(blogs.slug, slug));
-  if (!preview) return { message: "No preview to delete" };
-
-  const images = await previewOnlyImageUrls({ ...preview, slug });
-  await db.delete(blogs).where(eq(blogs.id, preview.id));
-  deleteInBackground(images);
-  return { message: "Preview deleted" };
+  // A preview shares its images with the post and the open editor, so only the row goes.
+  const deleted = await db
+    .delete(blogs)
+    .where(eq(blogs.slug, slug))
+    .returning({ id: blogs.id });
+  return {
+    message: deleted.length ? "Preview deleted" : "No preview to delete",
+  };
 }
 
 export const blogsRouter = createTRPCRouter({
@@ -67,12 +65,7 @@ export const blogsRouter = createTRPCRouter({
   create: protectedProcedure
     .input(blogCreateInput)
     .mutation(async ({ input }) => {
-      const prepared = prepareBlogFields({
-        title: input.title,
-        slug: input.slug,
-        status: input.status ?? "draft",
-        publishAt: input.publishAt,
-      });
+      const status = input.status ?? "draft";
       const [blog] = await db
         .insert(blogs)
         .values({
@@ -83,9 +76,9 @@ export const blogsRouter = createTRPCRouter({
           type: input.type,
           imageUrl: input.imageUrl ?? null,
           links: input.links ?? null,
-          slug: prepared.slug,
-          status: input.status ?? "draft",
-          publishAt: prepared.publishAt ?? null,
+          slug: prepareSlug(input.title, input.slug),
+          status,
+          publishAt: preparePublishAt(status, input.publishAt),
         })
         .returning();
       revalidateContent();
@@ -99,44 +92,34 @@ export const blogsRouter = createTRPCRouter({
       const [existing] = await db.select().from(blogs).where(eq(blogs.id, id));
       if (!existing) notFound("Blog");
 
-      const prepared = prepareBlogFields({
-        title: fields.title ?? existing.title,
-        slug: fields.slug,
-        status: fields.status ?? existing.status,
-        publishAt:
+      const changes = {
+        ...fields,
+        slug:
+          fields.slug === undefined
+            ? undefined
+            : prepareSlug(fields.title ?? existing.title, fields.slug) ||
+              undefined,
+        publishAt: preparePublishAt(
+          fields.status ?? existing.status,
           fields.publishAt !== undefined
             ? fields.publishAt
             : existing.publishAt,
-      });
+        ),
+        updatedAt: new Date(),
+      };
 
-      const updateData: Record<string, unknown> = { updatedAt: new Date() };
-      if (fields.title !== undefined) updateData.title = fields.title;
-      if (fields.description !== undefined)
-        updateData.description = fields.description;
-      if (fields.blogPost !== undefined) updateData.blogPost = fields.blogPost;
-      if (fields.date !== undefined) updateData.date = fields.date;
-      if (fields.type !== undefined) updateData.type = fields.type;
-      if (fields.imageUrl !== undefined) updateData.imageUrl = fields.imageUrl;
-      if (fields.links !== undefined) updateData.links = fields.links;
-      if (fields.status !== undefined) updateData.status = fields.status;
-      if (prepared.slug) updateData.slug = prepared.slug;
-      if (prepared.publishAt !== undefined)
-        updateData.publishAt = prepared.publishAt;
-
-      const newSlug = (updateData.slug as string | undefined) || existing.slug;
-      let movedFrom: string[] = [];
-      if (newSlug && newSlug !== existing.slug) {
+      if (changes.slug && changes.slug !== existing.slug) {
         try {
-          const moved = await copyBlogImagesToSlug(
-            newSlug,
-            (updateData.imageUrl as string | undefined) ?? existing.imageUrl,
-            (updateData.blogPost as string | undefined) ?? existing.blogPost,
+          Object.assign(
+            changes,
+            await copyBlogImagesToSlug(
+              changes.slug,
+              changes.imageUrl !== undefined
+                ? changes.imageUrl
+                : existing.imageUrl,
+              changes.blogPost ?? existing.blogPost,
+            ),
           );
-          if (moved.oldUrls.length > 0) {
-            updateData.imageUrl = moved.imageUrl;
-            updateData.blogPost = moved.blogPost;
-            movedFrom = moved.oldUrls;
-          }
         } catch (err) {
           console.error("Image migration failed (saving anyway):", err);
         }
@@ -144,11 +127,19 @@ export const blogsRouter = createTRPCRouter({
 
       const [blog] = await db
         .update(blogs)
-        .set(updateData)
+        .set(changes)
         .where(eq(blogs.id, id))
         .returning();
       if (!blog) notFound("Blog");
-      deleteInBackground(movedFrom);
+      // A post may link to files it does not own, so only blog folders are cleaned.
+      deleteInBackground(
+        extractStorageUrls(existing.imageUrl, existing.blogPost).filter(
+          (url) =>
+            new URL(url).pathname.startsWith("/blog/") &&
+            url !== blog.imageUrl &&
+            !blog.blogPost.includes(url),
+        ),
+      );
       revalidateContent();
       return blog;
     }),
@@ -167,15 +158,12 @@ export const blogsRouter = createTRPCRouter({
   updateManyStatus: protectedProcedure
     .input(blogBulkStatusInput)
     .mutation(async ({ input }) => {
-      const prepared = prepareBlogFields({
-        status: input.status,
-        publishAt: input.publishAt,
-      });
+      const publishAt = preparePublishAt(input.status, input.publishAt);
       const updated = await db
         .update(blogs)
         .set({
           status: input.status,
-          publishAt: prepared.publishAt ?? null,
+          publishAt,
           updatedAt: new Date(),
         })
         .where(inArray(blogs.id, input.ids))

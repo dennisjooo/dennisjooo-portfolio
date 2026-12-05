@@ -15,10 +15,9 @@ export const ScrollToTop = () => {
     const isFirstLoad = previous.current === null;
     const changed = previous.current !== pathname;
     previous.current = pathname;
-    if (!changed) return;
+    if (!changed || isSectionNavigationPending()) return;
 
     const reset = () => {
-      if (isSectionNavigationPending()) return;
       if (isFirstLoad) window.scrollTo(0, 0);
       else scrollToTopWithRefresh();
     };

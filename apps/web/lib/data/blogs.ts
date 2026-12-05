@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq, type SQL } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import { db, blogs, type Blog } from "@/lib/db";
-import { CACHE_CONFIG, CACHE_TAGS } from "@/lib/constants/cache";
+import { CACHE_CONFIG, CONTENT_CACHE_TAG } from "@/lib/constants/cache";
 import {
   FEATURED_POST_COUNT,
   PUBLIC_LIST_PAGE_SIZE,
@@ -41,7 +41,7 @@ export async function findBlogBySlug(
 export const getFeaturedProjects = cachedRead(
   async (): Promise<BlogListItem[]> =>
     (await queryPublicBlogListItems(null, FEATURED_POST_COUNT)).items,
-  { key: "featured-projects", tags: [CACHE_TAGS.blogs] },
+  "featured-projects",
   () => [],
 );
 
@@ -51,12 +51,12 @@ export const getBlogs = cachedRead(
     limit: number = PUBLIC_LIST_PAGE_SIZE,
     type?: BlogType | "all",
   ) => queryPublicBlogListItems(cursor, limit, type),
-  { key: "blogs-list", tags: [CACHE_TAGS.blogs] },
+  "blogs-list",
   (...[, limit = PUBLIC_LIST_PAGE_SIZE]) => emptyPage<BlogListItem>(limit),
 );
 
 export const getPublishedBlogBySlug = unstable_cache(
   (slug: string) => findBlogBySlug(slug, visibleBlogsFilter()),
   ["blog-by-slug"],
-  { revalidate: CACHE_CONFIG.REVALIDATE, tags: [CACHE_TAGS.blogs] },
+  { revalidate: CACHE_CONFIG.REVALIDATE, tags: [CONTENT_CACHE_TAG] },
 );

@@ -1,8 +1,8 @@
 import { FIRST_VISIT_KEY } from "@/lib/constants/loader";
 import {
-  OG_INK as INK_LIGHT,
-  OG_PAPER as PAPER_LIGHT,
-} from "@/lib/og/ogPalette";
+  INK as INK_LIGHT,
+  PAPER as PAPER_LIGHT,
+} from "@/lib/constants/palette";
 
 const PAPER_DARK = "#060606";
 const INK_DARK = "#f5f5f5";

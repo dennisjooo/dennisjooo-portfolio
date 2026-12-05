@@ -14,8 +14,9 @@ import {
 import { SHOT_COPY } from "@/components/shots/shot-copy";
 import { ShotLayout } from "@/components/shots/shot-layout";
 import { ShotNav } from "@/components/shots/shot-nav";
-import { isAllowListedImageUrl } from "@/config/image-hosts";
+import { getEnv } from "@/config/env";
 import { SITE_NAME } from "@/lib/constants/site";
+import { isUrlOnOrigin } from "@/lib/storage/urls";
 import { cn } from "@/lib/utils";
 import { ShotIdSchema } from "@/schemas/shot";
 import { getShotsCaller, isNotFoundError } from "@/server/trpc/server-caller";
@@ -86,7 +87,7 @@ export default async function ShotPage({
       key={shot.id}
       src={shot.imageUrl}
       sizes="(min-width: 1024px) 70vw, (max-width: 720px) 100vw, 720px"
-      unoptimized={!isAllowListedImageUrl(shot.imageUrl)}
+      unoptimized={!isUrlOnOrigin(shot.imageUrl, getEnv().R2_PUBLIC_ORIGIN)}
       previousHref={previousHref}
       nextHref={nextHref}
     >

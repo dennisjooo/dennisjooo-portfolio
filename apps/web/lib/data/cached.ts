@@ -1,6 +1,6 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
-import { CACHE_CONFIG } from "@/lib/constants/cache";
+import { CACHE_CONFIG, CONTENT_CACHE_TAG } from "@/lib/constants/cache";
 
 /**
  * `unstable_cache` stores whatever the read returns, so the fallback sits
@@ -8,12 +8,12 @@ import { CACHE_CONFIG } from "@/lib/constants/cache";
  */
 export function cachedRead<A extends unknown[], R>(
   read: (...args: A) => Promise<R>,
-  { key, tags }: { key: string; tags: string[] },
+  key: string,
   fallback: (...args: NoInfer<A>) => R,
 ) {
   const cached = unstable_cache(read, [key], {
     revalidate: CACHE_CONFIG.REVALIDATE,
-    tags,
+    tags: [CONTENT_CACHE_TAG],
   });
   return async (...args: A): Promise<R> => {
     try {

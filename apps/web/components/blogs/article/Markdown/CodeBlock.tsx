@@ -28,7 +28,6 @@ SyntaxHighlighter.registerLanguage("python", python);
 SyntaxHighlighter.registerLanguage("sql", sql);
 
 interface CodeProps {
-  inline?: boolean;
   className?: string;
   children?: ReactNode;
 }

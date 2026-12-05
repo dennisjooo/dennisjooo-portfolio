@@ -121,11 +121,6 @@
     0 10px 15px -3px rgb(0 0 0 / 0.35);
 }
 
-.site-toast:not(.site-toast--editorial) [data-title] {
-  @apply font-sans text-sm leading-snug font-medium;
-  color: var(--foreground) !important;
-}
-
 .site-toast--editorial [data-content] {
   @apply w-full gap-0;
 }

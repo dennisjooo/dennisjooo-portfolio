@@ -12,9 +12,15 @@ export function extractHeadings(markdown: string): Heading[] {
   const slugger = new GithubSlugger();
   let match;
 
-  while ((match = headingRegex.exec(markdown)) !== null) {
+  // Ids must match rehype-slug, which sees rendered headings: no code blocks, no link syntax.
+  const prose = markdown.replace(/^(```|~~~)[\s\S]*?^\1.*$/gm, "");
+
+  while ((match = headingRegex.exec(prose)) !== null) {
     const level = match[1].length;
-    const text = match[2].trim();
+    const text = match[2]
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/[*`]/g, "")
+      .trim();
     const id = slugger.slug(text);
 
     headings.push({ id, text, level });

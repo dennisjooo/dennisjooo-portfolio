@@ -28,12 +28,16 @@ export function r2Config() {
   };
 }
 
+export function r2Endpoint(): string {
+  return `https://${r2Config().accountId}.r2.cloudflarestorage.com`;
+}
+
 function r2Client(): S3Client {
   if (client) return client;
   const config = r2Config();
   client = new S3Client({
     region: "auto",
-    endpoint: `https://${config.accountId}.r2.cloudflarestorage.com`,
+    endpoint: r2Endpoint(),
     credentials: {
       accessKeyId: config.accessKeyId,
       secretAccessKey: config.secretAccessKey,
@@ -98,7 +102,7 @@ export async function del(urls: string | string[]): Promise<void> {
 
   const { bucket } = r2Config();
   for (let i = 0; i < keys.length; i += 1000) {
-    await r2Client().send(
+    const { Errors } = await r2Client().send(
       new DeleteObjectsCommand({
         Bucket: bucket,
         Delete: {
@@ -107,6 +111,11 @@ export async function del(urls: string | string[]): Promise<void> {
         },
       }),
     );
+    if (Errors?.length) {
+      throw new Error(
+        `Not deleted: ${Errors.map((error) => error.Key).join(", ")}`,
+      );
+    }
   }
 }
 

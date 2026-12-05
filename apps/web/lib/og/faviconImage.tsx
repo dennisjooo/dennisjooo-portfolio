@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { SITE_MARK } from "@/lib/constants/site";
-import { OG_INK, OG_PAPER } from "@/lib/og/ogPalette";
+import { INK, PAPER } from "@/lib/constants/palette";
 import { loadSerifFont, serifFontFamily } from "@/lib/og/serifFont";
 
 /** Keep the disc off the canvas edge so tab UIs do not clip it. */
@@ -42,8 +42,8 @@ function FaviconImage({ canvasSize }: FaviconImageProps) {
           width: discSize,
           height: discSize,
           borderRadius: "50%",
-          backgroundColor: OG_PAPER,
-          color: OG_INK,
+          backgroundColor: PAPER,
+          color: INK,
           fontFamily: serifFontFamily,
           fontWeight: 400,
           fontSize,

@@ -1,11 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
+import { getLenis } from "@/lib/motion/lenis";
+import { prefersReducedMotion } from "@/lib/utils/media";
 
 export const ACCORDION_DURATION_MS = 200;
 
 function syncAnchor(element: HTMLElement, anchorTop: number) {
-  const lenis = window.portfolioLenis;
+  const lenis = getLenis();
   lenis?.resize();
 
   const delta = element.getBoundingClientRect().top - anchorTop;
@@ -38,10 +40,7 @@ export function useAccordionAnchor(durationMs = ACCORDION_DURATION_MS) {
       const anchorTop = anchor.getBoundingClientRect().top;
       update();
 
-      const reduced = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-      const duration = reduced ? 0 : durationMs;
+      const duration = prefersReducedMotion() ? 0 : durationMs;
       const start = performance.now();
 
       const tick = () => {

@@ -61,7 +61,7 @@ The site uses a vertical stacking context to create depth.
 
 ### Smooth Scrolling
 
-- **Engine:** `Lenis`, public pages only. Not started below 768px, on touch devices, or under reduced motion, so code must work without `window.portfolioLenis`.
+- **Engine:** `Lenis`, public pages only. Not started below 768px, on touch devices, or under reduced motion, so code must work without it. Reach it only through `lib/motion/lenis.ts` (`getLenis`, `pauseScroll`).
 - **Integration:** GSAP `ScrollTrigger` is synced with Lenis to ensure animation frames match the scroll position perfectly.
 
 ### Animation Policy
@@ -73,14 +73,14 @@ The site uses a vertical stacking context to create depth.
 
 ### Shots
 
-- **Routes:** `/shots` and `/shots/[id]` in `app/(shots)/`, under the shared floating header (`ShotsShell`). Admin lives at `/admin/shots`, built on the same admin list factory as other entities. Gallery sort is a dropdown on the hero title row.
+- **Routes:** `/shots` and `/shots/[id]` in `app/(shots)/`, under the shared chrome (`ShotsShell`). Admin lives at `/admin/shots`, built on the same admin list factory as other entities. Gallery sort is a dropdown on the hero title row.
 - **Photo viewer:** Blogs, the markdown preview and shots share `PhotoPreviewProvider` (react-photo-view). Keep it outside swipe handlers, because portal events bubble through React.
 
 ## 4. Component Guidelines
 
 ### Navbar
 
-- **Shared floating header:** `NavbarClient` serves portfolio and shots (rendered by `PublicShell` and `ShotsShell`). Centered, `max-w-2xl`, `h-11`, bordered, `bg-card/85` with backdrop blur; DJ mark (links home), command trigger, theme toggle. No section-link row (palette + mobile menu cover that).
+- **Shared floating header:** `NavbarClient` serves portfolio and shots (rendered by `SiteChrome`, which `PublicShell` and `ShotsShell` wrap). Centered, `max-w-2xl`, `h-11`, bordered, `bg-card/85` with backdrop blur; DJ mark (links home), command trigger, theme toggle. No section-link row (palette + mobile menu cover that).
 - **States:** Past the hero it hides on scroll down (`inert`) and returns on scroll up (`/`, `/blogs*`, `/shots*`).
 
 ### Section Headers
@@ -112,7 +112,8 @@ The site uses a vertical stacking context to create depth.
 - **Fonts:** the `geist` package via `app/fonts.ts` (Geist Sans, Geist Mono, Geist Serif; Serif is not on Google Fonts). Tailwind maps `font-sans` / `font-mono` / `font-serif` to `--font-geist-sans` / `--font-geist-mono` / `--font-geist-serif`. The favicon, apple icon and OG images use Geist Serif too, from a TTF copy in `lib/og/fonts/` loaded by `lib/og/serifFont.ts` (next/og cannot read woff2)
 - **Auth / data:** Clerk, Neon Postgres, Drizzle ORM, Cloudflare R2 for media
 - **Media storage:** one R2 bucket. Folder names live in `lib/storage/paths.ts` (`blog/{slug}/`, `work/`, `certifications/`, `profile/`, `shots/`), URL and origin checks in `lib/storage/urls.ts`, server access in `lib/storage/r2.ts`. Stored SVGs are proxied through `/api/blob-media` (sandboxed by CSP) via `publicImageSrc`
-- **Auth boundary:** `proxy.ts` (Clerk) protects `/admin` and sends the nonce CSP on `/admin` and `/shots`; write API routes call `requireAuth`. Every Clerk user is an admin, so Clerk sign-ups must stay Restricted
+- **Cache and cleanup:** Cached content reads share one tag; every content write calls `revalidateContent`. Media cleanup is server-side only, after the database write (`deleteInBackground`); clients never delete
+- **Auth boundary:** `proxy.ts` (Clerk) protects `/admin` and sends the nonce CSP on `/admin` and `/shots`; writes go through `protectedProcedure` (or check `auth()` in route handlers). Every Clerk user is an admin, so Clerk sign-ups must stay Restricted
 - **Build pipeline:** `bump-version.mjs` → `generate-site-files` → `next build`; date-based versioning
 - **Hygiene:** `pnpm check` runs lint, typecheck, knip, and format:check. There is no test suite
 - **Analytics:** Vercel Analytics and Speed Insights gated on `VERCEL=1`
@@ -143,7 +144,7 @@ The same content entity uses different names by layer. Use this table when namin
 | `lib/storage/`   | R2 client, folder names, URL checks and the browser upload call                  |
 | `lib/utils/`     | Framework-light helpers; hooks live beside the feature that uses them            |
 
-Shots keep their own layers: `schemas/` (zod contracts), `domain/` (service and repository types), `data-access/` (raw `pg` on the `shot_log` schema, created before the first query), `server/` (tRPC, uploads, logging) and `config/` (env and limits). New table and column names are full snake_case.
+Shots keep their own layers: `schemas/` (zod contracts), `domain/` (shot types and rules), `server/shot/` (service), `data-access/` (raw `pg` on the `shot_log` schema, created before the first query), `server/` (also tRPC, uploads, logging) and `config/` (env and limits). New table and column names are full snake_case.
 
 Shot deletes only accept keys under `shots/`.
 

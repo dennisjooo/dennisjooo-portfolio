@@ -1,22 +1,23 @@
+import { unstable_cache } from "next/cache";
 import { z } from "zod";
+import { DEFAULT_PAGE_SIZE } from "@/config/limits";
 import { appendShotAudit } from "@/data-access/audit/postgres-audit-event-repository";
-import { shotRepository } from "@/data-access/shot/postgres-shot-repository";
-import { isDuplicateKeyError } from "@/domain/shot/shot";
 import {
-  createShot,
-  getPublicShot,
-  getPublicShotNeighbors,
-  isImageSha256TakenByOther,
-  listAdminShots,
-  listPublicShots,
+  countShotsByStatus,
+  findAllShots,
+  findShotById,
+  findShotIdByImageSha256,
+  hardDeleteShot,
+  isDuplicatePhotoError,
   reactivateShot,
   setShotKept,
   softDeleteShot,
-  updateShot,
-} from "@/domain/shot/shot-service";
+} from "@/data-access/shot/postgres-shot-repository";
+import { CACHE_CONFIG, CONTENT_CACHE_TAG } from "@/lib/constants/cache";
+import { createTRPCRouter } from "@/lib/trpc/init";
+import { revalidateContent } from "@/lib/trpc/revalidate";
 import { appError } from "@/lib/trpc/shotErrors";
 import {
-  AdminShotListInputSchema,
   AdminShotTableInputSchema,
   ImageSha256Schema,
   PHOTO_DUPLICATE_MESSAGE,
@@ -27,6 +28,7 @@ import {
   ShotNeighborsInputSchema,
   ShotSetKeptInputSchema,
   ShotUpdateRequestSchema,
+  type ShotListInput,
 } from "@/schemas/shot";
 import {
   ShotAdminDtoSchema,
@@ -35,12 +37,15 @@ import {
   ShotPublicDetailDtoSchema,
   ShotPublicPageSchema,
 } from "@/schemas/shot-dto";
+import { DEFAULT_SHOT_SORT } from "@/schemas/shot-sort";
 import {
-  getCachedGallery,
-  invalidateGallery,
-  isCachedGalleryView,
-} from "@/server/cache/gallery-cache";
-import { adminProcedure, procedure, router } from "@/server/trpc/init";
+  createShot,
+  getPublicShot,
+  getPublicShotNeighbors,
+  listPublicShots,
+  updateShot,
+} from "@/server/shot/shot-service";
+import { adminProcedure, procedure } from "@/server/trpc/init";
 import {
   toPageDto,
   toShotAdminDto,
@@ -52,38 +57,19 @@ import {
   foreignUrlIssues,
 } from "@/server/upload/shot-storage";
 import type { Shot } from "@/domain/shot/shot";
-import type { Logger } from "@/server/logging/logger";
 
 function assertOwnUrls(urls: { imageUrl: string; thumbUrl: string }) {
   const issues = foreignUrlIssues(urls);
   if (issues.length > 0) throw appError("validation_failed", issues);
 }
 
-function duplicatePhotoError() {
-  return appError("validation_failed", [
-    { path: "imageUrl", message: PHOTO_DUPLICATE_MESSAGE },
-  ]);
-}
-
-async function assertImageHashFree(
-  sha256: string | undefined,
-  exceptId?: string,
-) {
-  if (!sha256) return;
-  const owner = await shotRepository.findShotIdByImageSha256(sha256);
-  if (isImageSha256TakenByOther(owner, exceptId)) {
-    throw duplicatePhotoError();
-  }
-}
-
 function rethrowDuplicatePhoto(error: unknown): never {
-  if (isDuplicateKeyError(error)) throw duplicatePhotoError();
+  if (isDuplicatePhotoError(error)) {
+    throw appError("validation_failed", [
+      { path: "imageUrl", message: PHOTO_DUPLICATE_MESSAGE },
+    ]);
+  }
   throw error;
-}
-
-async function deleteStoredObjects(log: Logger, shot: Shot) {
-  const keys = await deleteShotObjects(shot);
-  if (keys.length > 0) log.warn({ keys }, "blob delete failed");
 }
 
 function found(shot: Shot | null): Shot {
@@ -91,44 +77,60 @@ function found(shot: Shot | null): Shot {
   return shot;
 }
 
+/** Idempotent writes change nothing when the shot is already in the wanted state. */
+async function writtenOrCurrent(id: string, written: Shot | null) {
+  return toShotAdminDto(written ?? found(await findShotById(id)));
+}
+
+async function loadPublicPage(input: ShotListInput) {
+  return toPageDto(await listPublicShots(input), toShotPublicDto);
+}
+
+const loadDefaultGallery = unstable_cache(
+  () => loadPublicPage(ShotListInputSchema.parse({})),
+  ["shot-gallery"],
+  { revalidate: CACHE_CONFIG.REVALIDATE, tags: [CONTENT_CACHE_TAG] },
+);
+
+function isDefaultGallery(input: ShotListInput): boolean {
+  return (
+    !input.cursor &&
+    input.sort === DEFAULT_SHOT_SORT.key &&
+    input.direction === DEFAULT_SHOT_SORT.direction &&
+    input.limit === DEFAULT_PAGE_SIZE
+  );
+}
+
 const shotWriteProcedure = adminProcedure.use(async ({ next }) => {
   const result = await next();
-  if (result.ok) invalidateGallery();
+  if (result.ok) revalidateContent();
   return result;
 });
 
-export const shotsRouter = router({
+export const shotsRouter = createTRPCRouter({
   list: procedure
     .input(ShotListInputSchema)
     .output(ShotPublicPageSchema)
-    .query(({ input }) => {
-      const load = async () =>
-        toPageDto(
-          await listPublicShots(shotRepository, input),
-          toShotPublicDto,
-        );
-      return isCachedGalleryView(input) ? getCachedGallery(load) : load();
-    }),
+    .query(({ input }) =>
+      isDefaultGallery(input) ? loadDefaultGallery() : loadPublicPage(input),
+    ),
 
   byId: procedure
     .input(ShotByIdInputSchema)
     .output(ShotPublicDetailDtoSchema)
     .query(async ({ input }) =>
-      toShotPublicDetailDto(
-        found(await getPublicShot(shotRepository, input.id)),
-      ),
+      toShotPublicDetailDto(found(await getPublicShot(input.id))),
     ),
 
   neighbors: procedure
     .input(ShotNeighborsInputSchema)
     .output(ShotNeighborsDtoSchema)
     .query(async ({ input }) => {
-      const shot = found(await getPublicShot(shotRepository, input.id));
-      const { previous, next } = await getPublicShotNeighbors(
-        shotRepository,
-        shot,
-        { key: input.sort, direction: input.direction },
-      );
+      const shot = found(await getPublicShot(input.id));
+      const { previous, next } = await getPublicShotNeighbors(shot, {
+        key: input.sort,
+        direction: input.direction,
+      });
       return {
         previous: previous && toShotPublicDto(previous),
         next: next && toShotPublicDto(next),
@@ -138,16 +140,19 @@ export const shotsRouter = router({
   adminList: adminProcedure
     .input(AdminShotTableInputSchema)
     .output(ShotAdminPageSchema)
-    .query(async ({ input }) => {
-      const page = await listAdminShots(shotRepository, input);
-      const hasMore = page.page < page.pageCount;
+    .query(async ({ input: { page, ...query } }) => {
+      const { items, total } = await findAllShots({
+        ...query,
+        skip: (page - 1) * query.limit,
+      });
+      const hasMore = page * query.limit < total;
       return {
-        items: page.items.map(toShotAdminDto),
+        items: items.map(toShotAdminDto),
         pagination: {
-          limit: input.limit,
+          limit: query.limit,
           hasMore,
-          nextCursor: hasMore ? String(page.page + 1) : null,
-          total: page.total,
+          nextCursor: hasMore ? String(page + 1) : null,
+          total,
         },
       };
     }),
@@ -155,25 +160,15 @@ export const shotsRouter = router({
   adminCounts: adminProcedure
     .output(z.strictObject({ live: z.number(), hidden: z.number() }))
     .query(async () => {
-      const total = async (status: "Active" | "Deactive") =>
-        (
-          await listAdminShots(
-            shotRepository,
-            AdminShotListInputSchema.parse({ status, limit: 1 }),
-          )
-        ).total;
-      const [live, hidden] = await Promise.all([
-        total("Active"),
-        total("Deactive"),
-      ]);
-      return { live, hidden };
+      const counts = await countShotsByStatus();
+      return { live: counts.Active, hidden: counts.Deactive };
     }),
 
   adminById: adminProcedure
     .input(ShotByIdInputSchema)
     .output(ShotAdminDtoSchema)
     .query(async ({ input }) =>
-      toShotAdminDto(found(await shotRepository.findShotById(input.id))),
+      toShotAdminDto(found(await findShotById(input.id))),
     ),
 
   imageHashInUse: adminProcedure
@@ -185,8 +180,8 @@ export const shotsRouter = router({
     )
     .output(z.strictObject({ inUse: z.boolean() }))
     .query(async ({ input }) => {
-      const owner = await shotRepository.findShotIdByImageSha256(input.sha256);
-      return { inUse: isImageSha256TakenByOther(owner, input.exceptId) };
+      const owner = await findShotIdByImageSha256(input.sha256);
+      return { inUse: owner !== null && owner !== input.exceptId };
     }),
 
   create: shotWriteProcedure
@@ -194,9 +189,8 @@ export const shotsRouter = router({
     .output(ShotAdminDtoSchema)
     .mutation(async ({ ctx, input: { idempotencyKey, ...content } }) => {
       assertOwnUrls(content);
-      await assertImageHashFree(content.imageSha256);
       try {
-        const shot = await createShot(shotRepository, {
+        const shot = await createShot({
           content,
           idempotencyKey,
           actorSub: ctx.actorSub,
@@ -211,63 +205,49 @@ export const shotsRouter = router({
     .input(ShotUpdateRequestSchema)
     .output(ShotAdminDtoSchema)
     .mutation(async ({ ctx, input }) => {
-      const current = found(await shotRepository.findShotById(input.id));
+      const current = found(await findShotById(input.id));
       assertOwnUrls(input.shot);
-      await assertImageHashFree(input.shot.imageSha256, current.id);
-      let result;
-      try {
-        result = await updateShot(shotRepository, {
-          id: input.id,
-          input: input.shot,
-          actorSub: ctx.actorSub,
-        });
-      } catch (error) {
-        rethrowDuplicatePhoto(error);
-      }
-      if (!result.ok) throw appError(result.error);
+      const updated = await updateShot(current, input.shot, ctx.actorSub).catch(
+        rethrowDuplicatePhoto,
+      );
+      if (!updated) throw appError("conflict");
       if (
-        current.imageUrl !== result.shot.imageUrl ||
-        current.thumbUrl !== result.shot.thumbUrl
+        current.imageUrl !== updated.imageUrl ||
+        current.thumbUrl !== updated.thumbUrl
       ) {
-        await deleteStoredObjects(ctx.log, current);
+        deleteShotObjects(current);
       }
-      return toShotAdminDto(result.shot);
+      return toShotAdminDto(updated);
     }),
 
   remove: shotWriteProcedure
     .input(ShotByIdInputSchema)
     .output(ShotAdminDtoSchema)
     .mutation(async ({ ctx, input }) => {
-      const current = found(await shotRepository.findShotById(input.id));
-      const shot = found(
-        await softDeleteShot(shotRepository, {
-          id: input.id,
-          actorSub: ctx.actorSub,
-        }),
-      );
-      if (current.recordStatus === "Active") {
+      const removed = await softDeleteShot(input.id, ctx.actorSub);
+      if (removed) {
         await appendShotAudit({
           sub: ctx.actorSub,
-          shotId: shot.id,
+          shotId: removed.id,
           action: "soft-delete",
           at: new Date(),
         });
       }
-      return toShotAdminDto(shot);
+      return writtenOrCurrent(input.id, removed);
     }),
 
   hardRemove: shotWriteProcedure
     .input(ShotByIdInputSchema)
     .output(ShotAdminDtoSchema)
     .mutation(async ({ ctx, input }) => {
-      const shot = found(await shotRepository.hardDeleteShot(input.id));
+      const shot = found(await hardDeleteShot(input.id));
       await appendShotAudit({
         sub: ctx.actorSub,
         shotId: shot.id,
         action: "hard-delete",
         at: new Date(),
       });
-      await deleteStoredObjects(ctx.log, shot);
+      deleteShotObjects(shot);
       return toShotAdminDto(shot);
     }),
 
@@ -275,27 +255,16 @@ export const shotsRouter = router({
     .input(ShotByIdInputSchema)
     .output(ShotAdminDtoSchema)
     .mutation(async ({ ctx, input }) =>
-      toShotAdminDto(
-        found(
-          await reactivateShot(shotRepository, {
-            id: input.id,
-            actorSub: ctx.actorSub,
-          }),
-        ),
-      ),
+      writtenOrCurrent(input.id, await reactivateShot(input.id, ctx.actorSub)),
     ),
 
   setKept: shotWriteProcedure
     .input(ShotSetKeptInputSchema)
     .output(ShotAdminDtoSchema)
     .mutation(async ({ ctx, input }) =>
-      toShotAdminDto(
-        found(
-          await setShotKept(shotRepository, {
-            ...input,
-            actorSub: ctx.actorSub,
-          }),
-        ),
+      writtenOrCurrent(
+        input.id,
+        await setShotKept(input.id, input.isKept, ctx.actorSub),
       ),
     ),
 });

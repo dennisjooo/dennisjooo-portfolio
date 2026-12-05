@@ -127,32 +127,6 @@ export const ShotListInputSchema = z
     CURSOR_SORT_MISMATCH,
   );
 
-export const ADMIN_STATUS_FILTERS = ["all", ...RECORD_STATUSES] as const;
-export type AdminStatusFilter = (typeof ADMIN_STATUS_FILTERS)[number];
-
-export const AdminShotListInputSchema = z.strictObject({
-  q: z
-    .string()
-    .trim()
-    .max(SHOT_TITLE_MAX_LENGTH)
-    .optional()
-    .describe("Matches part of the title or place."),
-  page: z.number().int().min(1).default(1).describe("1-based page number."),
-  limit: pageLimit(ADMIN_PAGE_SIZE),
-  status: z
-    .enum(ADMIN_STATUS_FILTERS)
-    .default("all")
-    .describe("Which recordStatus to list. all includes Deactive."),
-  sort: z
-    .enum(SHOT_SORT_KEYS)
-    .default(DEFAULT_SHOT_SORT.key)
-    .describe("Column to order by. Ties break on id."),
-  direction: z
-    .enum(SORT_DIRECTIONS)
-    .default(DEFAULT_SHOT_SORT.direction)
-    .describe("asc or desc."),
-});
-
 const ADMIN_COLUMN_SORTS: Record<string, (typeof SHOT_SORT_KEYS)[number]> = {
   title: "title",
   place: "place",
@@ -165,25 +139,26 @@ const ADMIN_COLUMN_SORTS: Record<string, (typeof SHOT_SORT_KEYS)[number]> = {
 /** The admin table's list contract. Its cursor is the page number. */
 export const AdminShotTableInputSchema = z
   .object({
-    limit: z.number().int().min(1).optional(),
+    limit: pageLimit(ADMIN_PAGE_SIZE),
     cursor: z
       .string()
       .regex(/^[1-9]\d{0,5}$/)
       .nullish(),
     sortBy: z.string().nullish(),
     sortOrder: z.enum(SORT_DIRECTIONS).nullish(),
-    q: z.string().optional(),
+    q: z.string().trim().max(SHOT_TITLE_MAX_LENGTH).optional(),
     status: z.enum(RECORD_STATUSES).optional(),
   })
-  .transform((input): z.input<typeof AdminShotListInputSchema> => ({
+  .transform((input) => ({
     page: Number(input.cursor ?? 1),
     limit: input.limit,
-    q: input.q,
-    status: input.status,
-    sort: ADMIN_COLUMN_SORTS[input.sortBy ?? ""],
-    direction: input.sortOrder ?? undefined,
-  }))
-  .pipe(AdminShotListInputSchema);
+    search: input.q || undefined,
+    recordStatus: input.status,
+    sort: {
+      key: ADMIN_COLUMN_SORTS[input.sortBy ?? ""] ?? DEFAULT_SHOT_SORT.key,
+      direction: input.sortOrder ?? DEFAULT_SHOT_SORT.direction,
+    },
+  }));
 
 export const ShotByIdInputSchema = z.strictObject({ id: ShotIdSchema });
 
@@ -216,4 +191,3 @@ export type ShotContent = Omit<ShotContentInput, "title" | "takenAt"> & {
 };
 export type ShotUpdateInput = z.output<typeof ShotUpdateSchema>;
 export type ShotListInput = z.output<typeof ShotListInputSchema>;
-export type AdminShotListInput = z.output<typeof AdminShotListInputSchema>;

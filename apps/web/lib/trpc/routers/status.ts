@@ -1,6 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 import { auth } from "@clerk/nextjs/server";
 import packageJson from "@/package.json";
+import { pingR2 } from "@/lib/storage/r2";
 import { createTRPCRouter, publicProcedure } from "../init";
 
 interface ServiceStatus {
@@ -43,12 +44,6 @@ async function checkDatabase(): Promise<ServiceStatus> {
 
 async function checkBlobStorage(): Promise<ServiceStatus> {
   const start = Date.now();
-  const { pingR2, r2Config } = await import("@/lib/storage/r2");
-  try {
-    r2Config();
-  } catch {
-    return { status: "degraded", message: "R2 is not configured" };
-  }
   try {
     await pingR2();
     return { status: "operational", latency: Date.now() - start };

@@ -1,47 +1,48 @@
-import { AwsClient, AwsV4Signer } from "aws4fetch";
+import { AwsV4Signer } from "aws4fetch";
 import {
   PRESIGN_TTL_SECONDS,
-  UPLOAD_TIMEOUT_MS,
   type AllowedImageMimeType,
 } from "@/config/limits";
-import { publicObjectUrl, r2Config } from "@/lib/storage/r2";
-import { isUrlOnOrigin } from "@/lib/storage/urls";
+import { SHOTS_FOLDER } from "@/lib/storage/paths";
 import {
-  objectKey,
-  objectKeyFromPublicUrl,
-  type ObjectRole,
-  type PresignedPut,
-  type PresignRequest,
-  type PresignResponse,
+  deleteInBackground,
+  publicObjectUrl,
+  r2Config,
+  r2Endpoint,
+} from "@/lib/storage/r2";
+import { isUrlOnOrigin } from "@/lib/storage/urls";
+import type {
+  PresignedPut,
+  PresignRequest,
+  PresignResponse,
 } from "@/schemas/upload";
 
 type ShotUrls = { imageUrl: string; thumbUrl: string };
 
-function connect() {
-  const config = r2Config();
-  return {
-    credentials: {
-      accessKeyId: config.accessKeyId,
-      secretAccessKey: config.secretAccessKey,
-      service: "s3",
-      region: "auto",
-    },
-    bucketUrl: `https://${config.accountId}.r2.cloudflarestorage.com/${config.bucket}`,
-  };
-}
+const MIME_EXTENSION: Record<AllowedImageMimeType, "jpg" | "png" | "webp"> = {
+  "image/jpeg": "jpg",
+  "image/jpg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+
+const GROUP_OBJECT_PATH = new RegExp(
+  `^/${SHOTS_FOLDER}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/(?:image|thumb)\\.(?:jpg|jpeg|png|webp)$`,
+  "i",
+);
 
 export async function presignShotUpload(
   input: PresignRequest,
 ): Promise<PresignResponse> {
-  const { credentials, bucketUrl } = connect();
+  const config = r2Config();
   const groupId = crypto.randomUUID();
 
   async function presignPart(
-    role: ObjectRole,
+    role: "image" | "thumb",
     part: { contentType: AllowedImageMimeType; byteLength: number },
   ): Promise<PresignedPut> {
-    const key = objectKey(groupId, role, part.contentType);
-    const url = new URL(`${bucketUrl}/${key}`);
+    const key = `${SHOTS_FOLDER}/${groupId}/${role}.${MIME_EXTENSION[part.contentType]}`;
+    const url = new URL(`${r2Endpoint()}/${config.bucket}/${key}`);
     url.searchParams.set("X-Amz-Expires", String(PRESIGN_TTL_SECONDS));
     const headers = {
       "content-type": part.contentType,
@@ -49,7 +50,10 @@ export async function presignShotUpload(
     };
     // allHeaders signs content-type and content-length, so the URL takes one size and type only.
     const signed = await new AwsV4Signer({
-      ...credentials,
+      accessKeyId: config.accessKeyId,
+      secretAccessKey: config.secretAccessKey,
+      service: "s3",
+      region: "auto",
       method: "PUT",
       url: url.toString(),
       headers,
@@ -67,35 +71,19 @@ export async function presignShotUpload(
     presignPart("image", input.image),
     presignPart("thumb", input.thumb),
   ]);
-  return { groupId, image, thumb };
+  return { image, thumb };
 }
 
-export async function deleteShotObjects(urls: ShotUrls): Promise<string[]> {
+/** Shot deletes only accept keys this module could have written. */
+export function deleteShotObjects(urls: ShotUrls): void {
   const { publicOrigin } = r2Config();
-  const keys = new Set(
-    [urls.imageUrl, urls.thumbUrl]
-      .map((url) => objectKeyFromPublicUrl(url, publicOrigin))
-      .filter((key) => key !== null),
+  deleteInBackground(
+    [urls.imageUrl, urls.thumbUrl].filter(
+      (url) =>
+        isUrlOnOrigin(url, publicOrigin) &&
+        GROUP_OBJECT_PATH.test(new URL(url).pathname),
+    ),
   );
-  if (keys.size === 0) return [];
-
-  const { credentials, bucketUrl } = connect();
-  // aws4fetch retries 10 times by default; a delete is best-effort and must stay inside the request budget.
-  const client = new AwsClient({ ...credentials, retries: 0 });
-  const failed = await Promise.all(
-    [...keys].map(async (key) => {
-      try {
-        const response = await client.fetch(`${bucketUrl}/${key}`, {
-          method: "DELETE",
-          signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS),
-        });
-        return response.ok ? null : key;
-      } catch {
-        return key;
-      }
-    }),
-  );
-  return failed.filter((key) => key !== null);
 }
 
 export function foreignUrlIssues(urls: ShotUrls) {

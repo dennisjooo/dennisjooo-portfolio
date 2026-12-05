@@ -2,7 +2,6 @@ import "server-only";
 import { desc } from "drizzle-orm";
 import { db, blogs, workExperiences } from "@/lib/db";
 import { cachedRead } from "@/lib/data/cached";
-import { CACHE_TAGS } from "@/lib/constants/cache";
 import { visibleBlogsFilter } from "@/lib/db/blogFilters";
 import {
   normalizeResponsibilities,
@@ -59,6 +58,6 @@ export const getSearchIndex = cachedRead(
       })),
     };
   },
-  { key: "search-index", tags: [CACHE_TAGS.blogs, CACHE_TAGS.workExperience] },
+  "search-index",
   () => ({ projects: [], workExperience: [], shots: [] }),
 );

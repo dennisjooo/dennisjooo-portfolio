@@ -62,6 +62,8 @@ export function createAdminListPage<
     const list = useAdminList<T>(entity);
     const { deleteDialog, totalItems, reorderable } = list;
     const bulk = bulkActions?.(list);
+    // Dragging saves the displayed order, so it only makes sense in the stored one.
+    const canDrag = reorderable && !list.sortBy;
 
     return (
       <div className={spacing === "compact" ? "space-y-6" : "space-y-8"}>
@@ -98,8 +100,8 @@ export function createAdminListPage<
           currentPage={reorderable ? 1 : list.currentPage}
           totalPages={list.totalPages}
           onPageChange={list.handlePageChange}
-          enableReorder={reorderable}
-          onReorder={reorderable ? list.handleReorder : undefined}
+          enableReorder={canDrag}
+          onReorder={canDrag ? list.handleReorder : undefined}
           enableSelect={enableSelect}
           selectedIds={list.selectedIds}
           onToggleSelect={list.toggleSelect}
@@ -109,7 +111,7 @@ export function createAdminListPage<
           onSortChange={list.handleSort}
         />
 
-        {reorderable && (
+        {canDrag && (
           <p className="font-mono text-xs text-muted-foreground">
             Drag the grip in the Order column to reorder. Lower numbers appear
             first.

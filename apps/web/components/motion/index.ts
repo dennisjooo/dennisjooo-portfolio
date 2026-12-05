@@ -1,10 +1,4 @@
-export { MotionProvider } from "./MotionProvider";
-export {
-  m,
-  AnimatePresence,
-  useReducedMotion,
-  LayoutGroup,
-} from "framer-motion";
+export { m, AnimatePresence, useReducedMotion } from "framer-motion";
 
 export { viewportSettings } from "./config";
 

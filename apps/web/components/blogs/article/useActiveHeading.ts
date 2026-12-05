@@ -99,10 +99,15 @@ export function useActiveHeading(headings: Heading[]) {
     };
   }, [updateActiveHeading]);
 
+  const [isLocked, setLocked] = useState(false);
+
+  /** Pins a clicked heading while the page moves to it. */
   return {
     activeId,
-    setActiveId: (id: string) => {
+    isLocked,
+    select: (id: string) => {
       setActiveId(id);
+      setLocked(true);
       isManualScrollLocked.current = true;
 
       if (manualScrollLockRef.current) {
@@ -111,6 +116,7 @@ export function useActiveHeading(headings: Heading[]) {
 
       manualScrollLockRef.current = setTimeout(() => {
         isManualScrollLocked.current = false;
+        setLocked(false);
       }, SCROLL_ANIMATION_DURATION);
     },
   };

@@ -17,7 +17,7 @@ function filterValues(entity: AdminEntityKey, key: "type" | "status") {
 
 export function useAdminListFetch<T>(entity: AdminEntityKey, pageSize: number) {
   const trpcClient = useTRPCClient();
-  const refresh = useRefreshAdmin(entity);
+  const refresh = useRefreshAdmin();
   const { list, reorder, itemName } = adminEntity(entity);
   const reorderable = Boolean(reorder);
 

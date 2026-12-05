@@ -15,12 +15,7 @@ export const SHOT_PLACE_MAX_LENGTH = 200;
 export const SHOT_NOTES_MAX_LENGTH = 4_000;
 export const SHOT_URL_MAX_LENGTH = 2_048;
 
-// Each R2 delete call, kept short so it fits inside the request budget.
-export const UPLOAD_TIMEOUT_MS = 8_000;
 export const PRESIGN_TTL_SECONDS = 5 * 60;
-
-// Another instance's copy is not cleared by a write here, so this is its worst-case lag.
-export const GALLERY_CACHE_TTL_MS = 15_000;
 
 export const SHUTDOWN_TIMEOUT_MS = 10_000;
 export const MAX_IMAGE_BYTES = 20 * 1024 * 1024;

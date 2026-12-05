@@ -12,7 +12,7 @@ export function useAdminEntityForm<T extends Record<string, unknown>>({
   defaults: T;
   initialData?: { [K in keyof T]?: T[K] | null };
   onSubmit: (data: T) => Promise<void>;
-  toData?: (formData: T) => T;
+  toData?: (formData: T) => T | Promise<T>;
 }) {
   const [formData, setFormData] = useState<T>(
     () =>
@@ -34,14 +34,14 @@ export function useAdminEntityForm<T extends Record<string, unknown>>({
     event.preventDefault();
     setSubmitting(true);
     try {
-      await onSubmit(toData(formData));
+      await onSubmit(await toData(formData));
     } catch (error) {
-      // useAdminForm has already told the user.
+      // Whoever threw has already told the user.
       console.error(error);
     } finally {
       setSubmitting(false);
     }
   };
 
-  return { formData, setField, submitting, handleSubmit };
+  return { formData, setFormData, setField, submitting, handleSubmit };
 }

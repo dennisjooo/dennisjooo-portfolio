@@ -1,10 +1,11 @@
 import { GpsInputSchema, PlaceFromGpsOutputSchema } from "@/schemas/geo";
 import { PresignRequestSchema, PresignResponseSchema } from "@/schemas/upload";
 import { reversePlaceFromGps } from "@/server/geo/place-from-nominatim";
-import { adminProcedure, router } from "@/server/trpc/init";
+import { createTRPCRouter } from "@/lib/trpc/init";
+import { adminProcedure } from "@/server/trpc/init";
 import { presignShotUpload } from "@/server/upload/shot-storage";
 
-export const uploadsRouter = router({
+export const uploadsRouter = createTRPCRouter({
   presign: adminProcedure
     .input(PresignRequestSchema)
     .output(PresignResponseSchema)

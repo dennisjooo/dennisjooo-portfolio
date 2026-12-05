@@ -2,8 +2,7 @@ import { createHash } from "node:crypto";
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import sharp from "sharp";
-import { del, put } from "@/lib/storage/r2";
-import { isPublicObjectUrl } from "@/lib/storage/urls";
+import { put } from "@/lib/storage/r2";
 
 function errorResponse(error: string, status: number) {
   return NextResponse.json({ success: false, error }, { status });
@@ -62,25 +61,5 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Upload error:", error);
     return errorResponse("Upload failed", 500);
-  }
-}
-
-export async function DELETE(request: Request) {
-  if (!(await auth()).userId) return errorResponse("Unauthorized", 401);
-
-  try {
-    const { urls } = await request.json();
-    if (!Array.isArray(urls)) return errorResponse("Invalid body", 400);
-    if (
-      !urls.every((url) => typeof url === "string" && isPublicObjectUrl(url))
-    ) {
-      return errorResponse("Invalid blob URLs provided", 400);
-    }
-
-    await del(urls);
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error("Delete error:", error);
-    return errorResponse("Delete failed", 500);
   }
 }

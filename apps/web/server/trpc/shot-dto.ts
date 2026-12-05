@@ -1,5 +1,5 @@
 import type { Shot } from "@/domain/shot/shot";
-import type { ShotPage } from "@/domain/shot/shot-service";
+import type { ShotPage } from "@/server/shot/shot-service";
 import type {
   ShotAdminDto,
   ShotPublicDetailDto,
