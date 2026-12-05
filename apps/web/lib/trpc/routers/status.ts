@@ -2,7 +2,7 @@ import { neon } from "@neondatabase/serverless";
 import { auth } from "@clerk/nextjs/server";
 import packageJson from "@/package.json";
 import { pingR2 } from "@/lib/storage/r2";
-import { createTRPCRouter, publicProcedure } from "../init";
+import { createTRPCRouter, protectedProcedure } from "../init";
 
 interface ServiceStatus {
   status: "operational" | "degraded" | "down";
@@ -88,7 +88,7 @@ async function fetchFreshStatus(): Promise<StatusResponse> {
 }
 
 export const statusRouter = createTRPCRouter({
-  get: publicProcedure.query(async () => {
+  get: protectedProcedure.query(async () => {
     const now = Date.now();
     const cacheAge = now - lastChecked;
 
