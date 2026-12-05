@@ -1,7 +1,6 @@
 "use client";
 
 import { useInfiniteQuery } from "@tanstack/react-query";
-import type { RemotePattern } from "next/dist/shared/lib/image-config";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { splitIntoColumns } from "@/components/shots/gallery-columns";
@@ -35,13 +34,13 @@ function relativeHeight(shot: ShotPublicDto): number {
 function GalleryCell({
   shot,
   href,
-  imagePatterns,
+  imageOrigin,
   priority,
 }: {
   shot: ShotPublicDto;
   href: string;
   priority: boolean;
-  imagePatterns: readonly RemotePattern[];
+  imageOrigin: string;
 }) {
   return (
     <li>
@@ -53,7 +52,7 @@ function GalleryCell({
           src={shot.thumbUrl}
           alt={shot.title}
           sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
-          imagePatterns={imagePatterns}
+          imageOrigin={imageOrigin}
           priority={priority}
         />
         <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-2.5 pt-8 pb-2 opacity-0 transition-opacity duration-150 ease-out group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none [@media(hover:none)]:opacity-100">
@@ -70,12 +69,12 @@ export function GalleryFeed({
   firstPage,
   sort,
   direction,
-  imagePatterns,
+  imageOrigin,
 }: {
   firstPage: ShotPublicPage;
   sort: GallerySortKey;
   direction: SortDirection;
-  imagePatterns: readonly RemotePattern[];
+  imageOrigin: string;
 }) {
   const trpc = useTRPC();
   const client = useTRPCClient();
@@ -136,7 +135,7 @@ export function GalleryFeed({
                     key={shot.id}
                     shot={shot}
                     href={shotHref(shot.id, { sort, direction })}
-                    imagePatterns={imagePatterns}
+                    imageOrigin={imageOrigin}
                     priority={priorityIds.has(shot.id)}
                   />
                 ))}

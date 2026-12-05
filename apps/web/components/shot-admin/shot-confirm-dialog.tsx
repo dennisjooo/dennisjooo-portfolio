@@ -21,7 +21,7 @@ export function ShotConfirmDialog({
   onDone?: () => void;
 }) {
   const trpc = useTRPC();
-  const refresh = useRefreshAdmin("shots");
+  const refresh = useRefreshAdmin();
   const callbacks = {
     onSuccess: async () => {
       onClose();

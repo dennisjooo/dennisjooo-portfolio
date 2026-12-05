@@ -22,16 +22,17 @@ const aboutScrollTrigger = {
 function setupAboutMobileAnimations(
   gsap: GsapInstance,
   sectionRef: RefObject<HTMLDivElement | null>,
+  containerRef: RefObject<HTMLDivElement | null>,
   contentSectionCount: number,
 ): (() => void) | undefined {
   const section = sectionRef.current;
-  const mobileContainer = document.querySelector(
+  const mobileContainer = containerRef.current?.querySelector<HTMLElement>(
     ".mobile-scroll-container",
-  ) as HTMLElement | null;
+  );
   if (!section || !mobileContainer) return;
 
-  const totalSections = 1 + Math.max(contentSectionCount, 1);
-  const lastIndex = Math.max(totalSections - 1, 1);
+  // The profile panel comes before the content sections.
+  const totalSections = contentSectionCount + 1;
 
   const tween: Tween = gsap.to(mobileContainer, {
     xPercent: -((100 * (totalSections - 1)) / totalSections),
@@ -40,7 +41,7 @@ function setupAboutMobileAnimations(
       trigger: section,
       ...aboutScrollTrigger,
       snap: {
-        snapTo: 1 / lastIndex,
+        snapTo: 1 / contentSectionCount,
         duration: { min: 0.15, max: 0.3 },
         ease: "power2.out",
         inertia: false,
@@ -135,7 +136,12 @@ async function initAboutGsapAnimations(
   const mm = gsap.matchMedia();
 
   mm.add("(max-width: 767px)", () =>
-    setupAboutMobileAnimations(gsap, sectionRef, contentSections.length),
+    setupAboutMobileAnimations(
+      gsap,
+      sectionRef,
+      containerRef,
+      contentSections.length,
+    ),
   );
 
   mm.add("(min-width: 768px)", () =>

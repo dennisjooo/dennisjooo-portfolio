@@ -16,10 +16,6 @@ export type Shot = ShotContent & {
   changeBy: string;
 };
 
-export function isPubliclyVisible(shot: Pick<Shot, "recordStatus">): boolean {
-  return shot.recordStatus === "Active";
-}
-
 // UTC so the name and the default day match the calendar-day convention used for takenAt.
 const UNTITLED_DATE_FORMAT = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -63,16 +59,6 @@ export function shotCursorPosition(
   key: ShotSortKey,
 ): ShotCursorPosition {
   return { value: SORT_VALUE_READERS[key](shot), id: shot.id };
-}
-
-/** Postgres unique violation: another shot already holds this photo hash. */
-export function isDuplicateKeyError(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    error.code === "23505"
-  );
 }
 
 export type ShotAuditEvent = {

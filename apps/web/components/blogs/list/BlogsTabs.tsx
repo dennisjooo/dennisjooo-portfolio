@@ -4,13 +4,15 @@ import { BlogsList } from "./BlogsList";
 import { CertificationsList } from "./CertificationsList";
 import TabSwitcher from "./TabSwitcher";
 import { tabContentVariants } from "@/components/motion";
-import { useTabState } from "./useTabState";
+import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { AnimatePresence, m } from "@/components/motion";
 import { BlogsHero } from "./BlogsHero";
 import type { BlogListItem } from "@/lib/types/blogList";
 import type { Certification } from "@/lib/db/schema";
 import type { Page } from "@/lib/types/pagination";
 import { BLOGS_LIST_TABS } from "@/lib/constants/blogsList";
+
+const tabParser = parseAsStringLiteral(BLOGS_LIST_TABS).withDefault("blog");
 
 export function BlogsTabs({
   blogs,
@@ -19,7 +21,7 @@ export function BlogsTabs({
   blogs: Page<BlogListItem>;
   certifications: Page<Certification>;
 }) {
-  const { activeTab, setActiveTab } = useTabState();
+  const [activeTab, setActiveTab] = useQueryState("tab", tabParser);
 
   return (
     <>
@@ -37,7 +39,6 @@ export function BlogsTabs({
         onTabChange={(tab) => {
           void setActiveTab(tab);
         }}
-        tabs={BLOGS_LIST_TABS}
       />
 
       <div className="mt-8 min-h-[50vh] w-full">

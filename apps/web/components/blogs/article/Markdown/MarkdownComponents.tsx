@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import type { ComponentPropsWithoutRef, ReactElement, ReactNode } from "react";
 import { Components } from "react-markdown";
 import { CodeBlock, codeLanguage, type CodeProps } from "./CodeBlock";
 import { MermaidBlock } from "./MermaidBlock";
@@ -108,27 +108,19 @@ export const markdownComponents: Components = {
   ),
   li: ({ children }) => <li className="text-muted-foreground">{children}</li>,
 
-  code: ({ inline, children, className }: CodeProps) => {
-    const codeString = String(children);
+  code: ({ children }) => (
+    <code className="rounded-sm border border-border bg-muted px-2 py-1 font-mono text-sm text-accent">
+      {children}
+    </code>
+  ),
+  pre: ({ children }) => {
+    const { className, children: code } = (children as ReactElement<CodeProps>)
+      .props;
     if (codeLanguage(className) === "mermaid") {
-      return <MermaidBlock>{codeString}</MermaidBlock>;
+      return <MermaidBlock>{String(code)}</MermaidBlock>;
     }
-
-    const isInlineCode =
-      inline === true ||
-      (!className && !codeString.includes("\n") && codeString.length < 100);
-
-    if (isInlineCode) {
-      return (
-        <code className="rounded-sm border border-border bg-muted px-2 py-1 font-mono text-sm text-accent">
-          {children}
-        </code>
-      );
-    }
-
-    return <CodeBlock className={className}>{children}</CodeBlock>;
+    return <CodeBlock className={className}>{code}</CodeBlock>;
   },
-  pre: ({ children }) => <>{children}</>,
 
   table: ({ children }) => (
     <div className="not-prose my-8">

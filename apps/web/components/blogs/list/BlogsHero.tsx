@@ -6,18 +6,16 @@ import {
   pageHeroEyebrowClassName,
   pageHeroTitleClassName,
 } from "@/components/shared/layout/pageHeroClasses";
-import type { BlogsListTab } from "@/lib/constants/blogsList";
+import {
+  BLOGS_LIST_TAB_LABELS,
+  type BlogsListTab,
+} from "@/lib/constants/blogsList";
 import { cn } from "@/lib/utils";
 
 interface BlogsHeroProps {
   activeTab: BlogsListTab;
   meta?: string;
 }
-
-const tabTitles: Record<BlogsListTab, string> = {
-  blog: "Blogs",
-  certifications: "Certifications",
-};
 
 const tabCaptions: Record<BlogsListTab, string> = {
   blog: "Crappy writing and half-decent projects, in roughly chronological order.",
@@ -40,7 +38,7 @@ export const BlogsHero = ({ activeTab, meta }: BlogsHeroProps) => {
 
       <div className="relative mb-4 min-w-0">
         <div className="invisible grid min-w-0" aria-hidden>
-          {Object.values(tabTitles).map((title) => (
+          {Object.values(BLOGS_LIST_TAB_LABELS).map((title) => (
             <span
               key={title}
               className={cn(
@@ -64,7 +62,7 @@ export const BlogsHero = ({ activeTab, meta }: BlogsHeroProps) => {
               pageHeroTitleClassName,
             )}
           >
-            {tabTitles[activeTab]}
+            {BLOGS_LIST_TAB_LABELS[activeTab]}
           </m.h1>
         </AnimatePresence>
       </div>

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { OG_INK, OG_PAPER, OG_RULE } from "@/lib/og/ogPalette";
+import { INK, PAPER, RULE } from "@/lib/constants/palette";
 
 export function OgBackground({
   children,
@@ -15,7 +15,7 @@ export function OgBackground({
         flexDirection: "column",
         width: "100%",
         height: "100%",
-        backgroundColor: OG_PAPER,
+        backgroundColor: PAPER,
         position: "relative",
         overflow: "hidden",
       }}
@@ -47,7 +47,7 @@ export function OgBackground({
           left: 0,
           right: 0,
           height: 1,
-          backgroundColor: OG_RULE,
+          backgroundColor: RULE,
         }}
       />
       <div
@@ -58,7 +58,7 @@ export function OgBackground({
           left: 0,
           right: 0,
           height: 1,
-          backgroundColor: OG_INK,
+          backgroundColor: INK,
           opacity: 0.12,
         }}
       />

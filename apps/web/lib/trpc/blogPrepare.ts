@@ -1,8 +1,9 @@
 import { TRPCError } from "@trpc/server";
-import { createUrlSlug } from "@/lib/utils/urlHelpers";
+import { isPreviewSlug } from "@/lib/utils/blogPreview";
+import { resolveBlogSlug } from "@/lib/utils/urlHelpers";
 import type { BlogStatus } from "@/lib/types/blog";
 
-export function coercePublishAt(
+function coercePublishAt(
   value: string | Date | null | undefined,
 ): Date | null | undefined {
   if (value === undefined) return undefined;
@@ -10,14 +11,23 @@ export function coercePublishAt(
   return value instanceof Date ? value : new Date(value);
 }
 
-export function prepareBlogFields(input: {
-  title?: string;
-  slug?: string;
-  status?: BlogStatus;
-  publishAt?: string | Date | null;
-}) {
-  const publishAt = coercePublishAt(input.publishAt);
-  const status = input.status;
+/** The preview suffix marks throwaway rows, so a real post cannot use it. */
+export function prepareSlug(title: string, slug?: string): string {
+  const resolved = resolveBlogSlug(title, slug);
+  if (isPreviewSlug(resolved)) {
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: "Slugs cannot end in -preview",
+    });
+  }
+  return resolved;
+}
+
+export function preparePublishAt(
+  status: BlogStatus,
+  value: string | Date | null | undefined,
+): Date | null {
+  const publishAt = coercePublishAt(value);
 
   if (status === "scheduled") {
     if (!publishAt) {
@@ -32,10 +42,8 @@ export function prepareBlogFields(input: {
         message: "publishAt must be a future date",
       });
     }
+    return publishAt;
   }
 
-  return {
-    slug: input.slug || (input.title ? createUrlSlug(input.title) : undefined),
-    publishAt: status && status !== "scheduled" ? null : publishAt,
-  };
+  return null;
 }

@@ -1,4 +1,4 @@
-import type { Blog } from "@/lib/db/schema";
+import type { BlogFormData } from "@/components/admin/hooks/useBlogForm";
 import { fromDateTimeLocal, toDateTimeLocal } from "@/lib/utils/dateTimeLocal";
 import { formStyles } from "@/components/admin/shared/formStyles";
 import { FormField } from "@/components/admin/shared/FormField";
@@ -11,8 +11,11 @@ import {
 import { BLOG_STATUSES, BLOG_TYPES } from "@/lib/types/blog";
 
 interface BlogFormMetadataFieldsProps {
-  formData: Partial<Blog>;
-  setField: <K extends keyof Blog>(key: K, value: Blog[K]) => void;
+  formData: BlogFormData;
+  setField: <K extends keyof BlogFormData>(
+    key: K,
+    value: BlogFormData[K],
+  ) => void;
   setTitle: (title: string) => void;
   setSlug: (slug: string) => void;
 }

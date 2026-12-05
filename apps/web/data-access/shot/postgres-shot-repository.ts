@@ -1,15 +1,39 @@
 import { randomBytes } from "node:crypto";
 import { IDEMPOTENCY_TTL_HOURS, MAX_PAGE_SIZE } from "@/config/limits";
-import type { RecordStatus } from "@/schemas/shot";
+import type { RecordStatus, ShotContent } from "@/schemas/shot";
+import type { ShotCursorPosition } from "@/schemas/shot-cursor";
 import { type ShotSort, type ShotSortKey } from "@/schemas/shot-sort";
 import { shotCursorPosition, type Shot } from "@/domain/shot/shot";
-import type {
-  ShotPageQuery,
-  ShotPageResult,
-  ShotRepository,
-} from "@/domain/shot/shot-repository";
 import { query } from "@/data-access/pg-connection";
 import { rel } from "@/data-access/schema";
+
+type ShotPageQuery = {
+  after?: ShotCursorPosition;
+  limit: number;
+  sort: ShotSort;
+};
+
+type AdminShotPageQuery = Omit<ShotPageQuery, "after"> & {
+  skip: number;
+  recordStatus?: RecordStatus;
+  /** Case-insensitive part of the title or place. */
+  search?: string;
+};
+
+export type ShotPageResult = {
+  items: Shot[];
+  next: ShotCursorPosition | null;
+};
+
+/** Another shot already holds this photo hash (Postgres unique violation). */
+export function isDuplicatePhotoError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === "23505"
+  );
+}
 
 const HOUR_MS = 60 * 60 * 1000;
 const SHOTS = rel("shots");
@@ -133,163 +157,187 @@ async function queryShot(
   return row ? toShot(row) : null;
 }
 
-const findShotById = (id: string) =>
+export const findShotById = (id: string) =>
   queryShot(`SELECT * FROM ${SHOTS} WHERE id = $1`, [id]);
 
-export const shotRepository: ShotRepository = {
-  newShotId: () => randomBytes(12).toString("hex"),
+export const newShotId = () => randomBytes(12).toString("hex");
 
-  findShotById,
+export function findActiveShots({ sort, ...window }: ShotPageQuery) {
+  return findPage(`s.record_status = 'Active'`, [], window, sort);
+}
 
-  findActiveShots({ sort, ...window }) {
-    return findPage(`s.record_status = 'Active'`, [], window, sort);
-  },
-
-  async findAllShots({ recordStatus, search, sort, ...window }) {
-    const params: string[] = [];
-    const clauses = ["TRUE"];
-    if (recordStatus) {
-      params.push(recordStatus);
-      clauses.push(`s.record_status = $${params.length}`);
-    }
-    if (search) {
-      params.push(`%${search.replace(/[\\%_]/g, "\\$&")}%`);
-      clauses.push(
-        `(s.title ILIKE $${params.length} OR s.place ILIKE $${params.length})`,
-      );
-    }
-    const where = clauses.join(" AND ");
-    const [page, count] = await Promise.all([
-      findPage(where, params, window, sort),
-      query<{ n: string }>(
-        `SELECT count(*)::text AS n FROM ${SHOTS} s WHERE ${where}`,
-        params,
-      ),
-    ]);
-    return { items: page.items, total: Number(count.rows[0]?.n ?? 0) };
-  },
-
-  async insertShot(id, content, actorSub) {
-    const inserted = await queryShot(
-      `INSERT INTO ${SHOTS} (
-         id, title, place, taken_at, notes, is_kept, image_url, thumb_url,
-         image_sha256, record_status, change_no, create_date, create_by,
-         change_date, change_by
-       ) VALUES (
-         $1, $2, $3, $4, $5, $6, $7, $8, $9, 'Active', 1, $10, $11, $10, $11
-       )
-       ON CONFLICT (id) DO NOTHING
-       RETURNING *`,
-      [
-        id,
-        content.title,
-        content.place,
-        content.takenAt,
-        content.notes ?? null,
-        content.isKept,
-        content.imageUrl,
-        content.thumbUrl,
-        content.imageSha256 ?? null,
-        new Date(),
-        actorSub,
-      ],
+export async function findAllShots({
+  recordStatus,
+  search,
+  sort,
+  ...window
+}: AdminShotPageQuery) {
+  const params: string[] = [];
+  const clauses = ["TRUE"];
+  if (recordStatus) {
+    params.push(recordStatus);
+    clauses.push(`s.record_status = $${params.length}`);
+  }
+  if (search) {
+    params.push(`%${search.replace(/[\\%_]/g, "\\$&")}%`);
+    clauses.push(
+      `(s.title ILIKE $${params.length} OR s.place ILIKE $${params.length})`,
     );
-    const shot = inserted ?? (await findShotById(id));
-    if (!shot) throw new Error("Upsert returned no shot.");
-    return shot;
-  },
+  }
+  const where = clauses.join(" AND ");
+  const [page, count] = await Promise.all([
+    findPage(where, params, window, sort),
+    query<{ n: string }>(
+      `SELECT count(*)::text AS n FROM ${SHOTS} s WHERE ${where}`,
+      params,
+    ),
+  ]);
+  return { items: page.items, total: Number(count.rows[0]?.n ?? 0) };
+}
 
-  updateShotIfChangeNoMatches(id, expectedChangeNo, content, actorSub) {
-    return queryShot(
-      `UPDATE ${SHOTS} SET
-         title = $3, place = $4, taken_at = $5, notes = $6, is_kept = $7,
-         image_url = $8, thumb_url = $9, image_sha256 = COALESCE($10, image_sha256),
-         change_date = $11, change_by = $12, change_no = change_no + 1
-       WHERE id = $1 AND change_no = $2
-       RETURNING *`,
-      [
-        id,
-        expectedChangeNo,
-        content.title,
-        content.place,
-        content.takenAt,
-        content.notes ?? null,
-        content.isKept,
-        content.imageUrl,
-        content.thumbUrl,
-        content.imageSha256 ?? null,
-        new Date(),
-        actorSub,
-      ],
-    );
-  },
+export async function insertShot(
+  id: string,
+  content: ShotContent,
+  actorSub: string,
+) {
+  const inserted = await queryShot(
+    `INSERT INTO ${SHOTS} (
+       id, title, place, taken_at, notes, is_kept, image_url, thumb_url,
+       image_sha256, record_status, change_no, create_date, create_by,
+       change_date, change_by
+     ) VALUES (
+       $1, $2, $3, $4, $5, $6, $7, $8, $9, 'Active', 1, $10, $11, $10, $11
+     )
+     ON CONFLICT (id) DO NOTHING
+     RETURNING *`,
+    [
+      id,
+      content.title,
+      content.place,
+      content.takenAt,
+      content.notes ?? null,
+      content.isKept,
+      content.imageUrl,
+      content.thumbUrl,
+      content.imageSha256 ?? null,
+      new Date(),
+      actorSub,
+    ],
+  );
+  const shot = inserted ?? (await findShotById(id));
+  if (!shot) throw new Error("Upsert returned no shot.");
+  return shot;
+}
 
-  softDeleteShot(id, actorSub) {
-    return queryShot(
-      `UPDATE ${SHOTS} SET
-         record_status = 'Deactive', change_date = $2, change_by = $3,
-         change_no = change_no + 1
-       WHERE id = $1 AND record_status = 'Active'
-       RETURNING *`,
-      [id, new Date(), actorSub],
-    );
-  },
+export function updateShotIfChangeNoMatches(
+  id: string,
+  expectedChangeNo: number,
+  content: ShotContent,
+  actorSub: string,
+) {
+  return queryShot(
+    `UPDATE ${SHOTS} SET
+       title = $3, place = $4, taken_at = $5, notes = $6, is_kept = $7,
+       image_url = $8, thumb_url = $9, image_sha256 = COALESCE($10, image_sha256),
+       change_date = $11, change_by = $12, change_no = change_no + 1
+     WHERE id = $1 AND change_no = $2
+     RETURNING *`,
+    [
+      id,
+      expectedChangeNo,
+      content.title,
+      content.place,
+      content.takenAt,
+      content.notes ?? null,
+      content.isKept,
+      content.imageUrl,
+      content.thumbUrl,
+      content.imageSha256 ?? null,
+      new Date(),
+      actorSub,
+    ],
+  );
+}
 
-  reactivateShot(id, actorSub) {
-    return queryShot(
-      `UPDATE ${SHOTS} SET
-         record_status = 'Active', change_date = $2, change_by = $3,
-         change_no = change_no + 1
-       WHERE id = $1 AND record_status = 'Deactive'
-       RETURNING *`,
-      [id, new Date(), actorSub],
-    );
-  },
+export function softDeleteShot(id: string, actorSub: string) {
+  return queryShot(
+    `UPDATE ${SHOTS} SET
+       record_status = 'Deactive', change_date = $2, change_by = $3,
+       change_no = change_no + 1
+     WHERE id = $1 AND record_status = 'Active'
+     RETURNING *`,
+    [id, new Date(), actorSub],
+  );
+}
 
-  setShotKept(id, isKept, actorSub) {
-    return queryShot(
-      `UPDATE ${SHOTS} SET
-         is_kept = $2, change_date = $3, change_by = $4, change_no = change_no + 1
-       WHERE id = $1 AND is_kept IS DISTINCT FROM $2
-       RETURNING *`,
-      [id, isKept, new Date(), actorSub],
-    );
-  },
+export function reactivateShot(id: string, actorSub: string) {
+  return queryShot(
+    `UPDATE ${SHOTS} SET
+       record_status = 'Active', change_date = $2, change_by = $3,
+       change_no = change_no + 1
+     WHERE id = $1 AND record_status = 'Deactive'
+     RETURNING *`,
+    [id, new Date(), actorSub],
+  );
+}
 
-  hardDeleteShot(id) {
-    return queryShot(`DELETE FROM ${SHOTS} WHERE id = $1 RETURNING *`, [id]);
-  },
+export function setShotKept(id: string, isKept: boolean, actorSub: string) {
+  return queryShot(
+    `UPDATE ${SHOTS} SET
+       is_kept = $2, change_date = $3, change_by = $4, change_no = change_no + 1
+     WHERE id = $1 AND is_kept IS DISTINCT FROM $2
+     RETURNING *`,
+    [id, isKept, new Date(), actorSub],
+  );
+}
 
-  async findShotIdByImageSha256(sha256) {
-    const result = await query<{ id: string }>(
-      `SELECT id FROM ${SHOTS} WHERE image_sha256 = $1`,
-      [sha256],
-    );
-    return result.rows[0]?.id ?? null;
-  },
+export function hardDeleteShot(id: string) {
+  return queryShot(`DELETE FROM ${SHOTS} WHERE id = $1 RETURNING *`, [id]);
+}
 
-  async claimIdempotencyKey(key, candidateShotId) {
-    await query(`DELETE FROM ${KEYS} WHERE id = $1 AND expires_at < now()`, [
+export async function findShotIdByImageSha256(sha256: string) {
+  const result = await query<{ id: string }>(
+    `SELECT id FROM ${SHOTS} WHERE image_sha256 = $1`,
+    [sha256],
+  );
+  return result.rows[0]?.id ?? null;
+}
+
+export async function claimIdempotencyKey(
+  key: string,
+  candidateShotId: string,
+) {
+  await query(`DELETE FROM ${KEYS} WHERE id = $1 AND expires_at < now()`, [
+    key,
+  ]);
+  const inserted = await query<{ shot_id: string }>(
+    `INSERT INTO ${KEYS} (id, shot_id, expires_at)
+     VALUES ($1, $2, $3)
+     ON CONFLICT (id) DO NOTHING
+     RETURNING shot_id`,
+    [
       key,
-    ]);
-    const inserted = await query<{ shot_id: string }>(
-      `INSERT INTO ${KEYS} (id, shot_id, expires_at)
-       VALUES ($1, $2, $3)
-       ON CONFLICT (id) DO NOTHING
-       RETURNING shot_id`,
-      [
-        key,
-        candidateShotId,
-        new Date(Date.now() + IDEMPOTENCY_TTL_HOURS * HOUR_MS),
-      ],
-    );
-    if (inserted.rows[0]) return inserted.rows[0].shot_id;
-    const existing = await query<{ shot_id: string }>(
-      `SELECT shot_id FROM ${KEYS} WHERE id = $1`,
-      [key],
-    );
-    const row = existing.rows[0];
-    if (!row) throw new Error("Upsert returned no idempotency key.");
-    return row.shot_id;
-  },
-};
+      candidateShotId,
+      new Date(Date.now() + IDEMPOTENCY_TTL_HOURS * HOUR_MS),
+    ],
+  );
+  if (inserted.rows[0]) return inserted.rows[0].shot_id;
+  const existing = await query<{ shot_id: string }>(
+    `SELECT shot_id FROM ${KEYS} WHERE id = $1`,
+    [key],
+  );
+  const row = existing.rows[0];
+  if (!row) throw new Error("Upsert returned no idempotency key.");
+  return row.shot_id;
+}
+
+export async function countShotsByStatus(): Promise<
+  Record<RecordStatus, number>
+> {
+  const { rows } = await query<{ record_status: RecordStatus; n: number }>(
+    `SELECT record_status, count(*)::int AS n FROM ${SHOTS} GROUP BY record_status`,
+  );
+  const counts = { Active: 0, Deactive: 0 };
+  for (const row of rows) counts[row.record_status] = row.n;
+  return counts;
+}

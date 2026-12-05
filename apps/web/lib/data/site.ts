@@ -1,6 +1,5 @@
 import "server-only";
 import { db, siteConfig, workExperiences, contacts } from "@/lib/db";
-import { CACHE_TAGS } from "@/lib/constants/cache";
 import { resolveContactLinks } from "@/lib/content/defaultContactLinks";
 import { cachedRead } from "@/lib/data/cached";
 import type { TimelineItemData } from "@/lib/types/workExperience";
@@ -17,7 +16,7 @@ export const getSiteConfig = cachedRead(
     const [config] = await db.select().from(siteConfig).limit(1);
     return config ?? null;
   },
-  { key: CACHE_TAGS.siteConfig, tags: [CACHE_TAGS.siteConfig] },
+  "site-config",
   () => null,
 );
 
@@ -29,7 +28,7 @@ export const getWorkExperience = cachedRead(
       .orderBy(...workExperienceOrderBy());
     return experiences.map(toTimelineItem);
   },
-  { key: CACHE_TAGS.workExperience, tags: [CACHE_TAGS.workExperience] },
+  "work-experience",
   () => [],
 );
 
@@ -41,6 +40,6 @@ export const getContacts = cachedRead(
       .orderBy(...contactsOrderBy());
     return resolveContactLinks(items.map(toContactLink));
   },
-  { key: CACHE_TAGS.contacts, tags: [CACHE_TAGS.contacts] },
+  "contacts",
   () => resolveContactLinks([]),
 );

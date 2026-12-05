@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
 import { CommandDialog, CommandInput } from "@/components/ui/command";
+import { pauseScroll } from "@/lib/motion/lenis";
 import { useCommandPalette } from "./useCommandPalette";
 import { shouldShowEasterEggProgress } from "@/lib/easter-eggs/secrets";
 import type { ContactLinkData } from "@/lib/types/contacts";
@@ -14,6 +16,10 @@ interface CommandPaletteProps {
 export function CommandPalette({ contacts }: CommandPaletteProps) {
   const palette = useCommandPalette();
   const { open, search, matchedSecrets } = palette;
+
+  useEffect(() => {
+    if (open) return pauseScroll();
+  }, [open]);
 
   const showEasterEggProgress = shouldShowEasterEggProgress(
     search,

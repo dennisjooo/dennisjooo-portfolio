@@ -60,12 +60,6 @@
     opacity: 1 !important;
     transform: none !important;
   }
-
-  .about-title,
-  .about-body {
-    transition: none !important;
-    transform: none !important;
-  }
 }
 
 .about-slide:not(:first-child) .about-title,

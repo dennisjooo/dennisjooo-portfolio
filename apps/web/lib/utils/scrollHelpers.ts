@@ -1,7 +1,6 @@
-import {
-  NAVBAR_OFFSET,
-  SCROLL_ANIMATION_DURATION,
-} from "@/lib/constants/scrolling";
+import { NAVBAR_OFFSET } from "@/lib/constants/scrolling";
+import { getLenis } from "@/lib/motion/lenis";
+import { isBelowMd, prefersReducedMotion } from "@/lib/utils/media";
 
 const PENDING_SECTION_KEY = "portfolio-pending-section";
 export const SCROLL_EVENTS = {
@@ -14,14 +13,8 @@ const INSTANT_SCROLL_LOCK_MS = 400;
 let scrollAnimationsReady = false;
 let programmaticScrollUntil = 0;
 
-export function beginProgrammaticScroll(
-  durationMs = INSTANT_SCROLL_LOCK_MS,
-): void {
-  if (typeof performance === "undefined") return;
-  programmaticScrollUntil = Math.max(
-    programmaticScrollUntil,
-    performance.now() + durationMs,
-  );
+function beginProgrammaticScroll(): void {
+  programmaticScrollUntil = performance.now() + INSTANT_SCROLL_LOCK_MS;
 }
 
 export function isProgrammaticScroll(): boolean {
@@ -35,22 +28,18 @@ export function setScrollAnimationsReady(ready: boolean): void {
 }
 
 export function canUseSmoothScroll(): boolean {
-  return !(
-    window.innerWidth < 768 ||
-    "ontouchstart" in window ||
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
+  return !(isBelowMd() || "ontouchstart" in window || prefersReducedMotion());
 }
 
 export function isScrollAnimationsReady(): boolean {
   return scrollAnimationsReady;
 }
 
-export function setPendingSectionScroll(sectionId: string): void {
+function setPendingSectionScroll(sectionId: string): void {
   sessionStorage.setItem(PENDING_SECTION_KEY, sectionId);
 }
 
-export function getPendingSectionScroll(): string | null {
+function getPendingSectionScroll(): string | null {
   return sessionStorage.getItem(PENDING_SECTION_KEY);
 }
 
@@ -58,69 +47,42 @@ export function clearPendingSectionScroll(): void {
   sessionStorage.removeItem(PENDING_SECTION_KEY);
 }
 
+function hashSection(): string {
+  return window.location.hash.substring(1);
+}
+
 export function isSectionNavigationPending(): boolean {
-  if (typeof window === "undefined") return false;
-  const hash = window.location.hash ? window.location.hash.substring(1) : "";
+  const hash = hashSection();
   return (hash !== "" && hash !== "home") || getPendingSectionScroll() !== null;
 }
 
 export function resolveSectionScrollTarget(): string {
-  const hash = window.location.hash ? window.location.hash.substring(1) : "";
-  return hash || getPendingSectionScroll() || "";
+  return hashSection() || getPendingSectionScroll() || "";
 }
 
-export function disableScrollRestoration(): void {
-  if ("scrollRestoration" in history) {
-    history.scrollRestoration = "manual";
-  }
+function jumpTo(top: number): void {
+  beginProgrammaticScroll();
+  const lenis = getLenis();
+  if (lenis) lenis.scrollTo(top, { immediate: true });
+  else window.scrollTo({ top, behavior: "instant" });
 }
 
-export function calculateCenteredScrollPosition(element: HTMLElement): number {
+export function scrollToCentered(element: HTMLElement): void {
   const rect = element.getBoundingClientRect();
-  const absoluteElementTop = rect.top + window.scrollY;
-  const middle =
-    absoluteElementTop -
-    window.innerHeight / 2 +
-    rect.height / 2 +
-    NAVBAR_OFFSET;
-  return middle;
+  jumpTo(
+    rect.top +
+      window.scrollY -
+      window.innerHeight / 2 +
+      rect.height / 2 +
+      NAVBAR_OFFSET,
+  );
 }
 
-export function scrollToCentered(
-  element: HTMLElement,
-  smooth: boolean = false,
-): void {
-  beginProgrammaticScroll(
-    smooth ? SCROLL_ANIMATION_DURATION : INSTANT_SCROLL_LOCK_MS,
-  );
-  const scrollPosition = calculateCenteredScrollPosition(element);
-
-  if (window.portfolioLenis) {
-    window.portfolioLenis.scrollTo(scrollPosition, { immediate: !smooth });
-  } else {
-    window.scrollTo({
-      top: scrollPosition,
-      behavior: smooth ? "smooth" : "instant",
-    });
-  }
-}
-
-export function scrollToTop(instant: boolean = false): void {
-  beginProgrammaticScroll(
-    instant ? INSTANT_SCROLL_LOCK_MS : SCROLL_ANIMATION_DURATION,
-  );
-  const lenis = window.portfolioLenis;
-
-  if (instant) {
-    window.scrollTo(0, 0);
-    // Restarting drops Lenis's old target, which would otherwise scroll back.
-    lenis?.stop();
-    requestAnimationFrame(() => window.portfolioLenis?.start());
-  } else if (lenis) {
-    lenis.scrollTo(0, { immediate: false });
-  } else {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
+export function scrollToTop(): void {
+  beginProgrammaticScroll();
+  window.scrollTo(0, 0);
+  // Without this, Lenis keeps its old target and scrolls back.
+  getLenis()?.scrollTo(0, { immediate: true, force: true });
 }
 
 async function refreshScrollTrigger(): Promise<void> {
@@ -133,7 +95,7 @@ async function refreshScrollTrigger(): Promise<void> {
 }
 
 export function scrollToTopWithRefresh(): void {
-  scrollToTop(true);
+  scrollToTop();
   requestAnimationFrame(() => {
     void refreshScrollTrigger();
   });
@@ -148,20 +110,9 @@ function getSectionScrollTop(el: HTMLElement): number {
  * GSAP pin-spacers break scrollIntoView on pinned elements; scroll to the spacer instead.
  * Sections align to the viewport top so the sticky hero is fully covered by home-content.
  */
-export function scrollToSection(sectionId: string, instant = true): void {
+function scrollToSection(sectionId: string): void {
   const el = document.getElementById(sectionId);
-  if (!el) return;
-
-  beginProgrammaticScroll(
-    instant ? INSTANT_SCROLL_LOCK_MS : SCROLL_ANIMATION_DURATION,
-  );
-  const top = getSectionScrollTop(el);
-
-  if (window.portfolioLenis) {
-    window.portfolioLenis.scrollTo(top, { immediate: instant });
-  } else {
-    window.scrollTo({ top, behavior: instant ? "instant" : "smooth" });
-  }
+  if (el) jumpTo(getSectionScrollTop(el));
 }
 
 export function goToSection(
@@ -171,7 +122,7 @@ export function goToSection(
 ): void {
   if (pathname === "/") {
     if (sectionId === "home") {
-      scrollToTop(true);
+      scrollToTop();
     } else {
       scrollToSection(sectionId);
     }
@@ -199,12 +150,12 @@ function waitForWindowEvent(
 }
 
 async function waitForContentRevealed(timeoutMs = 3000): Promise<void> {
-  if (document.querySelector('[data-content-ready="true"]')) return;
+  if (document.documentElement.hasAttribute("data-scroll-ready")) return;
   await waitForWindowEvent(SCROLL_EVENTS.contentRevealed, timeoutMs);
 }
 
 async function waitForLenis(timeoutMs = 3000): Promise<void> {
-  if (window.portfolioLenis || !canUseSmoothScroll()) return;
+  if (getLenis() || !canUseSmoothScroll()) return;
   await waitForWindowEvent(SCROLL_EVENTS.lenisReady, timeoutMs);
 }
 
@@ -240,7 +191,7 @@ export async function scrollToSectionWhenReady(
       continue;
     }
 
-    scrollToSection(sectionId, true);
+    scrollToSection(sectionId);
 
     await new Promise((resolve) => setTimeout(resolve, 80 + attempt * 50));
 

@@ -12,7 +12,7 @@ import { adminQueryKey, useRefreshAdmin } from "./useRefreshAdmin";
 export function useAdminForm<T>(entity: AdminFormEntityKey, id?: string) {
   const router = useRouter();
   const trpcClient = useTRPCClient();
-  const refresh = useRefreshAdmin(entity);
+  const refresh = useRefreshAdmin();
   const { itemName, path, get, create, update } = ADMIN_FORM_ENTITIES[entity];
 
   const itemQuery = useQuery({

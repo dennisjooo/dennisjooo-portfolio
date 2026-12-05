@@ -4,14 +4,8 @@ import type {
   PresignedPut,
 } from "@/schemas/upload";
 import { encodeShotPhoto } from "@/components/shot-admin/make-shot-thumb";
+import { withImageFrame } from "@/components/shots/image-frame";
 import { isAllowedImageMimeType } from "@/config/limits";
-
-export type PreparedShotPhoto = {
-  signed: PresignResponse;
-  image: Blob;
-  thumb: Blob;
-  thumbSize: { width: number; height: number };
-};
 
 async function putToR2(put: PresignedPut, body: Blob): Promise<void> {
   const response = await fetch(put.uploadUrl, {
@@ -26,10 +20,11 @@ async function putToR2(put: PresignedPut, body: Blob): Promise<void> {
   }
 }
 
-export async function prepareShotPhoto(
+/** Encodes, presigns and uploads. Resolves with the stored URLs only once both objects exist. */
+export async function uploadShotPhoto(
   file: File,
   presign: (input: PresignRequest) => Promise<PresignResponse>,
-): Promise<PreparedShotPhoto> {
+): Promise<{ imageUrl: string; thumbUrl: string }> {
   const encoded = await encodeShotPhoto(file);
   const imageType = encoded.image.type || file.type;
   const thumbType = encoded.thumb.type;
@@ -43,19 +38,12 @@ export async function prepareShotPhoto(
     image: { contentType: imageType, byteLength: encoded.image.size },
     thumb: { contentType: thumbType, byteLength: encoded.thumb.size },
   });
-  return {
-    signed,
-    image: encoded.image,
-    thumb: encoded.thumb,
-    thumbSize: encoded.thumbSize,
-  };
-}
-
-export async function putPreparedShotPhoto(
-  prepared: PreparedShotPhoto,
-): Promise<void> {
   await Promise.all([
-    putToR2(prepared.signed.image, prepared.image),
-    putToR2(prepared.signed.thumb, prepared.thumb),
+    putToR2(signed.image, encoded.image),
+    putToR2(signed.thumb, encoded.thumb),
   ]);
+  return {
+    imageUrl: signed.image.publicUrl,
+    thumbUrl: withImageFrame(signed.thumb.publicUrl, encoded.thumbSize),
+  };
 }

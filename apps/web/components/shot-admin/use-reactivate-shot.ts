@@ -7,7 +7,7 @@ import { siteToast } from "@/lib/ui/siteToast";
 
 export function useReactivateShot() {
   const trpc = useTRPC();
-  const refresh = useRefreshAdmin("shots");
+  const refresh = useRefreshAdmin();
 
   return useMutation(
     trpc.shots.reactivate.mutationOptions({

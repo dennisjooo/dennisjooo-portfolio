@@ -16,7 +16,6 @@ export function ShotDim() {
       const t = Math.min(1, window.scrollY / max);
       const dim = motion.matches ? (t > 0.05 ? 1 : 0) : t;
       el.style.opacity = (dim * 0.78).toFixed(3);
-      el.closest("article")?.style.setProperty("--shot-dim", dim.toFixed(3));
     };
     const onScroll = () => {
       if (frame.id) return;
@@ -29,7 +28,6 @@ export function ShotDim() {
       window.removeEventListener("scroll", onScroll);
       motion.removeEventListener("change", apply);
       if (frame.id) window.cancelAnimationFrame(frame.id);
-      el.closest("article")?.style.removeProperty("--shot-dim");
     };
   }, []);
 

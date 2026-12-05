@@ -4,13 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { TRPCClientErrorLike } from "@trpc/client";
 import { useRouter } from "next/navigation";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type FormEvent,
-  type ReactNode,
-} from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
 import { FormField } from "@/components/admin/shared/FormField";
@@ -22,11 +16,7 @@ import {
   emptyPhotoMetadataUpdates,
   readShotPhotoMetadata,
 } from "@/components/shot-admin/read-shot-photo-metadata";
-import {
-  prepareShotPhoto,
-  putPreparedShotPhoto,
-  type PreparedShotPhoto,
-} from "@/components/shot-admin/upload-shot-photo";
+import { uploadShotPhoto } from "@/components/shot-admin/upload-shot-photo";
 import { DatePicker } from "@/components/shot-admin/date-picker";
 import { TimePicker } from "@/components/shot-admin/time-picker";
 import {
@@ -34,14 +24,9 @@ import {
   splitTakenAt,
   toTakenAtInputValue,
 } from "@/components/shots/format-shot-date";
-import { withImageFrame } from "@/components/shots/image-frame";
 import { SHOT_COPY } from "@/components/shots/shot-copy";
 import { useTRPC } from "@/lib/trpc/client";
-import {
-  PHOTO_DUPLICATE_MESSAGE,
-  ShotCreateSchema,
-  ShotUpdateSchema,
-} from "@/schemas/shot";
+import { PHOTO_DUPLICATE_MESSAGE, ShotCreateSchema } from "@/schemas/shot";
 import type { ShotAdminDto } from "@/schemas/shot-dto";
 import type { AppRouter } from "@/lib/trpc/router";
 
@@ -103,21 +88,19 @@ export function ShotForm({
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const router = useRouter();
-  const refresh = useRefreshAdmin("shots");
+  const refresh = useRefreshAdmin();
   // One key per form instance, so a resubmit after a failure cannot create a second shot.
   const [idempotencyKey] = useState(() => crypto.randomUUID());
   const [serverError, setServerError] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const stagedFileRef = useRef<File | null>(null);
-  const imageSha256Ref = useRef<string | null>(null);
-  const preparedPhotoRef = useRef<PreparedShotPhoto | null>(null);
+  // The staged file once it is stored, so a retried save does not upload it again.
+  const uploadedRef = useRef<{
+    imageUrl: string;
+    thumbUrl: string;
+    imageSha256: string;
+  } | null>(null);
   const photoMetaGenRef = useRef(0);
-  const persistedIdRef = useRef(shot?.id);
-  const changeNoRef = useRef(shot?.changeNo);
-  // Hiding or reactivating from this page bumps changeNo; the next save must send it.
-  useEffect(() => {
-    changeNoRef.current = shot?.changeNo;
-  }, [shot?.changeNo]);
   const presign = useMutation(trpc.uploads.presign.mutationOptions());
 
   const form = useForm<FormInput, unknown, FormOutput>({
@@ -186,30 +169,33 @@ export function ShotForm({
   const isSaving = create.isPending || update.isPending;
   const isBusy = isSaving || isUploading;
 
-  async function saveShot(values: FormOutput, imageSha256: string | null) {
-    const id = persistedIdRef.current;
-    const changeNo = changeNoRef.current;
-    if (id && changeNo != null) {
-      const parsed = ShotUpdateSchema.safeParse({
-        ...values,
-        changeNo,
-        ...(imageSha256 ? { imageSha256 } : {}),
+  /** Returns false when the photo cannot be used; the field already says why. */
+  async function uploadStagedPhoto(file: File): Promise<boolean> {
+    setIsUploading(true);
+    try {
+      const imageSha256 = await sha256Hex(await file.arrayBuffer());
+      const { inUse } = await queryClient.fetchQuery({
+        ...trpc.shots.imageHashInUse.queryOptions({
+          sha256: imageSha256,
+          exceptId: shot?.id,
+        }),
+        staleTime: 0,
       });
-      if (!parsed.success) {
-        setServerError(SHOT_COPY.form.saveFailed);
-        throw new Error("invalid update");
+      if (inUse) {
+        form.setError("imageUrl", { message: PHOTO_DUPLICATE_MESSAGE });
+        return false;
       }
-      const saved = await update.mutateAsync({ id, shot: parsed.data });
-      changeNoRef.current = saved.changeNo;
-      return;
+      const urls = await uploadShotPhoto(file, (input) =>
+        presign.mutateAsync(input),
+      );
+      uploadedRef.current = { ...urls, imageSha256 };
+      return true;
+    } catch {
+      form.setError("imageUrl", { message: SHOT_COPY.form.photoUploadFailed });
+      return false;
+    } finally {
+      setIsUploading(false);
     }
-    const saved = await create.mutateAsync({
-      ...values,
-      ...(imageSha256 ? { imageSha256 } : {}),
-      idempotencyKey,
-    });
-    persistedIdRef.current = saved.id;
-    changeNoRef.current = saved.changeNo;
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -225,43 +211,13 @@ export function ShotForm({
     }
     if (!ready || !hasPhoto) return;
 
-    let imageSha256 = imageSha256Ref.current;
-    let prepared = preparedPhotoRef.current;
-    if (file) {
-      try {
-        const sha256 = await sha256Hex(await file.arrayBuffer());
-        const { inUse } = await queryClient.fetchQuery({
-          ...trpc.shots.imageHashInUse.queryOptions({
-            sha256,
-            exceptId: persistedIdRef.current ?? shot?.id,
-          }),
-          staleTime: 0,
-        });
-        if (inUse) {
-          form.setError("imageUrl", {
-            message: PHOTO_DUPLICATE_MESSAGE,
-          });
-          return;
-        }
-        if (!prepared) {
-          prepared = await prepareShotPhoto(file, (input) =>
-            presign.mutateAsync(input),
-          );
-          preparedPhotoRef.current = prepared;
-          imageSha256Ref.current = sha256;
-        }
-        imageSha256 = sha256;
-        form.setValue("imageUrl", prepared.signed.image.publicUrl);
-        form.setValue(
-          "thumbUrl",
-          withImageFrame(prepared.signed.thumb.publicUrl, prepared.thumbSize),
-        );
-      } catch {
-        form.setError("imageUrl", {
-          message: SHOT_COPY.form.photoUploadFailed,
-        });
-        return;
-      }
+    if (file && !uploadedRef.current && !(await uploadStagedPhoto(file))) {
+      return;
+    }
+    const uploaded = uploadedRef.current;
+    if (uploaded) {
+      form.setValue("imageUrl", uploaded.imageUrl);
+      form.setValue("thumbUrl", uploaded.thumbUrl);
     }
 
     const parsed = ShotCreateSchema.safeParse(form.getValues());
@@ -274,27 +230,22 @@ export function ShotForm({
       }
       return;
     }
+    const content = {
+      ...parsed.data,
+      ...(uploaded ? { imageSha256: uploaded.imageSha256 } : {}),
+    };
 
     try {
-      await saveShot(parsed.data, imageSha256);
+      if (shot) {
+        await update.mutateAsync({
+          id: shot.id,
+          shot: { ...content, changeNo: shot.changeNo },
+        });
+      } else {
+        await create.mutateAsync({ ...content, idempotencyKey });
+      }
     } catch {
       return;
-    }
-
-    if (prepared) {
-      setIsUploading(true);
-      try {
-        await putPreparedShotPhoto(prepared);
-        stagedFileRef.current = null;
-        preparedPhotoRef.current = null;
-      } catch {
-        form.setError("imageUrl", {
-          message: SHOT_COPY.form.photoUploadFailed,
-        });
-        return;
-      } finally {
-        setIsUploading(false);
-      }
     }
 
     await onSaved();
@@ -431,8 +382,7 @@ export function ShotForm({
               }}
               onFile={(file) => {
                 stagedFileRef.current = file;
-                preparedPhotoRef.current = null;
-                imageSha256Ref.current = null;
+                uploadedRef.current = null;
                 if (file) void fillFromPhotoMetadata(file);
                 else photoMetaGenRef.current += 1;
               }}

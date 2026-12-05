@@ -1,4 +1,4 @@
-import { and, desc, eq, ne } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { db, workExperiences } from "@/lib/db";
 import { queryAll } from "@/lib/db/paginate";
 import { reorderRows } from "@/lib/db/reorder";
@@ -45,19 +45,7 @@ export const workExperienceRouter = createTRPCRouter({
   create: protectedProcedure
     .input(workExperienceCreateInput)
     .mutation(async ({ input }) => {
-      let order = input.order;
-      if (order === undefined) {
-        const [last] = await db
-          .select({ order: workExperiences.order })
-          .from(workExperiences)
-          .orderBy(desc(workExperiences.order))
-          .limit(1);
-        order = last ? (last.order ?? 0) + 1 : 0;
-      }
-      const [item] = await db
-        .insert(workExperiences)
-        .values({ ...input, order })
-        .returning();
+      const [item] = await db.insert(workExperiences).values(input).returning();
       revalidateContent();
       return item;
     }),

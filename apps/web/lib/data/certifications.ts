@@ -1,7 +1,6 @@
 import "server-only";
 import { certifications, type Certification } from "@/lib/db";
 import { queryPage } from "@/lib/db/paginate";
-import { CACHE_TAGS } from "@/lib/constants/cache";
 import { PUBLIC_LIST_PAGE_SIZE } from "@/lib/constants/blogsList";
 import { cachedRead } from "@/lib/data/cached";
 import { emptyPage } from "@/lib/types/pagination";
@@ -15,6 +14,6 @@ export const getCertifications = cachedRead(
       cursor,
       limit,
     }),
-  { key: "certifications-list", tags: [CACHE_TAGS.certifications] },
+  "certifications-list",
   (...[, limit = PUBLIC_LIST_PAGE_SIZE]) => emptyPage<Certification>(limit),
 );

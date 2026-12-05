@@ -1,16 +1,12 @@
 "use client";
 
 import { ReactNode, useEffect } from "react";
-import {
-  canUseSmoothScroll,
-  disableScrollRestoration,
-  SCROLL_EVENTS,
-} from "@/lib/utils/scrollHelpers";
+import { setLenis } from "@/lib/motion/lenis";
+import { canUseSmoothScroll, SCROLL_EVENTS } from "@/lib/utils/scrollHelpers";
 import { whenIdle } from "@/lib/utils/whenIdle";
 
 export const SmoothScroll = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
-    disableScrollRestoration();
     if (!canUseSmoothScroll()) return;
 
     let disposed = false;
@@ -34,7 +30,7 @@ export const SmoothScroll = ({ children }: { children: ReactNode }) => {
       });
       const raf = (time: number) => lenis.raf(time * 1000);
 
-      window.portfolioLenis = lenis;
+      setLenis(lenis);
       window.dispatchEvent(new Event(SCROLL_EVENTS.lenisReady));
       lenis.on("scroll", ScrollTrigger.update);
       gsap.ticker.add(raf);
@@ -43,7 +39,7 @@ export const SmoothScroll = ({ children }: { children: ReactNode }) => {
       dispose = () => {
         gsap.ticker.remove(raf);
         lenis.destroy();
-        delete window.portfolioLenis;
+        setLenis(undefined);
       };
     };
 

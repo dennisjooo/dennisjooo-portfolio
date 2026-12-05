@@ -15,7 +15,7 @@ export function KeepShotToggle({
   shot: Pick<ShotAdminDto, "id" | "isKept">;
 }) {
   const trpc = useTRPC();
-  const refresh = useRefreshAdmin("shots");
+  const refresh = useRefreshAdmin();
   const setKept = useMutation(
     trpc.shots.setKept.mutationOptions({
       onSuccess: refresh,

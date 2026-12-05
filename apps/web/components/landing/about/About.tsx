@@ -1,16 +1,13 @@
 "use client";
 
-import React, { useRef, useMemo } from "react";
+import React, { useRef } from "react";
 import { cn } from "@/lib/utils";
 import { SectionHeader } from "@/components/shared/layout/SectionHeader";
 import { sectionInnerClasses } from "@/components/shared/layout/SectionShell";
 import { MobileView } from "./MobileView";
 import { DesktopView } from "./DesktopView";
 import { useAboutAnimations } from "./useAboutAnimations";
-import {
-  resolveAboutContent,
-  type AboutContent,
-} from "@/lib/content/aboutContent";
+import type { AboutContent } from "@/lib/content/aboutContent";
 import {
   aboutDesktopScrollDistance,
   aboutMobileScrollDistance,
@@ -18,17 +15,15 @@ import {
 
 interface AboutProps {
   profileImageUrl?: string;
-  aboutContent?: AboutContent;
+  aboutContent: AboutContent;
 }
 
-const About: React.FC<AboutProps> = ({ profileImageUrl, aboutContent }) => {
+const About: React.FC<AboutProps> = ({
+  profileImageUrl,
+  aboutContent: contentSections,
+}) => {
   const sectionRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-
-  const contentSections = useMemo(
-    () => resolveAboutContent(aboutContent),
-    [aboutContent],
-  );
 
   const mobileScroll = aboutMobileScrollDistance(contentSections.length);
   const desktopScroll = aboutDesktopScrollDistance(contentSections.length);

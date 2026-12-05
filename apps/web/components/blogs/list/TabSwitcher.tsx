@@ -3,27 +3,24 @@
 import { m } from "@/components/motion";
 import React from "react";
 
-import { type BlogsListTab } from "@/lib/constants/blogsList";
+import {
+  BLOGS_LIST_TABS,
+  BLOGS_LIST_TAB_LABELS,
+  type BlogsListTab,
+} from "@/lib/constants/blogsList";
 
 interface TabSwitcherProps {
   activeTab: BlogsListTab;
   onTabChange: (tab: BlogsListTab) => void;
-  tabs: BlogsListTab[];
 }
-
-const tabLabels: Record<BlogsListTab, string> = {
-  blog: "Blogs",
-  certifications: "Certifications",
-};
 
 export default function TabSwitcher({
   activeTab,
   onTabChange,
-  tabs,
 }: TabSwitcherProps) {
   return (
     <m.div className="mb-8 flex items-center gap-6 border-b border-border pb-4 md:gap-10">
-      {tabs.map((tab, index) => (
+      {BLOGS_LIST_TABS.map((tab, index) => (
         <m.button
           key={tab}
           onClick={() => onTabChange(tab)}
@@ -42,15 +39,11 @@ export default function TabSwitcher({
                 : "text-muted-foreground hover:text-foreground"
             } `}
           >
-            {tabLabels[tab]}
+            {BLOGS_LIST_TAB_LABELS[tab]}
           </span>
 
           {activeTab === tab && (
-            <m.div
-              layoutId="tab-indicator"
-              className="absolute right-0 -bottom-4 left-0 h-[2px] bg-foreground"
-              transition={{ type: "spring", bounce: 0, duration: 0.35 }}
-            />
+            <div className="absolute right-0 -bottom-4 left-0 h-[2px] bg-foreground" />
           )}
         </m.button>
       ))}

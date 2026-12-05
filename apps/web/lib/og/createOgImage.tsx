@@ -4,10 +4,9 @@ import {
   sansFontFamily,
   serifFontFamily,
 } from "@/lib/og/serifFont";
-import { OG_INK, OG_MUTED, OG_RULE } from "@/lib/og/ogPalette";
+import { INK, MUTED, RULE } from "@/lib/constants/palette";
 
 export { OgBackground } from "./OgBackground";
-export { OG_INK, OG_MUTED, OG_PAPER, OG_RULE } from "./ogPalette";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -18,7 +17,7 @@ export function OgDivider({ width = 64 }: { width?: number }) {
         display: "flex",
         width,
         height: 1,
-        backgroundColor: OG_INK,
+        backgroundColor: INK,
         opacity: 0.18,
       }}
     />
@@ -39,7 +38,7 @@ export function OgSerifTitle({
         fontFamily: serifFontFamily,
         fontSize,
         fontWeight: 400,
-        color: OG_INK,
+        color: INK,
         letterSpacing: "-0.035em",
         lineHeight: 1.1,
       }}
@@ -63,7 +62,7 @@ export function OgSansCopy({
         fontFamily: sansFontFamily,
         fontSize,
         fontWeight: 400,
-        color: OG_MUTED,
+        color: MUTED,
         lineHeight: 1.4,
       }}
     >
@@ -86,7 +85,7 @@ export function OgMonoLabel({
         fontFamily: monoFontFamily,
         fontSize: size === "md" ? 18 : 14,
         fontWeight: 400,
-        color: OG_MUTED,
+        color: MUTED,
       }}
     >
       {children}
@@ -100,7 +99,7 @@ function OgViewfinderCorner({
   position: "tl" | "tr" | "bl" | "br";
 }) {
   const size = 16;
-  const hair = `1px solid ${OG_INK}`;
+  const hair = `1px solid ${INK}`;
   const isTop = position === "tl" || position === "tr";
   const isLeft = position === "tl" || position === "bl";
 
@@ -136,8 +135,8 @@ function OgNameLine({
       style={{
         display: "flex",
         width: "100%",
-        borderTop: borderTop ? `1px solid ${OG_RULE}` : "0px solid transparent",
-        borderBottom: `1px solid ${OG_RULE}`,
+        borderTop: borderTop ? `1px solid ${RULE}` : "0px solid transparent",
+        borderBottom: `1px solid ${RULE}`,
         padding: "4px 32px",
       }}
     >
@@ -147,7 +146,7 @@ function OgNameLine({
           fontFamily: serifFontFamily,
           fontSize: 118,
           fontWeight: 400,
-          color: OG_INK,
+          color: INK,
           letterSpacing: "-0.035em",
           lineHeight: 1.04,
         }}
@@ -186,8 +185,8 @@ export function OgHeroLockup({
           flexDirection: "column",
           position: "relative",
           width: "100%",
-          borderLeft: `1px solid ${OG_RULE}`,
-          borderRight: `1px solid ${OG_RULE}`,
+          borderLeft: `1px solid ${RULE}`,
+          borderRight: `1px solid ${RULE}`,
         }}
       >
         <OgViewfinderCorner position="tl" />
@@ -203,7 +202,7 @@ export function OgHeroLockup({
             bottom: 0,
             left: "33.33%",
             width: 1,
-            backgroundColor: OG_RULE,
+            backgroundColor: RULE,
             opacity: 0.7,
           }}
         />
@@ -215,7 +214,7 @@ export function OgHeroLockup({
             bottom: 0,
             left: "66.66%",
             width: 1,
-            backgroundColor: OG_RULE,
+            backgroundColor: RULE,
             opacity: 0.7,
           }}
         />

@@ -34,14 +34,6 @@ const CommandDialog = ({
     onOpenChange?.(false);
   };
 
-  React.useEffect(() => {
-    if (!open) return;
-    window.portfolioLenis?.stop();
-    return () => {
-      window.portfolioLenis?.start();
-    };
-  }, [open]);
-
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange} {...props}>
       <DialogPrimitive.Portal>

@@ -11,6 +11,8 @@ import {
 import { usePathname } from "next/navigation";
 import { dismissSSRCover } from "./dismissSSRCover";
 import { FIRST_VISIT_KEY } from "@/lib/constants/loader";
+import { pauseScroll } from "@/lib/motion/lenis";
+import { prefersReducedMotion } from "@/lib/utils/media";
 import {
   isScrollAnimationsReady,
   SCROLL_EVENTS,
@@ -52,11 +54,7 @@ export function LoadingProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useLayoutEffect(() => {
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-
-    if (reduceMotion || pathname !== "/") {
+    if (prefersReducedMotion() || pathname !== "/") {
       revealContent();
       return;
     }
@@ -98,16 +96,8 @@ export function LoadingProvider({ children }: { children: ReactNode }) {
 
   // The SSR critical CSS blocks native scrolling until reveal; Lenis needs telling.
   useEffect(() => {
-    if (revealed) return;
-    const pause = () => window.portfolioLenis?.stop();
-
-    pause();
-    window.addEventListener(SCROLL_EVENTS.lenisReady, pause);
-    return () => {
-      window.removeEventListener(SCROLL_EVENTS.lenisReady, pause);
-      window.portfolioLenis?.start();
-    };
+    if (!revealed) return pauseScroll();
   }, [revealed]);
 
-  return <div data-content-ready={revealed ? "true" : "false"}>{children}</div>;
+  return children;
 }

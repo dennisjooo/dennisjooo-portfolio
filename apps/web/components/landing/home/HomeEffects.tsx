@@ -7,6 +7,7 @@ import {
   scrollToSectionWhenReady,
   scrollToTop,
 } from "@/lib/utils/scrollHelpers";
+import { isBelowMd, prefersReducedMotion } from "@/lib/utils/media";
 import { whenIdle } from "@/lib/utils/whenIdle";
 
 function setHomeVisibility(isVisible: boolean) {
@@ -24,7 +25,7 @@ export function HomeEffects() {
     const isHashNav = sectionId !== "" && sectionId !== "home";
 
     if (!isHashNav) {
-      if (sectionId === "home") scrollToTop(true);
+      if (sectionId === "home") scrollToTop();
       clearPendingSectionScroll();
       setHomeVisibility(true);
       return;
@@ -44,17 +45,11 @@ export function HomeEffects() {
   }, []);
 
   useEffect(() => {
-    const heroElement =
-      document.getElementById("home-hero-foreground") ??
-      document.getElementById("home-hero");
+    const heroElement = document.getElementById("home-hero-foreground");
     const contentElement = document.getElementById("home-content");
     if (!heroElement || !contentElement) return;
 
-    const isMobile = window.innerWidth < 768;
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (isMobile || prefersReducedMotion) return;
+    if (isBelowMd() || prefersReducedMotion()) return;
 
     let disposed = false;
     let dispose: (() => void) | undefined;

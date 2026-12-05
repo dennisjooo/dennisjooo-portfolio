@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { db, certifications } from "@/lib/db";
 import { queryPage } from "@/lib/db/paginate";
 import { getCertifications } from "@/lib/data/certifications";
@@ -15,11 +15,9 @@ import { createTRPCRouter, protectedProcedure, publicProcedure } from "../init";
 import { revalidateContent } from "../revalidate";
 import { notFound } from "../notFound";
 
-async function certificationObjectUrls(id: string, link: string) {
+async function legacyFolderUrls(id: string) {
   const { blobs } = await list({ prefix: `${CERTIFICATIONS_FOLDER}/${id}/` });
-  const urls = new Set(blobs.map((blob) => blob.url));
-  if (isPublicObjectUrl(link)) urls.add(link);
-  return [...urls];
+  return blobs.map((blob) => blob.url);
 }
 
 const SORT_COLUMNS = {
@@ -83,14 +81,25 @@ export const certificationsRouter = createTRPCRouter({
       .from(certifications)
       .where(eq(certifications.id, input.id));
     if (!item) notFound("Certification");
+    // Identical uploads share one object, so another record may still use it.
+    const [otherUsage] = await db
+      .select({ id: certifications.id })
+      .from(certifications)
+      .where(
+        and(
+          eq(certifications.link, item.link),
+          ne(certifications.id, input.id),
+        ),
+      )
+      .limit(1);
     await db.delete(certifications).where(eq(certifications.id, input.id));
     // Listing is part of the cleanup, so it must not fail the delete either.
-    deleteInBackground(
-      await certificationObjectUrls(input.id, item.link).catch((err) => {
-        console.error("Failed to list certification objects:", err);
-        return [];
-      }),
-    );
+    const urls = await legacyFolderUrls(input.id).catch((err): string[] => {
+      console.error("Failed to list certification objects:", err);
+      return [];
+    });
+    if (!otherUsage && isPublicObjectUrl(item.link)) urls.push(item.link);
+    deleteInBackground(urls);
     revalidateContent();
     return { ok: true };
   }),

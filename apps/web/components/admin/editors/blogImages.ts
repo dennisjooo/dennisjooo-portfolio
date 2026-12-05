@@ -1,6 +1,5 @@
 import { blogFolder } from "@/lib/storage/paths";
 import { uploadFile } from "@/lib/storage/uploadFile";
-import { isPublicObjectUrl } from "@/lib/storage/urls";
 import { splitImageSize } from "@/lib/utils/imageSize";
 import { createUrlSlug, resolveBlogSlug } from "@/lib/utils/urlHelpers";
 
@@ -13,16 +12,6 @@ export interface PendingImage {
 export interface BlogContentContext {
   title?: string;
   slug?: string;
-}
-
-export function extractImages(content: string): string[] {
-  const regex = /!\[.*?\]\((.*?)\)/g;
-  const matches: string[] = [];
-  let match;
-  while ((match = regex.exec(content)) !== null) {
-    matches.push(splitImageSize(match[1]).src);
-  }
-  return matches;
 }
 
 export async function processBlogContent(
@@ -65,29 +54,4 @@ export async function processBlogContent(
 
   await Promise.all(uploadPromises);
   return processedContent;
-}
-
-export async function deleteOrphanedImages(
-  initialContent: string,
-  initialImageUrl: string | null | undefined,
-  finalContent: string,
-  currentImageUrl: string | null | undefined,
-): Promise<void> {
-  const initialImages = extractImages(initialContent);
-  if (initialImageUrl) initialImages.push(initialImageUrl);
-
-  const currentImages = extractImages(finalContent);
-  if (currentImageUrl) currentImages.push(currentImageUrl);
-
-  const imagesToDelete = initialImages.filter(
-    (url) => !currentImages.includes(url) && isPublicObjectUrl(url),
-  );
-
-  if (imagesToDelete.length > 0) {
-    await fetch("/api/upload", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ urls: imagesToDelete }),
-    });
-  }
 }

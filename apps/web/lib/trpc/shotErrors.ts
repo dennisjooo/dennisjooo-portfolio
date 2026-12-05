@@ -5,9 +5,7 @@ export type AppErrorCode =
   | "validation_failed"
   | "not_found"
   | "unauthenticated"
-  | "forbidden"
   | "conflict"
-  | "overloaded"
   | "internal_error";
 
 type FieldIssue = { path: string; message: string };
@@ -23,10 +21,8 @@ const MESSAGES: Record<AppErrorCode, string> = {
   validation_failed: "Some fields are not valid. Fix them and try again.",
   not_found: "This shot is not available.",
   unauthenticated: "Sign in to continue.",
-  forbidden: "This account is not allowed to do that.",
   conflict:
     "This shot changed since you opened it. Reload to get the latest version, then save again.",
-  overloaded: "The upload service is busy. Try again in a moment.",
   internal_error: "Something went wrong on our side. Try again.",
 };
 
@@ -34,9 +30,7 @@ const TRPC_CODE_FOR: Record<AppErrorCode, TRPCError["code"]> = {
   validation_failed: "BAD_REQUEST",
   not_found: "NOT_FOUND",
   unauthenticated: "UNAUTHORIZED",
-  forbidden: "FORBIDDEN",
   conflict: "CONFLICT",
-  overloaded: "SERVICE_UNAVAILABLE",
   internal_error: "INTERNAL_SERVER_ERROR",
 };
 
@@ -52,12 +46,8 @@ function toAppCode(code: TRPCError["code"]): AppErrorCode {
       return "not_found";
     case "UNAUTHORIZED":
       return "unauthenticated";
-    case "FORBIDDEN":
-      return "forbidden";
     case "CONFLICT":
       return "conflict";
-    case "SERVICE_UNAVAILABLE":
-      return "overloaded";
     default:
       return "internal_error";
   }
