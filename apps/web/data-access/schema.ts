@@ -75,9 +75,4 @@ export async function ensureShotSchema(pool: Pool): Promise<void> {
       expires_at timestamptz NOT NULL
     )
   `);
-  for (const table of ["shots", "shot_audit_events", "shot_idempotency_keys"]) {
-    await pool.query(
-      `ALTER TABLE ${rel(table)} DROP COLUMN IF EXISTS mongo_doc`,
-    );
-  }
 }
