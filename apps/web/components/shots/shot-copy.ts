@@ -17,7 +17,10 @@ export const SHOT_COPY = {
   retry: "Try again",
   readStory: "Read the story",
   notFound: "This photo is not available.",
-  emptyGallery: "Nothing here yet. Check back soon.",
+  emptyGallery: {
+    title: "No photos yet",
+    body: "New shots land here as they're added. Check back soon.",
+  },
   galleryMoreFailed: "More photos could not load.",
   viewPhoto: "View photo",
   shotNavLabel: "More photos",

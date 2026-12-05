@@ -97,7 +97,7 @@ html.dark {
   --radius-pill: 0px;
   --site-header-h: calc(3rem + max(0.75rem, env(safe-area-inset-top, 0px)));
   /* Shot page first screen: remaining viewport after header, back link, and article pt-4. Footer sits below. */
-  --shot-frame-h: calc(100dvh - var(--site-header-h) - 3rem);
+  --shot-frame-h: calc(100dvh - var(--site-header-h) - 6rem);
   --shot-dim: 0;
   --rule-hair: 1px;
   --shadow-card: none;

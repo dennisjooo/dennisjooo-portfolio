@@ -6,7 +6,6 @@ import { ChevronDown } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { SearchParams } from "nuqs/server";
-import { ShotBackLink } from "@/components/shots/shot-back-link";
 import { formatShotDate } from "@/components/shots/format-shot-date";
 import {
   loadGallerySearchParams,
@@ -83,77 +82,74 @@ export default async function ShotPage({
   const nextHref = neighbors.next && shotHref(neighbors.next.id, view);
 
   return (
-    <>
-      <ShotBackLink />
-      <ShotLayout
-        key={shot.id}
-        src={shot.imageUrl}
-        sizes="(min-width: 1024px) 70vw, (max-width: 720px) 100vw, 720px"
-        unoptimized={!isAllowListedImageUrl(shot.imageUrl)}
-        previousHref={previousHref}
-        nextHref={nextHref}
+    <ShotLayout
+      key={shot.id}
+      src={shot.imageUrl}
+      sizes="(min-width: 1024px) 70vw, (max-width: 720px) 100vw, 720px"
+      unoptimized={!isAllowListedImageUrl(shot.imageUrl)}
+      previousHref={previousHref}
+      nextHref={nextHref}
+    >
+      <div
+        className={cn(
+          SHOT_CAPTION_SHEET_CLASS,
+          "shot-caption pointer-events-none lg:pointer-events-auto lg:contents",
+        )}
       >
-        <div
-          className={cn(
-            SHOT_CAPTION_SHEET_CLASS,
-            "shot-caption pointer-events-none lg:pointer-events-auto lg:contents",
-          )}
-        >
-          <div className={cn("pointer-events-auto", SHOT_CAPTION_SCRIM_CLASS)}>
-            <div className="bg-background lg:contents">
-              <div className="flex items-start justify-between gap-4 lg:contents">
-                <div className="min-w-0 lg:row-start-1">
-                  <h1 className="font-serif text-xl leading-tight tracking-tight break-words">
-                    {shot.title}
-                  </h1>
-                  {shot.place ? (
-                    <p className="font-mono text-xs break-words text-muted-foreground">
-                      {shot.place}
-                    </p>
-                  ) : null}
-                  <p className="font-mono text-xs text-muted-foreground">
-                    <time dateTime={shot.takenAt}>
-                      {formatShotDate(shot.takenAt)}
-                    </time>
+        <div className={cn("pointer-events-auto", SHOT_CAPTION_SCRIM_CLASS)}>
+          <div className="bg-background lg:contents">
+            <div className="flex items-start justify-between gap-4 lg:contents">
+              <div className="min-w-0 lg:row-start-1">
+                <h1 className="font-serif text-xl leading-tight tracking-tight break-words">
+                  {shot.title}
+                </h1>
+                {shot.place ? (
+                  <p className="font-mono text-xs break-words text-muted-foreground">
+                    {shot.place}
                   </p>
-                  <p className="font-mono text-xs text-muted-foreground">
-                    {SHOT_COPY.columns.createDate}{" "}
-                    <time dateTime={shot.createDate}>
-                      {formatShotDate(shot.createDate)}
-                    </time>
-                  </p>
-                </div>
-                <ShotNav
-                  className="lg:row-start-3 lg:justify-self-end lg:pt-4"
-                  previousHref={previousHref}
-                  nextHref={nextHref}
-                />
+                ) : null}
+                <p className="font-mono text-xs text-muted-foreground">
+                  <time dateTime={shot.takenAt}>
+                    {formatShotDate(shot.takenAt)}
+                  </time>
+                </p>
+                <p className="font-mono text-xs text-muted-foreground">
+                  {SHOT_COPY.columns.createDate}{" "}
+                  <time dateTime={shot.createDate}>
+                    {formatShotDate(shot.createDate)}
+                  </time>
+                </p>
               </div>
-              {shot.notes ? (
-                <a
-                  href="#shot-story"
-                  aria-label={SHOT_COPY.readStory}
-                  className="mx-auto flex min-h-11 min-w-11 cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground active:translate-y-px lg:hidden"
-                >
-                  <ChevronDown aria-hidden className="size-5" />
-                </a>
-              ) : null}
+              <ShotNav
+                className="lg:row-start-3 lg:justify-self-end lg:pt-4"
+                previousHref={previousHref}
+                nextHref={nextHref}
+              />
             </div>
+            {shot.notes ? (
+              <a
+                href="#shot-story"
+                aria-label={SHOT_COPY.readStory}
+                className="mx-auto flex min-h-11 min-w-11 cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground active:translate-y-px lg:hidden"
+              >
+                <ChevronDown aria-hidden className="size-5" />
+              </a>
+            ) : null}
           </div>
         </div>
-        {shot.notes ? (
-          <div className="shot-caption relative z-10 bg-background lg:contents">
-            <p
-              id="shot-story"
-              // Focusable so the keyboard can scroll the story on wide screens.
-              tabIndex={0}
-              className="max-w-prose pt-6 pb-8 text-sm leading-relaxed break-words whitespace-pre-line lg:row-start-2 lg:mt-2 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:pr-3 lg:pb-0 lg:text-[0.8125rem]"
-            >
-              {shot.notes}
-            </p>
-          </div>
-        ) : null}
-      </ShotLayout>
-    </>
+      </div>
+      {shot.notes ? (
+        <div className="shot-caption relative z-10 bg-background lg:contents">
+          <p
+            id="shot-story"
+            // Focusable so the keyboard can scroll the story on wide screens.
+            tabIndex={0}
+            className="max-w-prose pt-6 pb-8 text-sm leading-relaxed break-words whitespace-pre-line lg:row-start-2 lg:mt-2 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:pr-3 lg:pb-0 lg:text-[0.8125rem]"
+          >
+            {shot.notes}
+          </p>
+        </div>
+      ) : null}
+    </ShotLayout>
   );
 }

@@ -3,6 +3,9 @@
 // values stay null so the image keeps its natural layout instead of a made-up square.
 type Frame = { width: number; height: number };
 
+// Assumed until the real size is known, so the skeleton and photo box agree.
+export const FALLBACK_FRAME: Frame = { width: 3, height: 2 };
+
 export function withImageFrame(src: string, { width, height }: Frame): string {
   const url = new URL(src);
   url.searchParams.set("w", String(width));

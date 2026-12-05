@@ -4,9 +4,9 @@ import { ShotsHero } from "@/components/shots/shots-hero";
 import { cn } from "@/lib/utils";
 
 const COLUMNS = [
-  [5, 3, 4],
-  [3, 6, 3],
-  [6, 2, 4],
+  ["4/5", "3/2", "1/1"],
+  ["3/2", "2/3", "4/3"],
+  ["1/1", "4/5", "3/2"],
 ];
 
 export default function GalleryLoading() {
@@ -22,23 +22,23 @@ export default function GalleryLoading() {
         role="status"
         aria-live="polite"
         aria-busy="true"
-        className="flex h-[60dvh] gap-2 overflow-hidden"
+        className="flex max-h-dvh items-start gap-2 overflow-hidden"
       >
         <p className="sr-only">{SHOT_COPY.loading}</p>
-        {COLUMNS.map((grows, column) => (
+        {COLUMNS.map((ratios, column) => (
           <ul
             key={column}
             className={cn(
-              "flex min-h-0 flex-1 flex-col gap-2",
+              "flex min-w-0 flex-1 flex-col gap-2",
               column === 1 && "hidden sm:flex",
               column === 2 && "hidden lg:flex",
             )}
           >
-            {grows.map((grow, index) => (
+            {ratios.map((aspectRatio) => (
               <li
-                key={index}
-                className="min-h-0 animate-pulse rounded-md bg-muted motion-reduce:animate-none"
-                style={{ flexGrow: grow }}
+                key={aspectRatio}
+                className="w-full animate-pulse rounded-md bg-muted motion-reduce:animate-none"
+                style={{ aspectRatio }}
               />
             ))}
           </ul>
