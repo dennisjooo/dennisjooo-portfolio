@@ -96,12 +96,19 @@ html.dark {
   --radius-card: 0px;
   --radius-pill: 0px;
   --site-header-h: calc(3rem + max(0.75rem, env(safe-area-inset-top, 0px)));
-  /* Shot page first screen: remaining viewport after header, back link, and article pt-4. Footer sits below. */
-  --shot-frame-h: calc(100dvh - var(--site-header-h) - 6rem);
+  /* Shot page first screen: viewport minus header and back link (3rem), so the story starts below the fold. */
+  --shot-frame-h: calc(100dvh - var(--site-header-h) - 3rem);
   --rule-hair: 1px;
   --shadow-card: none;
   --tracking-display: -0.022em;
   --display-weight: 400;
+}
+
+/* Wide screens center the photo, with 1.5rem of air above and below. */
+@media (min-width: 64rem) {
+  :root {
+    --shot-frame-h: calc(100dvh - var(--site-header-h) - 6rem);
+  }
 }
 
 .dark {
