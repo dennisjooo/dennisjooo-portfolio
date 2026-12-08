@@ -29,9 +29,9 @@ export const ArticleHero = ({
   type,
 }: ArticleHeroProps) => {
   const backMotion = useMotionSafeProps(fadeIn());
-  const metaMotion = useMotionSafeProps(fadeIn(0.1));
-  const titleMotion = useMotionSafeProps(fadeIn(0.15, 0.45));
-  const descriptionMotion = useMotionSafeProps(fadeIn(0.2));
+  const metaMotion = useMotionSafeProps(fadeIn(0.05));
+  const titleMotion = useMotionSafeProps(fadeIn(0.1));
+  const descriptionMotion = useMotionSafeProps(fadeIn(0.15));
 
   return (
     <header className="mb-12 w-full md:mb-16">
@@ -41,14 +41,14 @@ export const ArticleHero = ({
 
       <m.div
         {...metaMotion}
-        className="mb-6 flex flex-wrap items-center gap-3 font-mono text-xs text-muted-foreground md:gap-4"
+        className="mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted-foreground"
       >
         <span>{getBlogTypeLabel(type)}</span>
-        <span className="h-1 w-1 rounded-full bg-muted-foreground/50" />
+        <span aria-hidden="true">·</span>
         <time dateTime={date}>{date}</time>
-        <span className="h-1 w-1 rounded-full bg-muted-foreground/50" />
+        <span aria-hidden="true">·</span>
         <span>{wordCount.toLocaleString()} words</span>
-        <span className="h-1 w-1 rounded-full bg-muted-foreground/50" />
+        <span aria-hidden="true">·</span>
         <span>{readTime} min read</span>
       </m.div>
 
@@ -61,7 +61,7 @@ export const ArticleHero = ({
 
       <m.p
         {...descriptionMotion}
-        className="mb-10 max-w-3xl font-sans text-lg leading-relaxed text-muted-foreground md:text-xl"
+        className="mb-8 max-w-3xl font-sans text-lg leading-relaxed text-muted-foreground"
       >
         {description}
       </m.p>
@@ -88,8 +88,8 @@ function ArticleHeroImage({ src, alt }: { src: string; alt: string }) {
     <PhotoView src={src}>
       <figure
         className={cn(
-          "cursor-zoom-in transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none",
-          loaded ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0",
+          "cursor-zoom-in transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none",
+          loaded ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0",
         )}
       >
         <ImageFrame frameClassName="bg-transparent">

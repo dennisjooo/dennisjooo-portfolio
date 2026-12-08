@@ -23,7 +23,7 @@ export const CertificationCard = ({
       className="group block h-full"
       initial={{ opacity: 0 }}
       whileInView={{ opacity: 1 }}
-      transition={{ duration: 0.4, delay: Math.min(index * 0.05, 0.3) }}
+      transition={{ duration: 0.32, delay: Math.min(index * 0.04, 0.2) }}
       viewport={{ once: true, margin: "-50px" }}
     >
       <article className="flex h-full flex-col gap-3 border-t border-border pt-5">
@@ -32,7 +32,7 @@ export const CertificationCard = ({
           <span className="shrink-0">{date}</span>
         </div>
 
-        <h3 className="font-serif text-xl leading-tight tracking-tight text-foreground transition-colors duration-300 group-hover:text-accent md:text-2xl">
+        <h3 className="font-serif text-xl leading-tight tracking-tight text-foreground transition-colors duration-200 group-hover:text-accent md:text-2xl">
           {title}
         </h3>
 

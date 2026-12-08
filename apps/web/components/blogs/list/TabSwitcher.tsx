@@ -28,12 +28,12 @@ export default function TabSwitcher({
           transition={{ duration: 0.15 }}
           className="group relative -my-2 flex items-baseline gap-2 py-2"
         >
-          <span className="font-mono text-xs text-muted-foreground">
+          <span className="font-mono text-xs text-muted-foreground/70">
             0{index + 1}.
           </span>
 
           <span
-            className={`font-serif text-lg transition-colors duration-300 md:text-xl ${
+            className={`font-serif text-lg transition-colors duration-200 md:text-xl ${
               activeTab === tab
                 ? "text-foreground"
                 : "text-muted-foreground hover:text-foreground"
@@ -43,7 +43,7 @@ export default function TabSwitcher({
           </span>
 
           {activeTab === tab && (
-            <div className="absolute right-0 -bottom-2 left-0 h-[2px] bg-foreground" />
+            <div className="absolute right-0 -bottom-2 left-0 h-px bg-foreground" />
           )}
         </m.button>
       ))}

@@ -51,7 +51,7 @@ export function TileImage({
             loading={priority ? undefined : "lazy"}
             onLoad={() => setLoaded(true)}
             className={cn(
-              "object-cover transition-opacity duration-500 ease-out",
+              "object-cover transition-opacity duration-300 ease-out",
               loaded ? "opacity-100" : "opacity-0",
             )}
             sizes={sizes}
@@ -60,7 +60,7 @@ export function TileImage({
           <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-muted">
             <span
               aria-hidden
-              className="font-serif text-[10rem] leading-none text-foreground/10 transition-transform duration-500 select-none group-hover:scale-110"
+              className="font-serif text-[10rem] leading-none text-foreground/10 transition-transform duration-300 select-none group-hover:scale-[1.03]"
             >
               {title.charAt(0)}
             </span>
@@ -138,7 +138,7 @@ export const CompactCard = ({
 
         <div className="flex min-w-0 flex-col justify-center gap-2">
           <TileMeta post={post} />
-          <h3 className="line-clamp-3 font-serif text-xl leading-tight tracking-tight text-foreground transition-colors duration-200 group-hover:text-accent md:text-2xl lg:text-3xl">
+          <h3 className="line-clamp-3 font-serif text-xl leading-tight tracking-tight text-foreground transition-colors duration-200 group-hover:text-accent md:text-2xl">
             {title}
           </h3>
           <p className="line-clamp-2 font-sans text-sm leading-relaxed text-muted-foreground">

@@ -16,8 +16,8 @@ export const MobileCompanyChapter: React.FC<MobileCompanyChapterProps> = ({
 }) => {
   return (
     <article className="relative scroll-mt-28">
-      <div className="mb-8 flex items-start justify-between gap-4">
-        <span className="font-serif text-4xl text-foreground">
+      <div className="mb-5 flex items-center justify-between gap-4">
+        <span className="font-mono text-sm text-muted-foreground">
           {String(index + 1).padStart(2, "0")}.
         </span>
 
@@ -30,11 +30,11 @@ export const MobileCompanyChapter: React.FC<MobileCompanyChapterProps> = ({
         </div>
       </div>
 
-      <h3 className="font-serif text-5xl leading-tight text-display">
+      <h3 className="font-serif text-4xl leading-tight tracking-tight text-display">
         {group.companyName}
       </h3>
 
-      <div className="mt-10 flex flex-col space-y-2">
+      <div className="mt-8 flex flex-col space-y-2">
         {group.roles.map((role, roleIndex) => (
           <TimelineRole
             key={role.id}

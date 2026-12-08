@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { AnimatePresence, m, useReducedMotion } from "@/components/motion";
 
-const CROSSFADE = { duration: 0.22, ease: [0.4, 0, 0.2, 1] as const };
+const CROSSFADE = { duration: 0.2, ease: [0.16, 1, 0.3, 1] as const };
 
 type PageTransitionProps = {
   children: ReactNode;

@@ -20,7 +20,7 @@ export const FeaturedCard = ({
     initial: { opacity: 0 },
     whileInView: { opacity: 1 },
     viewport: viewportSettings.once,
-    transition: { duration: 0.4, ease: [0.25, 0.1, 0.25, 1] },
+    transition: { duration: 0.32, ease: [0.16, 1, 0.3, 1] },
   });
 
   return (
@@ -55,10 +55,10 @@ export const FeaturedCard = ({
           )}
         >
           <TileMeta post={post} />
-          <h3 className="font-serif text-2xl leading-tight tracking-tight text-foreground transition-colors duration-200 group-hover:text-accent md:text-3xl md:leading-[1.1] xl:text-4xl">
+          <h3 className="font-serif text-2xl leading-tight tracking-tight text-foreground transition-colors duration-200 group-hover:text-accent md:text-3xl md:leading-[1.1]">
             {title}
           </h3>
-          <p className="line-clamp-2 font-sans text-sm leading-relaxed text-muted-foreground md:text-lg">
+          <p className="line-clamp-2 font-sans text-sm leading-relaxed text-muted-foreground md:text-base">
             {description}
           </p>
         </div>

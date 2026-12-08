@@ -27,7 +27,7 @@ export const BlogsHero = ({ activeTab, meta }: BlogsHeroProps) => {
   const captionExit = useMotionSafe({ opacity: 0 });
   const titleInitial = useMotionSafe({ opacity: 0 });
   const captionInitial = useMotionSafe({ opacity: 0 });
-  const fadeTransition = { duration: 0.3, ease: [0.25, 0.1, 0.25, 1] };
+  const fadeTransition = { duration: 0.24, ease: [0.16, 1, 0.3, 1] };
 
   return (
     <header className="mb-8 w-full min-w-0 md:mb-10">

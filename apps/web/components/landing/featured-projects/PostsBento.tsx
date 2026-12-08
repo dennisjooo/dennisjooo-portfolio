@@ -18,7 +18,7 @@ export function PostsBento({ posts }: { posts: PostCard[] }) {
           {rest.map((post, index) => (
             <div
               key={post.slug}
-              className="py-10 first:pt-0 last:pb-0 lg:flex lg:flex-1 lg:items-center"
+              className="py-8 first:pt-0 last:pb-0 lg:flex lg:flex-1 lg:items-center"
             >
               <CompactCard post={post} index={index} />
             </div>
