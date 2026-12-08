@@ -19,19 +19,15 @@ export default function TabSwitcher({
   onTabChange,
 }: TabSwitcherProps) {
   return (
-    <m.div className="mb-8 flex items-center gap-6 border-b border-border pb-4 md:gap-10">
-      {BLOGS_LIST_TABS.map((tab, index) => (
+    <m.div className="mb-8 flex items-center gap-6 md:gap-10">
+      {BLOGS_LIST_TABS.map((tab) => (
         <m.button
           key={tab}
           onClick={() => onTabChange(tab)}
           whileTap={{ scale: 0.98 }}
           transition={{ duration: 0.15 }}
-          className="group relative -my-2 flex items-baseline gap-2 py-2"
+          className="group relative -my-2 py-2"
         >
-          <span className="font-mono text-xs text-muted-foreground/70">
-            0{index + 1}.
-          </span>
-
           <span
             className={`font-serif text-lg transition-colors duration-200 md:text-xl ${
               activeTab === tab

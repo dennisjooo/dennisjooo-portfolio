@@ -78,17 +78,11 @@ export function BlogsPageSkeleton() {
       </header>
 
       <div
-        className="mb-8 flex items-center gap-6 border-b border-border pb-4 md:gap-10"
+        className="mb-8 flex items-center gap-6 md:gap-10"
         aria-hidden="true"
       >
-        <div className="flex items-baseline gap-2">
-          <SkeletonBlock className="h-3 w-6" />
-          <SkeletonBlock className="h-7 w-16" />
-        </div>
-        <div className="flex items-baseline gap-2">
-          <SkeletonBlock className="h-3 w-6" />
-          <SkeletonBlock className="h-7 w-36" />
-        </div>
+        <SkeletonBlock className="h-7 w-16" />
+        <SkeletonBlock className="h-7 w-36" />
       </div>
 
       <div
