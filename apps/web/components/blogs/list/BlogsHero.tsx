@@ -31,10 +31,9 @@ export const BlogsHero = ({ activeTab, meta }: BlogsHeroProps) => {
 
   return (
     <header className="mb-8 w-full min-w-0 md:mb-10">
-      <div className={pageHeroEyebrowClassName}>
-        <p>Blog & Certifications</p>
-        {meta && <p className="hidden md:block">{meta}</p>}
-      </div>
+      <p className={cn(pageHeroEyebrowClassName, "hidden justify-end md:flex")}>
+        {meta}
+      </p>
 
       <div className="relative mb-4 min-w-0">
         <div className="invisible grid min-w-0" aria-hidden>

@@ -6,7 +6,6 @@ const MAX_IMAGE_MB = MAX_IMAGE_BYTES / (1024 * 1024);
 
 export const SHOT_COPY = {
   hero: {
-    eyebrow: "Photo gallery",
     title: "Shots",
     caption: "Photos I've taken along the way.",
   },

@@ -69,9 +69,8 @@ export function BlogsPageSkeleton() {
   return (
     <BlogsPageShell>
       <header className="mb-8 w-full md:mb-10" aria-hidden="true">
-        <div className="mb-4 flex items-start justify-between">
-          <SkeletonBlock className="h-4 w-44" />
-          <SkeletonBlock className="hidden h-4 w-24 md:block" />
+        <div className="mb-4 hidden justify-end md:flex">
+          <SkeletonBlock className="h-4 w-24" />
         </div>
         <SkeletonBlock className="mb-4 h-[60px] w-48 md:h-24 md:w-72" />
         <SkeletonBlock className="h-[26px] w-full max-w-xl md:h-7" />
