@@ -28,7 +28,7 @@ export default function Loading() {
           <SkeletonBlock className="h-5 w-full" />
           <SkeletonBlock className="h-5 w-2/3" />
         </div>
-        <SkeletonBlock className="mb-12 aspect-16/10 max-h-[70vh] w-full rounded-none! border border-border bg-muted md:mb-16" />
+        <SkeletonBlock className="mb-12 aspect-16/10 max-h-[70vh] w-full rounded-none! bg-muted md:mb-16" />
         <div className="space-y-6">
           <div className="space-y-2">
             <SkeletonBlock className="h-4 w-full" />

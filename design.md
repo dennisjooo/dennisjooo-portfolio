@@ -44,7 +44,7 @@ The spacing scale, the type scale, the easings and the durations live in `tokens
 
 ## Identity Motif
 
-- Optical viewfinder on the home name lockup (`ViewfinderFrame`, type-skeleton `TypeGuides`, rule-of-thirds, static `FocusReticle`). Crop corners on photographs (About portrait, `TileImage`, `HoverImageFrame`). Section rules, certs, Contact, footer, `/blogs` headings, and 404/500 stay clean. Zero fake camera HUD telemetry.
+- Optical viewfinder on the home name lockup (`ViewfinderFrame`, type-skeleton `TypeGuides`, rule-of-thirds, static `FocusReticle`). Viewfinder motif on the home hero only; photographs elsewhere are unframed. Section rules, certs, Contact, footer, `/blogs` headings, and 404/500 stay clean. Zero fake camera HUD telemetry.
 
 ## Motion
 

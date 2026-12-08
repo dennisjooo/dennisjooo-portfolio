@@ -10,7 +10,6 @@ import {
   viewportSettings,
 } from "@/components/motion";
 import { cn } from "@/lib/utils";
-import { ViewfinderFrame } from "@/components/shared/layout/ScaffoldMark";
 import { getBlogTypeLabel } from "@/lib/utils/projectFormatting";
 import type { PostCard } from "./postCard";
 
@@ -37,9 +36,7 @@ export function TileImage({
   }, []);
 
   return (
-    <ViewfinderFrame
-      className={cn("w-full min-w-0 rounded-sm bg-muted", className)}
-    >
+    <div className={cn("relative w-full min-w-0 bg-muted", className)}>
       <div className="relative h-full min-h-full w-full overflow-hidden rounded-sm bg-muted">
         {imageUrl ? (
           <Image
@@ -67,7 +64,7 @@ export function TileImage({
           </div>
         )}
       </div>
-    </ViewfinderFrame>
+    </div>
   );
 }
 
@@ -97,7 +94,7 @@ export const ContentCard = ({ post }: { post: PostCard }) => {
 
         <div className="mt-4 flex flex-col gap-2">
           <TileMeta post={post} />
-          <h3 className="font-serif text-2xl leading-tight tracking-tight text-foreground transition-colors duration-200 group-hover:text-accent md:text-3xl lg:text-2xl">
+          <h3 className="font-serif text-2xl leading-tight tracking-tight text-foreground transition-colors duration-200 group-hover:text-muted-foreground md:text-3xl lg:text-2xl">
             {title}
           </h3>
           <p className="line-clamp-2 font-sans text-sm leading-relaxed text-muted-foreground md:text-base">
@@ -138,7 +135,7 @@ export const CompactCard = ({
 
         <div className="flex min-w-0 flex-col justify-center gap-2">
           <TileMeta post={post} />
-          <h3 className="line-clamp-3 font-serif text-xl leading-tight tracking-tight text-foreground transition-colors duration-200 group-hover:text-accent md:text-2xl">
+          <h3 className="line-clamp-3 font-serif text-xl leading-tight tracking-tight text-foreground transition-colors duration-200 group-hover:text-muted-foreground md:text-2xl">
             {title}
           </h3>
           <p className="line-clamp-2 font-sans text-sm leading-relaxed text-muted-foreground">

@@ -32,7 +32,7 @@ export const CertificationCard = ({
           <span className="shrink-0">{date}</span>
         </div>
 
-        <h3 className="font-serif text-xl leading-tight tracking-tight text-foreground transition-colors duration-200 group-hover:text-accent md:text-2xl">
+        <h3 className="font-serif text-xl leading-tight tracking-tight text-foreground transition-colors duration-200 group-hover:text-muted-foreground md:text-2xl">
           {title}
         </h3>
 
@@ -40,7 +40,7 @@ export const CertificationCard = ({
           {description}
         </p>
 
-        <ArrowUpRightIcon className="h-4 w-4 text-muted-foreground transition-colors duration-200 group-hover:text-accent" />
+        <ArrowUpRightIcon className="h-4 w-4 text-muted-foreground transition-colors duration-200 group-hover:text-muted-foreground" />
       </article>
     </m.a>
   );
