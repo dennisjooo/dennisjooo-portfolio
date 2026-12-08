@@ -11,7 +11,7 @@ The site is austere editorial greyscale: type and hairlines on paper, not poster
 - **Keywords:** Editorial, austere, greyscale, hairline, restrained.
 - **Vibe:** Cool ink on paper.
 - **Texture:** None on the site. No noise overlays, grain, mix-blend, or glow; the floating header's blur is the one exception.
-- **Corners:** Square everywhere (one rule in `app/globals.css`), except `rounded-full`.
+- **Corners:** Square everywhere (one rule in `app/globals.css`), including `rounded-full`.
 - **Direction:** Geist on near-white paper; light-mode ink is true black (`#000`). Admin shares the same tokens at higher density.
 
 ## 2. Typography Strategy

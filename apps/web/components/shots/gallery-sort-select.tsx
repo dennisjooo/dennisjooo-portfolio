@@ -2,11 +2,7 @@
 
 import { ChevronDown } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useQueryStates } from "nuqs";
-import {
-  gallerySearchParams,
-  serializeGallerySearchParams,
-} from "@/components/shots/gallery-search-params";
+import { serializeGallerySearchParams } from "@/components/shots/gallery-search-params";
 import { SHOT_COPY } from "@/components/shots/shot-copy";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,11 +12,21 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { GALLERY_SORT_OPTIONS, gallerySortValue } from "@/schemas/shot-sort";
+import {
+  GALLERY_SORT_OPTIONS,
+  gallerySortValue,
+  type GallerySortKey,
+  type SortDirection,
+} from "@/schemas/shot-sort";
 
-export function GallerySortSelect() {
+export function GallerySortSelect({
+  sort,
+  direction,
+}: {
+  sort: GallerySortKey;
+  direction: SortDirection;
+}) {
   const router = useRouter();
-  const [{ sort, direction }] = useQueryStates(gallerySearchParams);
   const value = gallerySortValue({ key: sort, direction });
 
   function select(next: string) {

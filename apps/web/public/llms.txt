@@ -228,3 +228,4 @@ Photos taken by Dennis.
 - [Projects & Certifications](https://dennisjooo.vercel.app/blogs): Full project list and certification cards
 - [Shots](https://dennisjooo.vercel.app/shots): Photo gallery
 - [Skills Section](https://dennisjooo.vercel.app/#skills): Skills listed by category
+- [Full text](https://dennisjooo.vercel.app/llms-full.txt): Every visible blog post and project in full markdown

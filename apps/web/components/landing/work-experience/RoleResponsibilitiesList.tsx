@@ -10,8 +10,7 @@ const variantStyles = {
     initialCount: 3,
     list: "space-y-3",
     item: "flex items-start text-base lg:text-lg text-muted-foreground leading-relaxed",
-    bullet:
-      "mr-4 mt-[0.7em] w-1.5 h-1.5 rounded-full bg-foreground/40 shrink-0",
+    bullet: "mr-4 mt-[0.7em] w-1.5 h-1.5 bg-foreground/40 shrink-0",
     button:
       "group flex items-center gap-2 text-sm font-mono  text-muted-foreground hover:text-foreground transition-colors py-3 -mb-3",
     expandLabel: { more: "Read More", less: "Read Less" },
@@ -20,7 +19,7 @@ const variantStyles = {
     initialCount: 2,
     list: "space-y-2",
     item: "flex items-start text-base text-muted-foreground leading-relaxed",
-    bullet: "mr-3 mt-2 w-1 h-1 rounded-full bg-foreground/40 shrink-0",
+    bullet: "mr-3 mt-2 w-1 h-1 bg-foreground/40 shrink-0",
     button:
       "flex items-center gap-2 text-xs font-mono  text-muted-foreground hover:text-foreground transition-colors py-3.5 -mt-2.5 -mb-3.5",
     expandLabel: { more: "Show More", less: "Show Less" },

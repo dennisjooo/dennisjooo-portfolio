@@ -54,7 +54,15 @@ export default async function Home() {
     name: SITE_NAME,
     url: SITE_URL,
     description: SITE_DESCRIPTION,
-    jobTitle: "Developer & Designer",
+    jobTitle: "AI/ML Engineer",
+    worksFor: {
+      "@type": "Organization",
+      name: "Sinar Mas Land",
+    },
+    alumniOf: {
+      "@type": "CollegeOrUniversity",
+      name: "Universitas Prasetiya Mulya",
+    },
     sameAs: contactLinks
       .filter((c) => c.href.startsWith("http"))
       .map((c) => c.href),

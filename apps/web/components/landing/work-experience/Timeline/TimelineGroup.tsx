@@ -28,7 +28,7 @@ export const TimelineGroup: React.FC<TimelineGroupProps> = ({ group }) => {
 
             <div
               className={cn(
-                "absolute top-6 -right-18 z-10 hidden h-4 w-4 rounded-full border-2 transition-colors duration-500 lg:block",
+                "absolute top-6 -right-18 z-10 hidden h-4 w-4 border-2 transition-colors duration-500 lg:block",
                 isActive
                   ? "border-foreground bg-foreground"
                   : "border-foreground/25 bg-background",

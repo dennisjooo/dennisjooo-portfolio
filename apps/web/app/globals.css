@@ -57,6 +57,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --radius-full: 0px;
 
   --animate-skill-row-in: skill-row-in 200ms ease-out both;
 }
@@ -72,9 +73,9 @@
   }
 }
 
-*:not(.rounded-full),
-*:not(.rounded-full)::before,
-*:not(.rounded-full)::after {
+*,
+*::before,
+*::after {
   border-radius: 0 !important;
 }
 
