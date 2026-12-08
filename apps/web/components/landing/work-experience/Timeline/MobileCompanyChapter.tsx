@@ -10,19 +10,10 @@ interface MobileCompanyChapterProps {
   index: number;
 }
 
-function getDateRange(group: CompanyGroup): string {
-  if (group.roles.length > 1) {
-    return `${group.roles[group.roles.length - 1].date.split(" - ")[0]} - ${group.roles[0].date.split(" - ")[1] || "Now"}`;
-  }
-  return group.roles[0].date;
-}
-
 export const MobileCompanyChapter: React.FC<MobileCompanyChapterProps> = ({
   group,
   index,
 }) => {
-  const dateRange = getDateRange(group);
-
   return (
     <article className="relative scroll-mt-28">
       <div className="mb-8 flex items-start justify-between gap-4">
@@ -39,17 +30,9 @@ export const MobileCompanyChapter: React.FC<MobileCompanyChapterProps> = ({
         </div>
       </div>
 
-      <div className="space-y-4">
-        <h3 className="font-serif text-5xl leading-tight text-display">
-          {group.companyName}
-        </h3>
-
-        <div className="h-px w-12 bg-foreground/20" />
-
-        <span className="block font-mono text-xs text-muted-foreground">
-          {dateRange}
-        </span>
-      </div>
+      <h3 className="font-serif text-5xl leading-tight text-display">
+        {group.companyName}
+      </h3>
 
       <div className="mt-10 flex flex-col space-y-2">
         {group.roles.map((role, roleIndex) => (
