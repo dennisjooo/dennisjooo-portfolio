@@ -14,8 +14,8 @@ export function BlockFrame({
 }) {
   return (
     <div className="not-prose my-6">
-      <div className="overflow-hidden rounded-sm border border-border bg-card">
-        <div className="flex items-center justify-between border-b border-border bg-muted/40 px-4 py-2">
+      <div className="overflow-hidden bg-card">
+        <div className="flex items-center justify-between bg-muted/40 px-4 py-2">
           <span className="font-mono text-xs text-muted-foreground">
             {label}
           </span>

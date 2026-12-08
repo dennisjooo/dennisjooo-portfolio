@@ -1,8 +1,4 @@
-"use client";
-
-import { m } from "@/components/motion";
 import { ArrowUpRightIcon } from "@heroicons/react/24/outline";
-import { BsGithub } from "react-icons/bs";
 
 interface Link {
   url: string;
@@ -16,50 +12,29 @@ interface ProjectLinksProps {
 export default function ProjectLinks({ links }: ProjectLinksProps) {
   return (
     <div>
-      <div className="mb-6 flex items-center gap-4">
-        <span className="font-mono text-xs text-muted-foreground">
-          Resources & Stuffs
-        </span>
-        <div className="h-px flex-1 bg-border" />
-      </div>
+      <span className="mb-6 block font-mono text-xs text-muted-foreground">
+        Resources & Stuffs
+      </span>
 
       <nav className="flex flex-wrap gap-4">
         {links.map((link, index) => (
-          <ProjectLink key={index} index={index} {...link} />
+          <ProjectLink key={index} {...link} />
         ))}
       </nav>
     </div>
   );
 }
 
-function ProjectLink({ url, text, index }: Link & { index: number }) {
-  const isGitHubLink = url.toLowerCase().includes("github.com");
-
+function ProjectLink({ url, text }: Link) {
   return (
-    <m.a
+    <a
       href={url}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.4, delay: index * 0.1 }}
-      className="group inline-block"
+      className="inline-flex items-center gap-2 font-mono text-sm text-muted-foreground transition-colors duration-200 hover:text-foreground"
       target="_blank"
       rel="noopener noreferrer"
     >
-      <span className="inline-flex items-center gap-3 rounded-sm border border-border bg-card px-5 py-3">
-        <span className="flex h-8 w-8 items-center justify-center rounded-sm bg-muted transition-colors duration-300 group-hover:bg-accent/10">
-          {isGitHubLink ? (
-            <BsGithub className="h-4 w-4 text-muted-foreground transition-colors duration-300 group-hover:text-accent" />
-          ) : (
-            <ArrowUpRightIcon className="h-4 w-4 text-muted-foreground transition-colors duration-300 group-hover:text-accent" />
-          )}
-        </span>
-
-        <span className="font-mono text-sm text-foreground transition-colors duration-300 group-hover:text-accent">
-          {text}
-        </span>
-
-        <ArrowUpRightIcon className="h-4 w-4 text-muted-foreground transition-colors duration-200 group-hover:text-accent" />
-      </span>
-    </m.a>
+      {text}
+      <ArrowUpRightIcon className="h-4 w-4" />
+    </a>
   );
 }

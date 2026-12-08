@@ -100,7 +100,7 @@ export default function TableOfContents({ headings }: TableOfContentsProps) {
                     className={`h-px transition-colors duration-200 ease-in-out ${
                       isActive
                         ? "bg-accent"
-                        : "bg-border group-hover:bg-muted-foreground"
+                        : "bg-border/50 group-hover:bg-muted-foreground"
                     }`}
                     style={{
                       width: isActive ? "24px" : "12px",

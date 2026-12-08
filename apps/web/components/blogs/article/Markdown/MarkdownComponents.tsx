@@ -90,9 +90,7 @@ export const markdownComponents: Components = {
   ),
   blockquote: ({ children }) => (
     <blockquote className="relative mx-auto my-10 max-w-2xl border-none bg-transparent px-6 py-8 text-center md:px-10 [&>p]:mb-0 [&>p]:font-serif [&>p]:text-lg [&>p]:leading-relaxed [&>p]:text-foreground [&>p]:before:content-none [&>p]:after:content-none md:[&>p]:text-xl">
-      <div className="mx-auto mb-6 h-px w-8 bg-accent/60" />
       {children}
-      <div className="mx-auto mt-6 h-px w-8 bg-accent/60" />
     </blockquote>
   ),
 
@@ -109,7 +107,7 @@ export const markdownComponents: Components = {
   li: ({ children }) => <li className="text-muted-foreground">{children}</li>,
 
   code: ({ children }) => (
-    <code className="rounded-sm border border-border bg-muted px-2 py-1 font-mono text-sm text-accent">
+    <code className="bg-muted px-2 py-1 font-mono text-sm text-foreground">
       {children}
     </code>
   ),
@@ -124,7 +122,7 @@ export const markdownComponents: Components = {
 
   table: ({ children }) => (
     <div className="not-prose my-8">
-      <div className="overflow-hidden rounded-sm border border-border bg-card">
+      <div className="overflow-hidden bg-card">
         <table className="min-w-full">{children}</table>
       </div>
     </div>
@@ -209,7 +207,7 @@ export const markdownComponents: Components = {
 
     return (
       <CaptionedMedia title={title}>
-        <div className="relative overflow-hidden rounded-sm border border-border">
+        <div className="relative overflow-hidden">
           <video
             className="w-full"
             controls={showControls}
@@ -241,7 +239,7 @@ export const markdownComponents: Components = {
 
     return (
       <div className="my-8">
-        <div className="relative w-full overflow-hidden rounded-sm border border-border">
+        <div className="relative w-full overflow-hidden">
           <div className="aspect-video">
             <iframe
               src={src}
@@ -277,7 +275,7 @@ export const markdownComponents: Components = {
 
     return (
       <CaptionedMedia title={title}>
-        <div className="rounded-sm border border-border bg-muted/30 p-4">
+        <div className="bg-muted/30 p-4">
           <audio
             className="w-full"
             controls={showControls}

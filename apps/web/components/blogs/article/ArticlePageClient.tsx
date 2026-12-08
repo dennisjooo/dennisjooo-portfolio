@@ -1,7 +1,6 @@
 "use client";
 
 import ProjectLinks from "@/components/blogs/article/ProjectLinks";
-import { BackLink } from "@/components/shared/BackLink";
 import TableOfContents from "@/components/blogs/article/TableOfContents";
 import ReadingProgress from "@/components/shared/scroll/ReadingProgress";
 import { ArticleHero } from "@/components/blogs/article/ArticleHero";
@@ -48,7 +47,7 @@ export default function ArticlePageClient({
             <m.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 0.6 }}
+              transition={{ duration: 0.32 }}
               className="mb-16"
             >
               {children}
@@ -58,20 +57,11 @@ export default function ArticlePageClient({
               <m.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
+                transition={{ duration: 0.32 }}
               >
                 <ProjectLinks links={project.links} />
               </m.div>
             )}
-
-            <m.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.4 }}
-              className="mt-16 flex justify-center border-t border-border pt-8"
-            >
-              <BackLink href="/blogs">Back to all posts</BackLink>
-            </m.div>
           </article>
         </div>
       </PhotoPreviewProvider>
