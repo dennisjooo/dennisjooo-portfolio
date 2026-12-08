@@ -32,7 +32,7 @@ async function loadProject({ params, searchParams }: ProjectPageProps) {
 export async function generateMetadata(
   props: ProjectPageProps,
 ): Promise<Metadata> {
-  const { slug, project } = await loadProject(props);
+  const { slug, isPreview, project } = await loadProject(props);
 
   if (!project) {
     return {
@@ -45,6 +45,7 @@ export async function generateMetadata(
     description: project.description,
     alternates: {
       canonical: `/blogs/${slug}`,
+      ...(!isPreview && { types: { "text/markdown": `/blogs/${slug}.md` } }),
     },
     openGraph: {
       title: project.title,
