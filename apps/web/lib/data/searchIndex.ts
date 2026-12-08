@@ -7,7 +7,7 @@ import {
   normalizeResponsibilities,
   workExperienceOrderBy,
 } from "@/lib/db/siteQueries";
-import { fetchShotIndex } from "@/lib/site-manifest/fetchShotIndex";
+import { getActiveShotIndex } from "@/server/shot/active-shots";
 import { resolveBlogSlug } from "@/lib/utils/urlHelpers";
 import {
   SEARCH_BODY_LIMIT,
@@ -42,7 +42,7 @@ export const getSearchIndex = cachedRead(
         .from(workExperiences)
         .orderBy(...workExperienceOrderBy())
         .limit(SEARCH_INDEX_WORK_LIMIT),
-      fetchShotIndex(db),
+      getActiveShotIndex(),
     ]);
 
     return {
