@@ -11,7 +11,7 @@ import {
 } from "@/lib/db/schema";
 import { visibleBlogsFilter } from "@/lib/db/blogFilters";
 import { contactsOrderBy, workExperienceOrderBy } from "@/lib/db/siteQueries";
-import { fetchShotIndex } from "./fetchShotIndex";
+import { getActiveShotIndex } from "@/server/shot/active-shots";
 import type { SiteManifestData } from "./types";
 
 type SiteDb = NeonHttpDatabase<typeof schema>;
@@ -48,7 +48,7 @@ export async function fetchSiteData(db: SiteDb): Promise<SiteManifestData> {
       .select()
       .from(contacts)
       .orderBy(...contactsOrderBy()),
-    fetchShotIndex(db),
+    getActiveShotIndex(),
   ]);
 
   const { projects, blogPosts } = partitionVisibleBlogs(visibleBlogs);

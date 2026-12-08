@@ -97,6 +97,7 @@ export function GalleryFeed({
       }),
     initialData: { pages: [firstPage], pageParams: [null] },
     getNextPageParam: (page) => page.nextCursor,
+    staleTime: Infinity,
   });
 
   const sentinel = useRef<HTMLDivElement>(null);

@@ -110,6 +110,11 @@ const createConfig = (phase) => {
     async redirects() {
       return sectionRedirects;
     },
+    async rewrites() {
+      return [
+        { source: "/blogs/:slug.md", destination: "/markdown/blogs/:slug" },
+      ];
+    },
     async headers() {
       return [
         {

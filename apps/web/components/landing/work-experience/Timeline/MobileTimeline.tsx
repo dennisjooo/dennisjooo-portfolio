@@ -26,7 +26,7 @@ export const MobileTimeline: React.FC<MobileTimelineProps> = ({ items }) => {
     <m.div
       {...containerMotion}
       viewport={viewportSettings.once}
-      className="relative space-y-20 md:hidden"
+      className="relative space-y-16 md:hidden"
     >
       {groupedItems.map((group, index) => (
         <m.div key={`${group.companyName}-${index}`} variants={itemVariants}>

@@ -25,7 +25,7 @@ export const MobileView: React.FC<MobileViewProps> = ({
           className="flex h-full shrink-0 flex-col items-center justify-center gap-6 px-8"
           style={{ width: panelWidth }}
         >
-          <span className="font-mono text-xs text-muted-foreground">
+          <span className="font-mono text-xs text-muted-foreground/70">
             Scroll for the next slide
           </span>
           <ProfileImage imageUrl={profileImageUrl} />
@@ -38,7 +38,7 @@ export const MobileView: React.FC<MobileViewProps> = ({
             className="flex h-full shrink-0 flex-col justify-center space-y-[clamp(0.75rem,2.5svh,1.5rem)] px-6"
             style={{ width: panelWidth }}
           >
-            <h3 className="font-serif text-[length:clamp(2rem,7svh,3rem)] leading-none font-semibold tracking-tight text-display">
+            <h3 className="font-serif text-[length:clamp(2rem,7svh,3rem)] leading-none tracking-tight text-display">
               {section.title}
             </h3>
             <div className="h-px w-full bg-border" />

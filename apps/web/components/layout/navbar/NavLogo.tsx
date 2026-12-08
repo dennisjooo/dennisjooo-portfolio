@@ -66,7 +66,7 @@ export const NavLogo = ({ onNavigate }: NavLogoProps) => {
             />
           </span>
         ) : null}
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-foreground">
+        <span className="grid h-8 w-8 place-items-center bg-foreground">
           <span className="-translate-y-px font-serif text-xs leading-none tracking-tight text-background">
             {SITE_MARK}
           </span>

@@ -14,8 +14,8 @@ export function ScaffoldMark({ className }: ScaffoldMarkProps) {
         className,
       )}
     >
-      <span className="absolute top-1/2 left-0 h-px w-full -translate-y-1/2 bg-muted-foreground/65" />
-      <span className="absolute top-0 left-1/2 h-full w-px -translate-x-1/2 bg-muted-foreground/65" />
+      <span className="absolute top-1/2 left-0 h-px w-full -translate-y-1/2 bg-muted-foreground/45" />
+      <span className="absolute top-0 left-1/2 h-full w-px -translate-x-1/2 bg-muted-foreground/45" />
     </span>
   );
 }
@@ -44,7 +44,7 @@ export function ViewfinderCorner({
     <span
       aria-hidden="true"
       className={cn(
-        "pointer-events-none block border-foreground/50 select-none",
+        "pointer-events-none block border-foreground/40 select-none",
         cornerBorderClasses[position],
         size === "sm" ? "size-2.5" : "size-3.5 md:size-4",
         className,
@@ -59,13 +59,13 @@ export function TypeGuides({ className }: ScaffoldMarkProps) {
       <span
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute inset-x-0 top-[44%] border-t border-dashed border-border/55",
+          "pointer-events-none absolute inset-x-0 top-[44%] border-t border-dashed border-border/40",
           className,
         )}
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-[16%] border-t border-border/45"
+        className="pointer-events-none absolute inset-x-0 bottom-[16%] border-t border-border/30"
       />
     </>
   );
@@ -116,12 +116,12 @@ export function FocusReticle({ className }: ScaffoldMarkProps) {
         className,
       )}
     >
-      <span className="absolute inset-1 rounded-full border border-muted-foreground/45" />
-      <span className="absolute top-0 left-1/2 h-1 w-px -translate-x-1/2 bg-muted-foreground/60" />
-      <span className="absolute bottom-0 left-1/2 h-1 w-px -translate-x-1/2 bg-muted-foreground/60" />
-      <span className="absolute top-1/2 left-0 h-px w-1 -translate-y-1/2 bg-muted-foreground/60" />
-      <span className="absolute top-1/2 right-0 h-px w-1 -translate-y-1/2 bg-muted-foreground/60" />
-      <span className="absolute top-1/2 left-1/2 size-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-muted-foreground/70" />
+      <span className="absolute inset-1 rounded-full border border-muted-foreground/35" />
+      <span className="absolute top-0 left-1/2 h-1 w-px -translate-x-1/2 bg-muted-foreground/45" />
+      <span className="absolute bottom-0 left-1/2 h-1 w-px -translate-x-1/2 bg-muted-foreground/45" />
+      <span className="absolute top-1/2 left-0 h-px w-1 -translate-y-1/2 bg-muted-foreground/45" />
+      <span className="absolute top-1/2 right-0 h-px w-1 -translate-y-1/2 bg-muted-foreground/45" />
+      <span className="absolute top-1/2 left-1/2 size-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-muted-foreground/55" />
     </span>
   );
 }

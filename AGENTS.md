@@ -11,7 +11,7 @@ The site is austere editorial greyscale: type and hairlines on paper, not poster
 - **Keywords:** Editorial, austere, greyscale, hairline, restrained.
 - **Vibe:** Cool ink on paper.
 - **Texture:** None on the site. No noise overlays, grain, mix-blend, or glow; the floating header's blur is the one exception.
-- **Corners:** Square everywhere (one rule in `app/globals.css`), except `rounded-full`.
+- **Corners:** Square everywhere (one rule in `app/globals.css`), including `rounded-full`.
 - **Direction:** Geist on near-white paper; light-mode ink is true black (`#000`). Admin shares the same tokens at higher density.
 
 ## 2. Typography Strategy
@@ -114,7 +114,7 @@ The site uses a vertical stacking context to create depth.
 - **Media storage:** one R2 bucket. Folder names live in `lib/storage/paths.ts` (`blog/{slug}/`, `work/`, `certifications/`, `profile/`, `shots/`), URL and origin checks in `lib/storage/urls.ts`, server access in `lib/storage/r2.ts`. Stored SVGs are proxied through `/api/blob-media` (sandboxed by CSP) via `publicImageSrc`
 - **Cache and cleanup:** Cached content reads share one tag; every content write calls `revalidateContent`. Media cleanup is server-side only, after the database write (`deleteInBackground`); clients never delete
 - **Auth boundary:** `proxy.ts` (Clerk) protects `/admin` and sends the nonce CSP on `/admin` and `/shots`; writes go through `protectedProcedure` (or check `auth()` in route handlers). Every Clerk user is an admin, so Clerk sign-ups must stay Restricted
-- **Build pipeline:** `bump-version.mjs` → `generate-site-files` → `next build`; date-based versioning
+- **Build pipeline:** `bump-version.mjs` → `next build`; date-based versioning. `llms.txt`, `llms-full.txt` and `/blogs/<slug>.md` are route handlers over the cached content reads, so content writes refresh them through `revalidateContent`
 - **Hygiene:** `pnpm check` runs lint, typecheck, knip, and format:check. There is no test suite
 - **Analytics:** Vercel Analytics and Speed Insights gated on `VERCEL=1`
 

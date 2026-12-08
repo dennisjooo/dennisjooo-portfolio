@@ -42,9 +42,9 @@ export default function TableOfContents({ headings }: TableOfContentsProps) {
   return (
     <div className="fixed inset-y-0 right-6 z-10 hidden items-center lg:flex">
       <m.nav
-        initial={{ opacity: 0, x: 20 }}
+        initial={{ opacity: 0, x: 6 }}
         animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.5, delay: 0.8 }}
+        transition={{ duration: 0.32, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         onFocus={() => setIsHovered(true)}
