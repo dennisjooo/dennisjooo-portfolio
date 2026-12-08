@@ -26,7 +26,7 @@ export default function TabSwitcher({
           onClick={() => onTabChange(tab)}
           whileTap={{ scale: 0.98 }}
           transition={{ duration: 0.15 }}
-          className="group relative flex items-baseline gap-2"
+          className="group relative -my-2 flex items-baseline gap-2 py-2"
         >
           <span className="font-mono text-xs text-muted-foreground">
             0{index + 1}.
@@ -43,7 +43,7 @@ export default function TabSwitcher({
           </span>
 
           {activeTab === tab && (
-            <div className="absolute right-0 -bottom-4 left-0 h-[2px] bg-foreground" />
+            <div className="absolute right-0 -bottom-2 left-0 h-[2px] bg-foreground" />
           )}
         </m.button>
       ))}
