@@ -85,7 +85,7 @@ function formatProjectSection(data: SiteManifestData): string {
       project.links && project.links.length > 0
         ? `\n**Links:**\n${project.links.map((link) => `- ${link.text}: ${link.url}`).join("\n")}`
         : "";
-    const portfolioLink = `\n- Portfolio: ${SITE_URL}/blogs/${slug}`;
+    const portfolioLink = `\n- Portfolio: ${SITE_URL}/blogs/${slug}\n- Markdown: ${SITE_URL}/blogs/${slug}.md`;
 
     return `### ${project.title}
 ${project.description}${links}${portfolioLink}`;
@@ -106,7 +106,8 @@ function formatBlogSection(data: SiteManifestData): string {
     return `### ${post.title}
 ${post.description}
 
-- Read: ${SITE_URL}/blogs/${slug}`;
+- Read: ${SITE_URL}/blogs/${slug}
+- Markdown: ${SITE_URL}/blogs/${slug}.md`;
   });
 
   return `## Blog Posts
@@ -261,4 +262,13 @@ export function buildLlmsFullTxt(
   ];
 
   return `${sections.filter((section) => section.length > 0).join("\n\n")}\n`;
+}
+
+export function buildPostMarkdown(post: Blog): string {
+  return `# ${post.title}
+
+Date: ${post.date}
+
+${post.blogPost.trim()}
+`;
 }

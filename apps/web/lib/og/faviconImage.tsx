@@ -41,7 +41,6 @@ function FaviconImage({ canvasSize }: FaviconImageProps) {
           justifyContent: "center",
           width: discSize,
           height: discSize,
-          borderRadius: "50%",
           backgroundColor: PAPER,
           color: INK,
           fontFamily: serifFontFamily,
