@@ -31,7 +31,7 @@ export function SectionHeader({
     <m.div
       {...(animated ? { ...reveal, viewport: viewportSettings.once } : {})}
       className={cn(
-        "relative flex w-full items-end justify-between border-b border-border pb-4",
+        "relative flex w-full items-baseline gap-4 border-b border-border pb-4",
         className,
       )}
     >
@@ -41,12 +41,12 @@ export function SectionHeader({
       >
         {number}
       </m.span>
-      <m.span
+      <m.h2
         variants={variants}
-        className="font-serif text-2xl text-foreground md:text-3xl"
+        className="font-serif text-3xl text-foreground md:text-4xl"
       >
         {title}
-      </m.span>
+      </m.h2>
     </m.div>
   );
 }
