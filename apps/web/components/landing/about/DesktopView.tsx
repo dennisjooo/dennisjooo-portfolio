@@ -24,21 +24,21 @@ export const DesktopView: React.FC<DesktopViewProps> = ({
 
     <div
       className="animate-fade-in relative flex h-full w-[60%] items-center pl-16"
-      style={{ animationDelay: "0.4s" }}
+      style={{ animationDelay: "0.2s" }}
     >
       {contentSections.map((section) => (
         <div
           key={section.id}
           className="about-slide absolute inset-x-16 top-1/2 flex -translate-y-1/2 flex-col justify-center"
         >
-          <div className="about-title mb-6">
-            <h3 className="pb-2 font-serif text-6xl leading-none font-semibold tracking-tight text-display xl:text-7xl">
+          <div className="about-title mb-5">
+            <h3 className="pb-2 font-serif text-5xl leading-none tracking-tight text-display xl:text-6xl">
               {section.title}
             </h3>
           </div>
 
           <div className="about-body max-w-2xl">
-            <div className="space-y-5 border-t border-border pt-6 text-lg leading-relaxed text-muted-foreground xl:text-xl">
+            <div className="space-y-4 border-t border-border pt-5 text-lg leading-relaxed text-muted-foreground">
               {section.body.split(/\n+/).map((paragraph, i) => (
                 <p key={i}>{paragraph}</p>
               ))}

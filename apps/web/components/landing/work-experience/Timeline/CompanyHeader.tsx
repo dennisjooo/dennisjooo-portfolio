@@ -16,12 +16,12 @@ export const CompanyHeader: React.FC<CompanyHeaderProps> = ({
   isActive = false,
 }) => {
   return (
-    <div className="flex w-full flex-col gap-4 transition-colors duration-500 md:items-end md:gap-6">
+    <div className="flex w-full flex-col gap-4 md:items-end md:gap-5">
       <div
         className={cn(
-          "relative h-12 w-12 shrink-0 overflow-hidden transition-colors duration-500 md:h-16 md:w-16",
+          "relative h-12 w-12 shrink-0 overflow-hidden transition-[opacity,filter] duration-300 md:h-14 md:w-14",
           isActive
-            ? "scale-105 opacity-100 grayscale-0"
+            ? "opacity-100 grayscale-0"
             : "opacity-100 grayscale-0 md:scale-100 md:opacity-40 md:grayscale",
         )}
       >
@@ -32,7 +32,7 @@ export const CompanyHeader: React.FC<CompanyHeaderProps> = ({
         />
       </div>
 
-      <h3 className="font-serif text-4xl leading-[0.9] tracking-tight text-foreground md:text-right md:text-6xl lg:text-7xl">
+      <h3 className="font-serif text-4xl leading-[0.9] tracking-tight text-foreground md:text-right md:text-5xl lg:text-6xl">
         {companyName}
       </h3>
     </div>

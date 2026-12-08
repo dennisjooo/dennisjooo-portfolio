@@ -50,13 +50,13 @@ const Contacts: React.FC<ContactsProps> = ({ contacts }) => {
         >
           <m.h3
             variants={fade}
-            className="font-serif text-5xl leading-tight text-foreground md:text-7xl"
+            className="font-serif text-5xl leading-tight tracking-tight text-foreground md:text-6xl"
           >
             Let&apos;s talk
           </m.h3>
           <m.p
             variants={fade}
-            className="mt-6 font-sans text-base leading-relaxed text-muted-foreground md:text-lg"
+            className="mt-5 font-sans text-base leading-relaxed text-muted-foreground md:text-lg"
           >
             AI ideas, half-finished side projects, sim racing lap times, or a
             good comic recommendation. My inbox is open.
@@ -66,7 +66,7 @@ const Contacts: React.FC<ContactsProps> = ({ contacts }) => {
         <m.ul
           {...listMotion}
           viewport={viewportSettings.once}
-          className="mt-12 flex items-center gap-2"
+          className="mt-10 flex items-center gap-2"
         >
           {links.map(({ href, ariaLabel, icon }) => (
             <m.li key={ariaLabel} variants={fade}>

@@ -3,7 +3,7 @@ import { ArrowRightIcon } from "@heroicons/react/24/outline";
 
 export const ViewAllButton = () => {
   return (
-    <div className="mt-12 flex w-full justify-center md:mt-16">
+    <div className="mt-10 flex w-full justify-center md:mt-12">
       <Link
         href="/blogs"
         prefetch

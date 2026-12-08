@@ -160,9 +160,7 @@ export const markdownComponents: Components = {
       <span className="my-10 flex justify-center">
         <span className={hasDimensions ? "inline-block" : "block w-full"}>
           <ImageFrame
-            className={
-              hasDimensions ? "inline-block" : "block w-full shadow-md"
-            }
+            className={hasDimensions ? "inline-block" : "block w-full"}
           >
             <span
               className="relative block"

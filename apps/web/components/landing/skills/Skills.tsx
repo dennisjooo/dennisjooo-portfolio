@@ -43,7 +43,7 @@ function SkillList({
         return (
           <li
             key={skill}
-            style={{ animationDelay: `${index * 30}ms` }}
+            style={{ animationDelay: `${index * 20}ms` }}
             className={cn(
               "group flex items-center gap-3 border-t border-border py-4 font-mono text-sm text-foreground transition-colors duration-200 hover:border-foreground/40 motion-reduce:animate-none md:py-5",
               animate && "animate-skill-row-in",
@@ -83,7 +83,7 @@ const Skills: React.FC = () => {
     <SectionShell id="skills">
       <SectionHeader number="05." title="Skills & Stacks" />
 
-      <ul className="mt-16 divide-y divide-border border-y border-border md:hidden">
+      <ul className="mt-10 divide-y divide-border border-y border-border md:hidden">
         {skillCategories.map((category, i) => {
           const open = i === active;
           const panelId = `skills-panel-${i}`;
@@ -119,8 +119,8 @@ const Skills: React.FC = () => {
         })}
       </ul>
 
-      <div className="mt-16 hidden grid-cols-12 gap-6 md:grid">
-        <ul className="col-span-5 flex flex-col gap-y-8 lg:gap-y-10">
+      <div className="mt-12 hidden grid-cols-12 gap-6 md:grid">
+        <ul className="col-span-5 flex flex-col gap-y-6 lg:gap-y-8">
           {skillCategories.map((category, i) => (
             <li key={category.title}>
               <button
@@ -130,7 +130,7 @@ const Skills: React.FC = () => {
                 onFocus={() => setActive(i)}
                 aria-current={i === desktopActive}
                 className={cn(
-                  "cursor-pointer text-left font-serif text-3xl leading-tight tracking-tight transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus) focus-visible:outline-solid md:text-4xl lg:text-5xl",
+                  "cursor-pointer text-left font-serif text-3xl leading-tight tracking-tight transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus) focus-visible:outline-solid md:text-4xl",
                   i === desktopActive
                     ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground",

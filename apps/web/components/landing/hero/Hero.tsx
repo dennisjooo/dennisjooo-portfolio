@@ -20,41 +20,41 @@ const Hero: React.FC = () => {
       >
         <ViewfinderFrame
           size="md"
-          className="hero-settle border-x border-border/55"
+          className="hero-settle border-x border-border/40"
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-1/3 hidden w-px bg-border/35 md:block"
+            className="pointer-events-none absolute inset-y-0 left-1/3 hidden w-px bg-border/25 md:block"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-2/3 hidden w-px bg-border/35 md:block"
+            className="pointer-events-none absolute inset-y-0 left-2/3 hidden w-px bg-border/25 md:block"
           />
 
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 left-1/3 z-20 hidden h-2 w-px bg-foreground/40 md:block"
+            className="pointer-events-none absolute top-0 left-1/3 z-20 hidden h-2 w-px bg-foreground/25 md:block"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 left-2/3 z-20 hidden h-2 w-px bg-foreground/40 md:block"
+            className="pointer-events-none absolute top-0 left-2/3 z-20 hidden h-2 w-px bg-foreground/25 md:block"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 left-1/3 z-20 hidden h-2 w-px bg-foreground/40 md:block"
+            className="pointer-events-none absolute bottom-0 left-1/3 z-20 hidden h-2 w-px bg-foreground/25 md:block"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 left-2/3 z-20 hidden h-2 w-px bg-foreground/40 md:block"
+            className="pointer-events-none absolute bottom-0 left-2/3 z-20 hidden h-2 w-px bg-foreground/25 md:block"
           />
 
           <h1 className="max-w-none font-serif text-[clamp(3.75rem,13vw,11rem)] leading-[1.04] font-normal tracking-[-0.035em] wrap-break-word text-foreground">
-            <span className="relative block border-y border-border/70 px-4 py-1 sm:px-6 md:px-8">
+            <span className="relative block border-y border-border/50 px-4 py-1 sm:px-6 md:px-8">
               <TypeGuides />
               <span className="relative z-10 block">{first}</span>
             </span>
 
-            <span className="relative block border-b border-border/70 px-4 py-1 sm:px-6 md:px-8">
+            <span className="relative block border-b border-border/50 px-4 py-1 sm:px-6 md:px-8">
               <ScaffoldMark className="absolute top-[-5px] left-1/3 z-20 hidden -translate-x-1/2 md:block" />
               <FocusReticle className="absolute -top-3 left-1/2 z-20 hidden -translate-x-1/2 md:block" />
               <ScaffoldMark className="absolute top-[-5px] left-2/3 z-20 hidden -translate-x-1/2 md:block" />

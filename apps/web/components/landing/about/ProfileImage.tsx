@@ -12,7 +12,7 @@ export const ProfileImage: React.FC<ProfileImageProps> = ({
 }) => (
   <div
     className="animate-fade-in relative aspect-square w-full max-w-[min(300px,38svh)] shrink-0"
-    style={{ animationDelay: "0.4s" }}
+    style={{ animationDelay: "0.2s" }}
   >
     <ViewfinderFrame className="h-full w-full">
       <div className="relative h-full w-full overflow-hidden border border-border bg-muted">

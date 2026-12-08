@@ -13,7 +13,7 @@ export function ProfileMetadata({
   return (
     <div
       className={cn("animate-fade-in space-y-1 text-center", className)}
-      style={{ animationDelay: "0.6s" }}
+      style={{ animationDelay: "0.3s" }}
     >
       <p className={cn("font-serif text-foreground", nameClassName)}>
         {SITE_NAME}
