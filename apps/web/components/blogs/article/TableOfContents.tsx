@@ -47,6 +47,10 @@ export default function TableOfContents({ headings }: TableOfContentsProps) {
         transition={{ duration: 0.5, delay: 0.8 }}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
+        onFocus={() => setIsHovered(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setIsHovered(false);
+        }}
         className={`relative rounded-sm p-3 transition-colors duration-200 ${
           isHovered
             ? "w-[280px] border border-border bg-background"

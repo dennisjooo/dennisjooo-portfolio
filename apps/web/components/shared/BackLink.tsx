@@ -11,7 +11,7 @@ export function BackLink({
   return (
     <Link
       href={href}
-      className="group inline-flex items-center gap-2 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+      className="group -my-3.5 inline-flex items-center gap-2 py-3.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
     >
       <ArrowLeftIcon className="h-4 w-4" />
       {children}
