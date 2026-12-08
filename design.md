@@ -28,8 +28,8 @@ The locked system. Every Hallmark run reads this first and pages share it. Chang
   --font-display: var(--font-geist-serif), ui-serif, Georgia, serif;
   --font-body: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-outlier: var(--font-geist-mono), ui-monospace, monospace;
-  --radius-card: 2px;
-  --radius-pill: 2px;
+  --radius-card: 0px;
+  --radius-pill: 0px;
   --rule-hair: 1px;
   --shadow-card: none;
 }
@@ -39,8 +39,8 @@ The spacing scale, the type scale, the easings and the durations live in `tokens
 
 ## Controls
 
-- Primary: ink fill, paper type · 2px radius · 40px (app) / 48px (public)
-- Secondary: 1px rule · same radius and height
+- Primary: ink fill, paper type · square corners · 40px (app) / 48px (public)
+- Secondary: 1px rule · same corners and height
 
 ## Identity Motif
 
