@@ -1,0 +1,829 @@
+# Dennis Jonathan's Portfolio
+
+> AI/ML Engineer building production AI at Sinar Mas Land: a WhatsApp AI chatbot handling about 10,000 conversations a month and document AI at 90%+ accuracy for 2,000+ requests a day. Mathematics by training, full-stack side projects by habit.
+
+- **Build version:** v2026.10.23
+
+- Full text of every visible blog post and project. Index: https://dennisjooo.vercel.app/llms.txt
+
+## Projects
+
+### Shot Log
+
+- URL: https://dennisjooo.vercel.app/blogs/shot-log
+- Date: 2026-10-20
+- Description: A Little Home for My Photos
+
+Meet shot-log, a tiny photo gallery for my own shots.
+
+Photography became my new thing this year after picking up a Fujifilm X-M5, and those photos needed somewhere to live without the hassle of hosting them. The whole thing is inspired by [fotoapp](https://fotoapp.co/), which already does this really well, but this was also the perfect excuse to learn the new guide my team is using. So, shot-log happened anyway.
+
+It doubled as practice for building a "proper" app end to end, without it turning into a whole thing.
+
+## The Idea
+
+The main goals going in:
+
+* Let the photos do the talking. Minimal UI, nothing fighting for attention.
+* Keep every shot at its real shape. No cropping portraits into sad little squares.
+* Make it fast, even with a page full of big images.
+* Have a small admin side to upload and manage shots.
+* Don't let anything jump around while it loads.
+
+The photos should be the star of the show. Everything else just gets out of the way.
+
+## The Result
+
+Feel free to poke around at [dennisjooo-shots.vercel.app](https://dennisjooo-shots.vercel.app/).
+
+The gallery uses columns, so portrait and landscape shots keep their shapes and sit next to each other nicely. Each new shot drops into the shortest column, so loading more never shuffles what's already on screen.
+
+Clicking a shot opens it photo first, with the caption underneath at its real aspect ratio. There's also a lightbox you can zoom into wherever you tap, then pan around, plus swipe and keyboard navigation between shots.
+
+Under the hood it's a Next.js monorepo on Vercel. The images live on Cloudflare R2 and load straight from there. On upload, the server hands back a presigned link and the browser sends the original and a thumbnail directly to R2, so the server never has to carry the heavy stuff.
+
+The upload form also reads the photo's EXIF, so the date and, if there's GPS, a place name (via OpenStreetMap) fill themselves in. The browser shrinks the photo and makes the thumbnail before anything leaves the device.
+
+The part that's weirdly satisfying is the loading states. The gallery and the shot page each get their own skeleton, so nothing jumps when the images finally show up. Small thing, but layout shift on a photo site is the worst.
+
+Now, there are probably better ways to build half of this, and the photographer in me is still very much a beginner. But it's mine, and it works.
+
+> Point, shoot, ship
+
+---
+
+### Get Ducked
+
+- URL: https://dennisjooo.vercel.app/blogs/get-ducked
+- Date: 2026-06-24
+- Description: A Silly Landing Page for a Rubber Duck Company
+
+I tried my hand at designing a nonsensical landing page for a rubber duck company.
+
+It was mostly a fun little project to unleash whatever remains of my creativity and experiment with some ideas I had been wanting to try.
+
+## The Idea
+
+These were the main ideas I had in mind when starting the project:
+
+* Keep it playful, simple, and minimalistic.
+* Create a single-page, scroll-driven experience.
+* Experiment with GSAP and Three.js.
+* Give it a comic-inspired style, with comic bursts appearing throughout the page.
+* Have a giant rubber duck in the background that animates as you scroll.
+
+The rubber duck should be the star of the show. The entire page should revolve around it.
+
+## The Result
+
+Feel free to explore the [site](https://get-ducked.vercel.app/) and see the rubber duck in all its glory.
+
+While designing the page, one of the challenges I ran into was creating a mobile experience that felt like a proper adaptation of the desktop version.
+
+The desktop version relies heavily on cards and the duck swinging roughly from side to side, but I simply did not have the same amount of space available on mobile.
+
+The solution I came up with, although I am not sure if it is the best approach, was to add some empty space before each new card. This way, the duck remains visible while the user can still focus on the upcoming content.
+
+The 3D duck model itself is self-made, and I am honestly quite happy with how it turned out. It is simple, but I think it gives the duck a decent amount of personality.
+
+Now, I am not a 3D artist, and I am not even sure if I can confidently call this a proper 3D model. Performance-wise, it is also far from perfect. I am sure there are much better ways to optimize something like this.
+
+> Duck around and find out
+
+---
+
+### Reality Check
+
+- URL: https://dennisjooo.vercel.app/blogs/reality-check-animating-financial-delusion
+- Date: 2026-05-29
+- Description: Animating Financial Delusion
+
+## In This Economy...
+
+Lately I have been thinking a lot about money. Not in the cool billionaire private jet kind of way, unfortunately. More in the "why does everything suddenly cost double?" kind of way.
+
+Like many financially irresponsible people my age, I cope with this by staring at charts. Stocks, ETFs, crypto, Diddy oil, and random assets I barely understand.
+
+And if you have ever invested in anything volatile before, you probably know this feeling: your portfolio gets absolutely obliterated one day, rebounds slightly the next day, and suddenly your brain convinces you that you are prime Warren Buffett.
+
+A portfolio dropping 10% and rebounding 5% still leaves you down 5.5%, but emotionally it feels like a massive comeback. For a brief moment, your brain completely ignores reality and you start feeling like Leonardo DiCaprio in *The Wolf of Wall Street* while your portfolio is still actively bleeding out.
+
+That disconnect between *feeling* and *reality* became the inspiration for this project.
+
+## The Idea
+
+The idea was simple: replay the history of an asset while progressively zooming out over time. Not just displaying a static chart, but actually animating it. The replay starts focused on recent candles before slowly expanding outward until eventually the full history comes into view.
+
+And something really interesting happens during the process. Massive crashes slowly become tiny dents. Life-changing rallies start looking like small bumps in a much larger trend. Moments that once felt world-ending suddenly look insignificant when viewed with enough context.
+
+Basically, the application forces you to *touch grass* financially.
+
+That was also the reason I wanted to build it in the first place. Most finance apps are designed to maximize emotional damage. Everything revolves around the present moment: the latest candle, the latest pump, dump, or the latest Donald Trump Truth Social post.
+
+If you stare at a 5 minute chart long enough, even a 2% move starts feeling like a historical event. I wanted the opposite experience. Something slower. Something that reminds people that humans are terrible at understanding scale in real time, especially people like me who are genetically engineered to crave instant dopamine.
+
+Also, watching your country's currency slowly speedrun debasement is a pretty solid motivator to start learning about investing.
+
+## Animating Pain
+
+One thing I noticed while building this is that animation changes how charts feel emotionally. Static charts feel analytical, while animated charts feel personal.
+
+Watching a crash happen progressively in real time feels completely different from seeing the finished graph afterward. You can actually feel the momentum building, the greed kicking in, the panic setting in, and the painfully slow recovery afterward.
+
+A rebound that looks instant on a 5 year chart might have actually taken two miserable years in real life. The replay makes that painfully obvious.
+
+It also makes you realize how psychological investing really is. A tiny rebound can feel euphoric when you are zoomed in, while a catastrophic crash can look almost irrelevant when you zoom out far enough.
+
+*Perspective changes everything.*
+
+## The Stack
+
+I mostly vibe coded the app with a very specific feeling in mind. I wanted it to feel smooth, clean, and almost cinematic. No clutter, no giant walls of numbers screaming for attention, no Bloomberg terminal energy. The focus should always stay on the chart and the passage of time.
+
+I also wanted the experience to be shareable through the URL itself. Pick an asset, tweak the replay settings, send the link to someone else, and let them experience the exact same emotional rollercoaster you just went through. Preferably with slightly less financial damage.
+
+The project is built with Next.js 16, React 19, TypeScript, TradingView's lightweight-charts, and yahoo-finance2. The replay engine runs on requestAnimationFrame and progressively expands the visible range while dynamically rescaling the chart. There is also a surprisingly cursed amount of math involved just to make the zooming feel natural.
+
+You can probably already do something similar on TradingView, but yeah :)
+
+## The Bigger Picture
+
+I think social media has completely destroyed people's perception of financial timeframes.
+
+One green candle after six red ones and suddenly everybody online thinks they have cracked the global financial system.
+
+This project was my attempt at building the opposite experience.
+
+Something that forces perspective.
+
+Something that reminds you how small most moments become when you zoom out far enough.
+
+And honestly? Sometimes the best financial strategy is just
+
+> chillax and zoom out. everything will be fine (hopefully).
+
+---
+
+### A Journey In Losing Money
+
+- URL: https://dennisjooo.vercel.app/blogs/babonie-trade-men
+- Date: 2026-03-02
+- Description: An LLM trading agent on Hyperliquid, and the lessons that cost me money
+
+## Why Am I Doing This?
+I have been diving headfirst into cryptocurrency investing for a couple of years now. Admittedly, I am no better at it than I was on day one, but hey, I am trying my best! I mostly invest in spot crypto. I hold and slowly dollar cost average my way into favorable positions, usually buying the dumps and then holding on for way too long during the pumps.
+
+I decided that just holding was not enough. Driven by a little bit of greed, I started looking into futures, specifically trading with leverage. The rough premise is this: I use my initial investment, borrow some extra capital, and my position gets multiplied. If you guess right (like betting an asset will go up), your gains are massive. But it goes both ways, and the losses can absolutely wreck your wallet.
+
+I tried trading futures manually and actually made some cash for a bit. But a couple of brutal losing streaks really messed with my psyche. So, I thought, why not let a bot handle the execution? A bot is awake all the time, needs zero coffee breaks, and has literally no other job. What could go wrong?
+
+I was heavily inspired by OpenClaw. I figured I could build a simpler version that just pings my Telegram every time it makes a trade or spots a juicy market pattern.
+
+## The Goal
+My target was pretty straightforward. I bankrolled the bot with 70 bucks and expected a 5 dollar daily return. The bot was programmed to run until it hit that goal, lost 2 dollars, or maxed out its daily trades. I quickly realized aiming for 5 bucks on a 70 dollar stack was a bit ambitious, so I dialed it down to a more realistic 5 percent per day.
+
+The operational budget for all this was around 10 bucks a month, split evenly between a Railway deployment and OpenRouter API costs. Super reasonable and totally achievable!
+
+## The Execution
+
+### Hyperliquid
+A buddy of mine who built a similar bot told me Hyperliquid was the way to go. You just set up a wallet and connect the API to a script. He was right about it being easy, but he conveniently forgot to mention that their Python SDK documentation is pretty rough around the edges!
+
+### Telegram
+Getting a Telegram bot up and running was a breeze compared to other platforms. I just registered my bot with BotFather, and boom, we were live. I added a few custom commands so I could manage trades without even opening the Hyperliquid app.
+
+I named the bot Babonie Trade Men, inspired by my girlfriend's very cute dog, Baban. His mission was simple:
+* Guard the stash
+* Make me some cash
+* Hopefully avoid licking any dead rats while he is at it (IYKYK)
+
+### Cron vs Crony?
+The bot's main loop evaluates the market and executes trades on a set interval. I figured 15 minutes was the sweet spot.
+
+I also designed a longer Thesis Cycle that evaluates the broader conditions for the symbols the bot is watching. This includes generating custom strategies and backtesting predefined ones. I could not just use a simple CRON job though. Since the app is a single service, the Telegram webhook needed access to the bot's local memory. In hindsight, I totally could have avoided this headache if I had just used a fast persistence layer. Lesson learned!
+
+### Staying Relevant with AI
+The heavy lifting (decisions, sizing, thesis generation) was powered by LLMs. I basically firehosed market data into the AI and let it make choices for me.
+
+I went with Deepseek v3.1 and v3.2 for the core brain. I chose Deepseek mainly because it won the first season of the nof1 trading challenge! I thought about using Grok, but it was just a bit too pricey for my budget. For the Telegram notifications, I used Step 3.5 Flash since it was free on OpenRouter. Massive win!
+
+### The Architecture
+Here is the refined look at how all the moving parts talk to each other:
+
+```mermaid
+graph TD
+    subgraph Thesis [THESIS LAYER: The LLM Brain]
+        TA(Thesis Agent <br/> Analysis) ==> MC{Market Context <br/> Regime}
+        MC ==> SS(Strategy Selector <br/> Configurator)
+    end
+
+    subgraph Orchestration [ORCHESTRATION LAYER: The Engine]
+        CR(Cycle Runner <br/> Thesis & Exec) ==> SigS[(Signal Store <br/> Management)]
+        SigS ==> Rec(Reconciliation <br/> EOD BOD Sync)
+    end
+
+    subgraph Execution [EXECUTION LAYER: Smart Actions]
+        EA(Execution Agent <br/> How to Exec) ==> OP[/Order Plan <br/> Actions/]
+        OP ==> Tr(Hyperliquid Trader)
+    end
+
+    TW(((Telegram Webhook <br/> Cmds & Status)))
+    DB[(PostgreSQL <br/> State & Logs)]
+
+    Thesis ==>|Passes Strategy| Orchestration
+    Orchestration ==>|Triggers Plan| Execution
+
+    EA <==>|Alerts & Commands| TW
+    Tr ==>|Records Trades| DB
+```
+
+## Did it Work?
+Well, to put it nicely... not exactly.
+
+### The Downs
+This project took a serious toll on me, physically and mentally. I was staying up super late fixing gremlins in the codebase, and even then, I never fully trusted the thing. I found myself obsessively checking the Hyperliquid app every five minutes. I even spammed my own Telegram command just to check the PnL.
+
+In the end, I lost about 36 bucks. Painful, right? I realized I had configured the bot to be way too aggressive. It was taking garbage trades just for the sake of being in the market, which was definitely not my brightest moment.
+
+I also struggled to code in proper Take Profit and Stop Loss logic at first. That is a massive rookie mistake because it left my positions completely exposed to risk. I eventually fixed it, but that little oversight cost me about 20 bucks alone. Even after squashing the bugs, the entries and exits were lagging, making profitable trades incredibly hard to catch.
+
+### The Ups
+It was not all doom and gloom! The bot actually strung together four consecutive green days at one point, which really saved the PnL from completely tanking. I felt like a proud dad watching my digital son finally bring home the bacon.
+
+I was also super stoked about the Telegram integration. Opening and closing trades from a chat app was incredibly slick, and getting the automated market reports was genuinely exciting.
+
+The bot also learned some patience. There were times when it would sit on its hands for almost a whole day, only springing to life right before the trading cycle closed. It even picked up on some cool market trends, finding a symbol that traded completely counter to the rest of the market (hello, hedging opportunities!).
+
+## The Wrap Up
+Building an AI trading bot was a wildly fun and chaotic experience. Sure, the execution could have been better, but I paid for this lesson with my own time, effort, and cash. For now, Babonie Trade Men is getting some well deserved rest. But one day? I might just spin him back up.
+
+I will leave you with a heavily paraphrased quote from the friend who helped me through this:
+
+> "The natural enemy of artificial intelligence is human stupidity."
+
+---
+
+### MoodList
+
+- URL: https://dennisjooo.vercel.app/blogs/moodlist
+- Date: 2025-11-11
+- Description: Describe a mood, get a Spotify playlist, powered by a LangGraph multi-agent workflow
+
+I would like to start this by an admission, I suck at programming.
+    I feel like there are a lot of things still for me to learn and I decided in late September to start this project just for fun.
+    It's a roller coaster ride of bug fixing, optimisation, and learning new things. So here we are, I made an app called **Moodlist**.
+    The premise is simple, you input your mood and it'll spit out a playlist in a minute or two.
+
+## The Inspiration
+
+Remember that Spotify feature that could create a playlist from another playlist? I used to rely on it heavily for music discovery, finding interesting songs to add to my own collections.
+
+The idea for MoodList is simple: **just describe what you want, and get a solid playlist out of it.** No manual searching, no endless scrolling. Just a query and boom, curated music that's listenable by you on Spotify.
+
+## Features and Showcase
+
+### Homepage
+So the first thing you'll see when you visit the app is the homepage, which is a simple and clean design, the one on the thumbnail of this page above. 
+Basically if you are logged in, there's a create button, else it'll prompt you to login using your spotify account.
+
+### Walkthrough
+A slight scroll down and it's the walkthrough of the app. I'm pretty proud of this one not gonna lie.
+
+These are some of the results from my previous queries and I think it's a neat way to tell what this app is capable of (in theory).
+For this site, I really enjoyed the idea of using colour gradients to represent a mood. I'm generating a triadic colour combination for every query.
+Right below that, there are sample moods one can just click on to get started to the create page.
+
+### Create
+The key component for this app is the **/create** page, here you can input your mood or basically query and it'll spit out a playlist in a minute or two.
+The design for this is basically just a card, some mood samples on the button and a quota.
+Need to make sure users are not abusing the app.
+
+Remember the triadic colour I mentioned? So the background starts of with the theme colour of your choosing, before going to the triadic colour.
+This is like the longest part of the workflow, so I wanted to make it look nice and clean.
+This workflow also uses either SSE or WebSocket to update the UI in real time, along with a small notification progress on top.
+
+It still has that colour scheme and more insinuated here. Your playlist is now ready, you can either edit it or click a button to save it to Spotify.
+Heck you can even sync changes directly from Spotify, if you add a track or two there, it'll be reflected here.
+
+Alternatively you can even search for tracks here as well and add them directly to your playlist.
+
+Finally, every single one of your playlist is saved and available to view in **/playlists** page.
+### Dashboard
+
+So I wanted a clean **/profile** page where you can actually see what you've been making. Voila below is the result.
+A quick dashboard to see your activities on the app
+
+Recent activities, quick action buttons, mood palettes, and also audio analysis based on what you've been making on the app.
+I think this is a cool addition, and having a Business Intelligence intern for a while really helped me in designing this.
+
+## The Journey: Building a Full-Stack Music App
+
+Building MoodList from scratch was a crash course in modern web development. I used **Next.js 16** with **TypeScript** on the frontend for type safety and modern SSR, **FastAPI** with **PostgreSQL** and **Redis** on the backend for performance and caching, and **LangGraph** to orchestrate AI agents that power the recommendation engine. The app integrates with both **Spotify** and **ReccoBeat** APIs to fetch music data and generate playlists.
+
+For the full technical stack details, check out the [about page](https://moodlist-music.vercel.app/about).
+
+## The Reality Check
+
+Building a full-stack app from scratch is *hard*. What works locally doesn't always translate to production, managing distributed sessions, OAuth flows, and infrastructure challenges taught me more than any tutorial. An AWS outage forced a pivot to Vercel/Railway/Neon/Upstash, while CORS issues and Spotify's dev-mode API limitations added complexity.
+
+AI agents sounded promising but proved challenging, musical taste is hard to teach, response times lag, and recommendations miss the mark. As a non-designer, UX was new territory. This project exposed production realities: debugging, tradeoffs, and incremental building with AI tools like Cursor. End-to-end development is messy, but getting the ball rolling makes it manageable.
+
+## Final Thoughts
+
+It's not the best. It's not the cleanest. But it's *something*, something I built from scratch, something that works, and something I can put in my portfolio.
+
+Most importantly: it was fun. I learned a ton, broke things, fixed them (mostly), and came out the other side with a working product.
+
+*If you find some cool music along the way, that's just a bonus.*
+
+Thank you for reading! 
+This project is dedicated to my dad, hope you're proud.
+
+---
+
+### Straightening the Mess
+
+- URL: https://dennisjooo.vercel.app/blogs/straightening-the-mess
+- Date: 2025-05-20
+- Description: A tiny MobileNetV3 model that straightens documents before OCR, built for work
+
+This project started as a missing piece in our OCR pipeline at work, documents were coming in at all sorts of crazy angles! I took on the challenge of building a model to automatically detect and correct document orientation, creating a robust system that could handle **8 different rotation classes** (0° to 315° in 45° increments) efficiently. Rather than go with a massive model, I focused on efficiency and landed on **MobileNetV3-small** as the backbone, then enhanced it with two key architectural innovations that made all the difference.
+
+## The Architecture: Small but Mighty
+
+The foundation was **MobileNetV3-small**, perfect for production deployment, lightweight enough for mobile devices but powerful enough for accurate predictions. The first enhancement was **CoordConv (Coordinate Convolutions)**, my first deep dive into this technique that adds coordinate channels to the input, essentially giving the network a "GPS system" for understanding spatial position. 
+
+Traditional convolutions are translation-invariant, which sounds good but can be problematic for rotation detection where *absolute position matters*, CoordConv helps distinguish between a rotated page with text in the top-left versus bottom-right.
+
+## Attention and Training Strategy
+
+The second key addition was **CBAM (Convolutional Block Attention Module)**, which applies attention along both spatial and channel dimensions. This dual-attention mechanism works beautifully:
+- **Channel attention** identifies which features are most important (text vs. background)
+- **Spatial attention** pinpoints where those features are most relevant
+
+Training data came from three diverse sources to ensure broad applicability:
+- **RVL-CDIP** for real-world government and corporate documents
+- **PubLayNet** for academic papers with different layouts  
+- **MIDV-500** for identity documents with structured layouts
+
+This diversity was crucial since documents in the wild vary dramatically in layout, text density, and visual characteristics. The **dual-head output** architecture predicts both rotation class and confidence score, with the confidence head proving invaluable for production deployment, knowing when the model is uncertain allows for human fallback.
+
+## Production Impact
+
+In our OCR pipeline, document rotation was a *silent killer*, slightly rotated documents would produce garbled text extraction, requiring manual intervention. This model automated the correction step, dramatically improving downstream OCR accuracy. 
+
+The **8-class approach** struck the right balance between precision and practical utility, and while arbitrary angle detection would be more elegant, most real-world document rotation falls into these discrete categories. The project perfectly captures what I love about applied machine learning: starting with a real-world problem, diving deep into technical solutions like **CoordConv** and **CBAM**, and ending up with something that actually makes a difference in production systems.
+
+---
+
+### Act Natural
+
+- URL: https://dennisjooo.vercel.app/blogs/act-natural
+- Date: 2024-12-07
+- Description: Teaching AI to act human? Spoiler alert: it's beautifully chaotic.
+
+Have you ever wondered what would happen if you let AI characters loose on a virtual stage? Well, I did, and the result is **Act Natural**, an interactive theatre experience where artificial actors try (and often hilariously fail) to act human. What started as a way to kill time at work evolved into a fascinating exploration of agentic systems and emergent behavior, where AI characters improvise scenes together while maintaining their own hidden motives and secret agendas.
+
+## The Technical Challenge
+
+Building believable AI characters turned out to be surprisingly complex. Each character needs to:
+- **Maintain consistent personality** across unpredictable scenarios
+- **Remember past interactions** and build relationships  
+- **Pursue hidden agendas** without breaking character
+- **React authentically** to other characters' actions
+
+The system runs on **Groq's LLMs** with **Gemma 2 9B** powering individual characters and **Llama 3.3 70B** acting as the director, desperately trying to maintain some semblance of narrative coherence while the characters scheme against each other.
+
+## The Magic of Emergent Chaos
+
+What makes Act Natural genuinely entertaining is its unpredictability. Each scene starts with completely random scenarios ranging from mundane office parties to absurd alien invasions during baking competitions. Every character harbors hidden motivations, *romance, revenge, corporate espionage, or simply wanting to steal the spotlight*, while maintaining rich inner lives full of thoughts and schemes that users never see. Characters form alliances, rivalries, and romantic entanglements that evolve across scenes, creating wonderful emergent drama.
+
+**Langchain** handles conversation history and character state management, though keeping track of multiple scheming AI personalities proves challenging. The current implementation is admittedly janky, but that's part of its charm. Sometimes the best entertainment comes from systems that are barely holding together, characters maintaining poker faces while internally plotting elaborate schemes, romantic subplots developing entirely on their own, and the narrator desperately trying to make sense of increasingly absurd situations.
+
+## The Bigger Picture
+
+This project represents something fascinating about modern AI: its ability to surprise us through *collaborative creativity* between human design and artificial spontaneity. The characters aren't just following scripts, they're genuinely improvising and creating stories that neither I nor the models themselves could have predicted. Act Natural captures something essential about both artificial intelligence and human nature: we're all just trying to act natural while harboring our own hidden agendas. For now, it remains a delightfully chaotic experiment in AI theater that's genuinely entertaining, and sometimes that's the highest praise you can give.
+
+---
+
+### What is that Bird we're looking at?
+
+- URL: https://dennisjooo.vercel.app/blogs/what-is-that-bird-we-re-looking-at
+- Date: 2023-11-05
+- Description: Ever wondered what bird you're looking at? This classifier has over 110k downloads on Hugging Face.
+
+Ever wondered what bird you're looking at during your morning walk? That's exactly the problem this project tackles using state-of-the-art computer vision. What started as a bootcamp assignment for Ruangguru's Engineering Academy became a model with over **110,000 downloads** on HuggingFace's model hub. This was my deep dive into transfer learning and computer vision, building an image classifier that can identify 525 different bird species from a single photo.
+
+## The Challenge
+
+Bird classification is surprisingly tricky for AI, many species look remarkably similar, and distinguishing between a House Sparrow and a Eurasian Tree Sparrow requires noticing minute differences in head markings. Add varying lighting, partial occlusion by branches, and different poses, and you've got a genuinely challenging computer vision problem. 
+
+The solution leverages **EfficientNet-B2**, a mobile-optimized architecture that balances accuracy with computational efficiency, using transfer learning from ImageNet-1K and fine-tuning on Gpiosenka's comprehensive dataset of:
+- **525 distinct species** with global representation
+- **84,635 training images** for robust pattern learning
+
+## Technical Implementation
+
+The training strategy involved:
+1. *Freezing the backbone layers* initially
+2. *Replacing the classification head*
+3. *Gradually unfreezing layers* with discriminative learning rates
+
+This approach prevents catastrophic forgetting while adapting to bird-specific features. Using **PyTorch Lightning** for clean, scalable training code and **Kaggle's P100 GPU** for the heavy lifting, the model achieved **99% validation accuracy** after just 26 epochs, approaching human-expert level performance for many species pairs.
+
+## Community Impact
+
+The real validation came from the community: **110,000+ downloads** on HuggingFace Hub, with users deploying it in:
+- *Citizen science projects*
+- *Educational apps*
+- *Mobile apps* for bird watching enthusiast
+
+One of the most memorable aspects was my **first HuggingFace discussion** when a user asked about converting the model to ONNX format for their mobile app, what seemed like a simple request became a deep dive into model deployment pipelines and cross-platform optimization.
+
+## Key Lessons
+
+This project reinforced several important lessons: 
+- **Transfer learning is incredibly powerful** as ImageNet pre-training provided an enormous head start
+- **Community engagement adds real value** since users revealed deployment needs I never considered
+- **Model accuracy is just the beginning**, real impact comes from accessibility and practical deployment
+
+The journey from bootcamp assignment to 110,000+ downloads proves that with solid technical foundations and community engagement, student projects can create genuine real-world impact.
+
+---
+
+### Teaching Transformers to Write Harry Potter
+
+- URL: https://dennisjooo.vercel.app/blogs/teaching-transformers-to-write-harry-potter
+- Date: 2023-08-15
+- Description: What happens when you teach AI to write like J.K. Rowling? Pure magic (or at least entertaining gibberish).
+
+Ever wondered what would happen if you let AI loose on the magical world of Harry Potter? That's exactly what I set out to discover in this project, drawing inspiration from Andrej Karpathy's legendary work on neural language models. At its core, this is a **character-level Transformer model** trained to generate text in the style of J.K. Rowling's beloved series, working at the character level for a more granular understanding of language patterns and a deeper technical challenge.
+
+## The Dataset and Approach
+
+The model was trained on the complete Harry Potter series, sourced from Formcept's Github repository. While this dataset (roughly **1.1M characters**) is modest compared to the massive corpora used by models like GPT-3, it provides an excellent playground for experimenting with transformer architectures and understanding their inner workings. The implementation uses **PyTorch and PyTorch Lightning**, combining the power of modern deep learning frameworks with clean, maintainable code.
+
+## Technical Architecture
+
+The architecture includes:
+- **8 transformer layers** with 16 attention heads
+- **512-dimensional embeddings** for rich character representations
+- **Context window of 32 characters** for local pattern learning
+- **Dropout rate of 0.1** for regularization
+
+Training was conducted on Kaggle's T4 GPUs, utilizing parallel processing across two units with a substantial batch size of 512 and the AdamW optimizer (learning rate: 0.001). The model trained for **5 epochs over approximately 10 hours**, learning to capture everything from character names and magical spells to distinctive British English patterns.
+
+## Results: Learning to "Speak Wizard"
+
+The generated text, while not publishing-ready, shows fascinating patterns in how the model learned to mimic Rowling's writing style. It captures:
+- *Proper punctuation and dialogue formatting*
+- *Consistent context* within its 32-character window  
+- *New, plausible-sounding spells* and magical terms
+
+The model learned to distinguish between character voices and magical terminology, creating text that feels authentically Harry Potter-esque even when it doesn't make perfect narrative sense.
+
+## Key Insights
+
+This project served as an excellent refresher on PyTorch and Lightning while providing deep insights into transformer architecture and the challenges of character-level language modeling. Watching the AI gradually learn to "speak wizard" highlighted how transformers can capture **style, tone, and domain-specific vocabulary** from relatively small datasets. 
+
+It's a perfect example of how modern language models can internalize not just grammar and syntax, but the *distinctive voice and magical vocabulary* that makes the wizarding world so captivating.
+
+---
+
+### Forging Handwritten Digits
+
+- URL: https://dennisjooo.vercel.app/blogs/forging-handwritten-digits
+- Date: 2023-07-26
+- Description: Teaching machines to forge handwritten digits so convincingly, even other machines can't tell the difference.
+
+What happens when you pit two neural networks against each other in an endless game of cat and mouse? You get a Generative Adversarial Network (GAN) - and this project explores the fascinating world of DCGANs applied to the classic MNIST handwritten digit dataset. 
+
+The concept behind GANs is beautifully simple yet devilishly complex to implement: imagine a *forger* (the generator) trying to create fake paintings, while an *art expert* (the discriminator) tries to spot the fakes. As they compete, both get better at their jobs until eventually, the forger becomes so skilled that even the expert can't tell real from fake.
+
+## The Challenge of Adversarial Training
+
+GANs are notoriously difficult to train, and for good reason, the training process is a delicate balancing act between two competing networks. If one becomes too powerful too quickly, the whole system can collapse. This project implements a **Deep Convolutional GAN (DCGAN)**, which uses convolutional layers instead of fully connected ones, making the model particularly well-suited for image generation as convolutional layers capture the spatial relationships crucial for realistic image synthesis.
+
+## Architecture and Implementation
+
+The generator takes a **100-dimensional noise vector** (random numbers) and transforms it into a 28x28 grayscale image through transposed convolutional layers that progressively upscale from a small feature map to the final image size. The discriminator does the opposite, compressing a 28x28 image down to a single probability indicating whether it's real (from MNIST) or fake (generator-created). 
+
+Training this DCGAN on Kaggle's P100 GPU for **200 epochs** was an exercise in patience and careful hyperparameter tuning, following Sebastian Raschka's "Machine Learning with PyTorch and Scikit-Learn" guidelines.
+
+## The Evolution of Artificial Creativity
+
+Watching the generated images evolve over training epochs is genuinely fascinating. Early on, the generator produces pure noise, random pixels with no pattern. Gradually:
+1. *Blob-like shapes* emerge
+2. *Rough digit approximations* appear  
+3. *Convincing handwritten numbers* that could fool the human eye
+
+The discriminator and generator losses dance around each other throughout training, with both ideally decreasing and stabilizing as the generator improves while the discriminator maintains its distinguishing ability.
+
+## Results and Insights
+
+After 200 epochs, the DCGAN successfully learned to generate convincing handwritten digits with natural variation, some bold and clear, others thin and sketchy, with realistic randomness in stroke patterns and orientations. 
+
+Most intriguingly, the generator creates digits it **never explicitly saw during training**, demonstrating the model's ability to learn and generalize from underlying data distributions rather than simply memorizing examples. While MNIST digits might seem trivial compared to generating high-resolution faces or artwork, mastering these fundamentals provides solid groundwork for tackling more complex generative tasks.
+
+---
+
+### Finding Anomalies using Things We Already Know
+
+- URL: https://dennisjooo.vercel.app/blogs/finding-anomalies-using-things-we-already-know
+- Date: 2023-07-10
+- Description: Hunting fraud with unsupervised learning. AutoEncoders won with 0.93 AUC.
+
+Payment card fraud is an ongoing major issue in the financial industry, causing substantial financial losses projected to reach **40 billion dollars by 2027**. As the industry grows, detecting fraud patterns becomes inherently difficult, almost impossible to detect manually. This project tackles a fundamental question: can we teach machines to spot fraudulent transactions by showing them only what "normal" looks like? The modern approach relies on unsupervised machine learning studying highly imbalanced datasets to uncover patterns and outliers.
+
+## The Data Challenge
+
+Working with **Lopez-Rojas's PaySim dataset** containing 6 million transactions across 11 features, the challenge was immediately apparent: only **0.13%** of transactions were fraudulent. Finding fraud in this context truly becomes like searching for needles in haystacks. Rather than trying to define what fraud looks like (since criminals constantly adapt), I trained models on abundant "clean" data and tuned them to detect *"novelties"*, transactions that don't fit normal patterns.
+
+## Three Approaches to Digital Detective Work
+
+I compared three unsupervised learning approaches:
+
+- **K-Means Clustering**: Grouping normal transactions into clusters and flagging outliers
+- **Gaussian Mixture Models**: Modeling normal transactions as probability distributions  
+- **AutoEncoder Neural Networks**: Training networks to reconstruct normal transactions, where high reconstruction error signals anomalous behavior
+
+The **AutoEncoder method outperformed the other approaches with an AUC of 0.93**, demonstrating superior ability to distinguish between normal and fraudulent transactions through its capacity to capture non-linear relationships.
+
+## The Art of Balance
+
+A critical aspect of fraud detection is finding the right balance between catching fraud and avoiding false alarms. **The reconstruction threshold was carefully tuned to maximize the F1 score, achieving 0.86**, ensuring we catch fraud without overwhelming customers with false alarms. 
+
+The AutoEncoder's *automatic feature discovery* outperformed hand-crafted features, revealing subtle transaction patterns that human domain expertise might miss, while training exclusively on legitimate transactions proved more effective than trying to learn from fraudulent examples.
+
+## The Ongoing Arms Race
+
+This project highlighted that fraud detection is fundamentally an **arms race** between increasingly sophisticated detection methods and constantly adapting criminal tactics. The AutoEncoder's success represents a significant step forward, but the real challenge lies in building systems that can adapt and evolve alongside emerging threats. 
+
+Success in fraud detection requires balancing technical excellence with business practicality, *protecting customers while maintaining seamless user experiences*. The war against financial crime continues, and machine learning provides powerful weapons in this digital battlefield.
+
+---
+
+### Can Twitter Predict the Stock Market?
+
+- URL: https://dennisjooo.vercel.app/blogs/can-twitter-predict-the-stock-market
+- Date: 2023-05-19
+- Description: Can Twitter sentiment predict stock prices? Turns out LSTM + social media data beats traditional models.
+
+The COVID-19 pandemic didn't just change how we work and live, it revolutionized retail investing. Suddenly, everyone from college students to grandparents was trading stocks and sharing their thoughts on social media. This project explores a fascinating question: **Can we use Twitter sentiment and social media buzz to predict stock price movements?** 
+
+With lockdowns keeping people at home, we witnessed an unprecedented surge in retail investing where social media platforms became the new trading floors, making **GOTO (Gojek Tokopedia)**, Indonesia's tech giant, the perfect test subject for studying how social media sentiment could influence stock movements.
+
+## Building a Multi-Modal Dataset
+
+I built a multi-modal approach combining financial data from Yahoo Finance with comprehensive social media sentiment mining. Instead of simply counting Twitter mentions, I performed deep sentiment analysis extracting:
+
+- **Emotional polarity** across the sentiment spectrum
+- **Tweet volume tracking** as attention indicators
+- **Social engagement metrics** including likes and retweets  
+- **User influence scoring** weighted by followers and engagement
+
+Given the pandemic backdrop, I also incorporated daily COVID-19 case data for Indonesia as a proxy for economic uncertainty, creating a rich dataset spanning April 2022 to January 2023 with percentage changes and market dynamics that better capture investor sentiment.
+
+## The Model Showdown: Traditional vs. Modern
+
+Two fundamentally different approaches competed to predict stock movements:
+
+**SARIMAX** (the time series veteran):
+- Crystal-clear interpretability and statistical rigor
+- Built-in hypothesis testing and seasonal pattern recognition  
+- Decades of econometric wisdom
+
+**LSTM** (the deep learning challenger):
+- Non-linear relationship discovery and automatic feature learning
+- Sophisticated memory mechanisms for psychological market patterns
+- Natural handling of multimodal data fusion
+
+## Signal Quality vs. Noise
+
+The comprehensive evaluation revealed that the **LSTM model enhanced with social media sentiment** significantly outperformed traditional approaches across multiple metrics. The analysis revealed surprising truths about signal quality: 
+
+- **Sentiment polarity and discussion volume** provided the strongest predictive signals
+- *Vanity metrics* like likes and follower counts showed virtually no predictive power
+
+This highlighted a crucial insight: **social media engagement ≠ predictive value**, quality beat quantity every time.
+
+## The Future of Finance
+
+The research represents more than just successful stock prediction, it's a window into the future of finance where alternative data sources become as important as traditional financial statements. We're witnessing a fundamental shift where **retail investors now influence price movements through coordinated social media activity**, creating new patterns that traditional models struggle to capture. 
+
+The LSTM's victory over traditional methods reflects a deeper truth about modern markets: they're increasingly driven by *collective digital behavior* rather than just fundamental analysis, proving that in our hyperconnected world, the crowd's digital whispers can be as predictive as corporate earnings reports.
+
+---
+
+### Will They Make All-NBA?
+
+- URL: https://dennisjooo.vercel.app/blogs/will-they-make-all-nba
+- Date: 2022-05-26
+- Description: Can machine learning predict basketball greatness? Training models to forecast All-NBA team selections.
+
+Can machine learning predict basketball greatness? This was the central question driving my sixth semester Research and Methodology course final project. The challenge: use advanced basketball statistics to forecast which players will make the prestigious All-NBA teams, the sport's ultimate recognition of elite performance. Every year, the All-NBA selection process sparks heated debates about raw numbers, team success, and narrative, so I wondered: could data cut through the subjective noise and identify the statistical patterns that truly define elite performance?
+
+## The Data and Methodology
+
+Working with **Basketball-Reference.com's treasure trove** of advanced statistics, I analyzed player performance from the **1988-1989 season through 2020-2021**, over three decades of NBA evolution. Rather than basic box score numbers, the focus was on advanced metrics that better capture true player impact. I implemented three distinct machine learning approaches:
+
+- **Logistic Regression** for clean interpretability
+- **Random Forests** for pattern hunting through ensemble methods  
+- **Multi-Layer Perceptron** for discovering non-linear relationships that human analysis might overlook
+
+## The Ultimate Test
+
+After training on decades of historical data, I put the models to the ultimate test: predicting the **2021-2022 All-NBA selections** before they were announced. This wasn't just an academic exercise, it was real-world validation of whether machine learning could identify elite performance in a completely new season with different players, evolving team dynamics, and shifting league contexts. 
+
+The models revealed fascinating insights: *efficiency matters more than raw scoring volume*, team success still influences individual recognition despite advanced analytics, and position context dramatically affects what constitutes All-NBA performance.
+
+## The Academic Journey
+
+Writing the research paper in **Bahasa Indonesia** for my Indonesian university added an extra challenge, translating complex machine learning concepts while maintaining academic rigor. Presenting to classmates and professors who weren't necessarily familiar with advanced basketball statistics forced me to bridge the gap between technical machine learning and basketball domain knowledge. The process of defending methodology and discussing limitations proved as valuable as the modeling itself.
+
+## Beyond Prediction
+
+What made this project fascinating wasn't just the technical challenge, it was attempting to *reverse-engineer human decision-making*. All-NBA voting involves subjective elements that even sophisticated algorithms struggle to capture: clutch performance, leadership, narrative, and that intangible "basketball IQ." 
+
+While the models performed admirably on historical data, they highlighted the beautiful unpredictability of sports. Sometimes the most valuable insights come not from getting predictions right, but from understanding why certain predictions go wrong, and what that teaches us about the complex relationship between statistics, human perception, and sporting excellence.
+
+## Blog Posts
+
+### Lessons I've Learned from Making a Chatbot
+
+- URL: https://dennisjooo.vercel.app/blogs/lessons-i-ve-learned-from-making-a-chatbot
+- Date: 2026-10-20
+- Description: What I learned building a production customer service chatbot
+
+I've spent the last year or so building a chatbot at work, and honestly it's been one of the hardest but most fulfilling projects of my career so far. Along the way I ran into bugs, annoying hallucinations, and a lot more. In this post I want to share some of the lessons I learned. To keep things simple, I'll call the company I built it for the **User** and the people chatting with the bot the **Customers**.
+
+## Picking the Right Foundation
+
+Most people assume making a chatbot is easy nowadays. You set up a way to ping an LLM provider, give it some instructions or a persona to mimic, and voila, let people run loose with the bot. To some extent I agree. In fact, I'd argue that connecting to the LLM is the cherry on top: it's the last step, not the hard one.
+
+In reality, there's still a lot of dirty work to do. Here's some of what that looked like.
+
+### Debouncing the burst
+
+Going in, I thought a simple HTTPS endpoint would be enough. It took about a day to realise how wrong that was. I went into this project pretty much blind, with no direction or inspiration other than knowing the User's existing chatbot was a rule-based WhatsApp bot.
+
+Then I noticed Customers sending several messages in a row. WhatsApp (correctly, I might add) doesn't disable the send button while the other side is replying, the way ChatGPT does. It looked harmless at first, until we realised three things:
+
+- We were missing context, because each message got answered on its own instead of as part of one thought.
+- We were processing way too many messages, which cost a lot more than it should have.
+- Customers were getting frustrated with the replies.
+
+The fix was to stop replying to every single message. When a Customer starts typing a burst, the bot waits a short window, merges everything they sent into one turn, and only then replies. One thought gets one answer.
+
+Under the hood, WhatsApp hits a webhook, the webhook grabs a lock for that conversation and hands the work to a background task, and that task keeps polling for new messages for about ten seconds. Every new message stretches the window a bit more, and media gets a longer stretch than text. Once things go quiet, everything gets glued together into one input.
+
+The idea was simple. Getting the timing right wasn't. People type at different speeds, and media takes longer to send than text. Every threshold was a trade-off between waiting for context and making Customers wait.
+
+### Fancy vs. fast
+
+LinkedIn is usually full of people trying to showcase the most robust, fancy, and cutting-edge solutions, but before you apply those things in a real production scenario,
+ask yourself, do you really need them?
+
+It's tempting to build the smartest, fanciest setup possible, but every extra step adds latency, and Customers on WhatsApp notice. Our chatbot ended up as an orchestrator: one main bot that figures out what the Customer needs and hands the message to a smaller sub-bot built for that job. Each extra hop makes the answer better and the reply slower, so every layer has to earn its place.
+Right now there are about ten of them, covering things like billing questions, support tickets, knowledge base answers, booking a visit, emergency contacts, and handing over to a human. A fast model makes the first pick, and only the hard or unclear messages get escalated to the bigger, slower one.
+
+Not everything needs an LLM. Some replies should always be the same, like greetings, fixed policies, or menus, and sending those as static responses is faster, cheaper, and can't hallucinate. The tricky part is deciding where that line sits and routing each message to the right side of it.
+Even the little "hang on, I'm checking" messages work this way. The bot looks for a fixed one first and only asks a model to write one when there isn't a match. And when everything else falls apart, the bot sends a static apology with a button to reach a human, so nobody gets left hanging.
+An example of something we migrated from a full LLM message to a static message is when displaying your bill. The User wanted bills to be displayed in an exact format, so why bother using an LLM to generate it if you're just going to fill in the placeholder values?
+
+The smartest model isn't always the right one. Every reply costs tokens and time, and Customers on WhatsApp expect quick answers. It's a constant trade between speed, cost, and quality.
+I leaned small. Most of the work runs on mini models with the reasoning turned way down, because Customers are literally staring at the chat waiting. The big model only gets called where it actually earns it, like turning knowledge base search results into a proper answer, or making the tricky routing calls.
+
+### Keeping the conversation together
+
+You need somewhere to keep the chat history, a rule for how long to keep it, and a decision about how much of it actually goes to the LLM each turn. Send too little and the bot forgets context. Send too much and you pay for it on every reply.
+
+Every conversation gets a lock, so only one turn runs at a time. If a new message shows up while the bot is still busy, it doesn't get dropped. It gets flagged, and the bot runs again once the current turn is done. On top of that, there's a ledger of what's already been processed and sent, so a retried webhook doesn't make the bot answer twice, plus a sweeper that picks up any turn that died halfway.
+
+Between bursts, retries, and slow replies, messages can land out of order. If you don't account for that, the bot answers a question the Customer already moved past.
+
+### When things go wrong
+
+When the bot gives a bad answer, you need to be able to replay that exact turn and see why: what it received, what context it had, and what it sent back. Without that, every bug report is a guessing game. Every message gets an audit trail as it moves through the pipeline, from received all the way to replied, with personal details redacted from the logs.
+
+No matter how good the bot gets, some Customers need a person. Build the way out from day one instead of bolting it on later. In our chatbot, handing over to a human is its own sub-bot, and the fallback path always ends with a button to reach one.
+
+## Managing the User's Expectations
+
+The User expected an all-knowing AI agent. What we built was something much narrower, and deliberately so.
+
+### What kind of "AI" this actually is
+
+Our chatbot isn't some loose AI that knows everything, and that's on purpose. It sticks to a strict persona and only answers from what it's given: external API integrations or a knowledge base. Outside of that, it honestly doesn't know much about the world. That's a feature, not a bug. A customer service bot that confidently makes things up is way worse than one that says "let me get someone for you."
+
+Explaining that to the User was a whole job of its own. When people hear "AI chatbot", they picture ChatGPT, not a bot that's grounded to a pile of documents and a few APIs. User expected the bot to know where the nearest school is from their location, but hey guess what? It doesn't even know where you are. The Customer expected general world knowledge, but the bot only knows what it's grounded on, and that's intentional. For stuff like that, something like Google Maps already does the job.
+
+### Text-only vs. hybrid
+
+The annoying part was that some of the bot had to be purely text-based, while other parts had to be a hybrid of text plus pre-built WhatsApp messages like buttons, lists, and forms. Engineering the two is so, so different. With pure text, the model just talks. With the hybrid side, you're tracking which step of a flow the Customer is in, which options you showed them, and what happens when they ignore the buttons and type something completely different instead.
+
+## Understanding How Customers Actually Behave
+
+### Don't blindly trust the User
+
+Our big mistake was taking the User's word for what the bot needed to do. We never looked at live traffic from the previous chatbot. Not long after launch, we realised the User had badly misjudged how Customers actually use it. If I could do one thing differently, it'd be reading real conversations before writing a single line of code. Scope it better before you start building.
+
+### You can coach a tester, not a Customer
+
+You can sit next to a tester and tell them how to use the bot. You can't do that with real Customers. On [his Lex Fridman podcast episode (#434)](https://lexfridman.com/aravind-srinivas/), Aravind Srinivas made a point that stuck with me: you can't blame users for using your product "wrong", it's on you to accommodate how they actually use it. That changed how I looked at every weird conversation in the logs.
+
+### Customers are busy, distracted, and short on patience
+
+Even when the explanation is correct, a wall of text is hard to take in, especially on a phone. Think about the last time you texted a friend "where should we eat?" and got three paragraphs back. You skimmed it, then replied "so which one?" Customers do exactly the same thing. Short and to the point beats complete and thorough almost every time.
+
+They also won't be chatting the whole time. They go AFK, come back an hour later, or pick it up the next day. We originally designed for a single session with no memory across sessions, which fell apart fast, especially since the WhatsApp platform closes idle conversations after a few minutes and starts a fresh one.
+
+So now, when a conversation ends, the bot folds it into a few short bullet points tied to that Customer. When they come back, those bullets get fed into the next session, so the bot remembers what they talked about without dragging the whole old chat history along.
+
+### Customers send things you didn't plan for
+
+We built the bot to accept only text and pre-built WhatsApp messages. People sent pictures, videos, voice notes, stickers, and documents anyway. Now images, documents, and stickers go through a vision model that figures out what they actually are. A sticker, for example, gets sorted into complaint, appreciation, or spam. Anything the bot can't properly deal with gets routed toward a human instead of being ignored.
+
+## Expect the Unexpected
+
+### When pricing changes mid-project
+
+Partway through, WhatsApp [started charging per message bubble](https://developers.facebook.com/docs/whatsapp/pricing/). At the time, every reply could be up to three bubbles: an acknowledgement (the "hang on" intermezzo), the main message, and an optional follow-up. That had to change, fast.
+
+Now, by default, the bot holds plain text replies and merges them into the next message it's about to send. If the next thing is a button or a list, the text becomes that message's body instead of going out as its own bubble. It only falls back to a separate bubble when the merge doesn't fit.
+
+### Third parties will fail
+
+It's easy to control your own mistakes. Other people's are a different story. APIs go down, time out, or send back data that doesn't match what another system says, and the Customer doesn't care whose fault it is, they just see the bot being wrong. I ended up handling data discrepancies and other problems way outside a chatbot's scope.
+
+And it really does happen to everything. Our database ran out of memory out of nowhere, for reasons that still feel weird. The WhatsApp Business platform itself went down more than once, which took out the core of what the bot does, since without it there's no conversation at all. Heck, even the billing provider went down. None of those were bugs in my code, but every one of them landed on my plate.
+
+The lesson is to assume every dependency will fail at some point. Plan for what the Customer sees when it does: a clear fallback message, a way to reach a human, and some way for you to find out before the Customers start complaining.
+
+## Wrapping Up
+
+It's been a hard year, but it has shaped me to be a better developer and a problem solver.
+
+Building a production chatbot taught me that getting a model to answer a question is only the beginning. Making sure it answers the right question, at the right time, with the right context, and fails gracefully when it can't, is the actual engineering.
+
+---
+
+### An Inspired Rennovation
+
+- URL: https://dennisjooo.vercel.app/blogs/an-inspired-rennovation
+- Date: 2026-01-21
+- Description: A personal exploration of modern web design. What inspired it, what broke, and what I learned while rebuilding my portfolio from the ground up.
+
+I was doom-scrolling on X when I came across the hyped government website, [Real Food](https://realfood.gov).  
+It genuinely boggled my mind that something like this could exist as a *government* site.
+
+Armed with a bit of web design knowledge, a half-finished Udemy course on React, and a suspicious amount of free time at work, I decided to revamp my own website to look, at least a little, like it.
+
+## The Design Idea
+
+I am a big fan of the modern web design trend where scrolling is part of the experience and the page reacts to how you move through it. It is a genuinely compelling idea and an incredibly strong storytelling tool. That was exactly what I felt when I first opened Real Food.
+
+Real Food feels like a journey. The initial set of cards and the way the pyramids animate as you scroll is honestly beautiful. It reminded me a lot of Apple product pages, except this one was made by a government agency called the National Design Studio.
+
+My old portfolio was simple and clean. It was meant to be scrolled once from top to bottom, with a few Framer Motion animations to add some visual flair.
+
+This one, though, is a behemoth.
+
+Parallaxes, 3D wheels, a more expressive visual language, and far more freedom with typography. I will not lie, I had a lot of fun building this. It genuinely feels more like a digital magazine than a traditional portfolio. The blend of italicised, Times New Roman–like fonts with modern sans-serif typefaces is just *chef’s kiss*.
+
+## The Technical Challenges
+
+I also decided to migrate from GitHub Pages to Vercel. It felt like time to put on the big-boy pants and move beyond purely static websites.
+
+Unsurprisingly, things got complicated fast. Images, copy, and assets no longer live neatly in a single repository. Some content is fetched from databases, others from blobs, and caching decisions suddenly matter. Figuring out where and what to cache efficiently is still something I am actively learning.
+
+Performance was another challenge. Even with Lighthouse scores in the low 90s, the site still feels a little sluggish, especially on a decent phone. Hitting “good enough” metrics does not always translate to a great perceived experience.
+
+## Some Tools I Tried
+
+On Tuesday, a joke was born in my team. My boss managed to build a working prototype in just **three days** using the tools I am about to mention. Truth be told, I have been using both of them for at least a month now, and I am still not sure whether that is a good thing or a bad thing.
+
+### OpenCode
+
+[OpenCode](https://opencode.ai/) is a Claude Code–like experience, but more *open*. At first, I found the CLI-based interface a little slow, but the flexibility quickly won me over.
+
+Their Zen platform offers generous credits for models like GLM-4.7 and MiniMax-M2.1, and BYOK means you are never stuck waiting for quotas to refresh. It really puts you in control of your usage.
+
+Because you are the captain here, you can technically order your workers, meaning multiple OpenCode instances across terminals, to do your bidding.
+
+### Antigravity
+
+[Antigravity](https://antigravity.google/) is Google’s take on Cursor. It has Claude Code–style rate limits, but they are fairly generous. I managed to significantly cut down my Cursor usage because of it. Thanks, Sundar. Very cool.
+
+The biggest drawback is that it is a Google product. I realised midway through that many VS Code extensions are built by Microsoft. Pylance does not work, which means switching linters. Oddly enough, my Azure extensions worked perfectly. Even downloading extensions felt different, since Antigravity defaults to OpenVSX.
+
+When you factor in the broader Google perks, it is honestly good value. That said, their Claude Opus 4.5 felt a bit “dumber” than Cursor’s equivalent, likely due to system prompts or indexing, but still very usable.
+
+## Final Note
+
+Will this site make it onto [Godly](https://godly.website/)? Probably not.  
+But that was never really the point.
+
+The fun part was learning and experimenting with new tools and techniques to turn a vague visual idea into something coherent and tangible.
+
+If nothing else, I hope you enjoy exploring the site.

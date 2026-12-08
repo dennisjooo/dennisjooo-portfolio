@@ -1,5 +1,5 @@
 /**
- * Regenerates public/llms.txt from live database content.
+ * Regenerates public/llms.txt and public/llms-full.txt from live database content.
  * Sitemap URLs come from app/sitemap.ts at request time.
  *
  * Usage:
@@ -18,7 +18,7 @@ import * as schema from "../lib/db/schema";
 import packageJson from "../package.json";
 import { SITE_DESCRIPTION } from "../lib/constants/site";
 import { fetchSiteData } from "../lib/site-manifest/fetchSiteData";
-import { buildLlmsTxt } from "../lib/site-manifest/generate";
+import { buildLlmsFullTxt, buildLlmsTxt } from "../lib/site-manifest/generate";
 
 dotenv.config({ path: ".env.local" });
 
@@ -31,6 +31,7 @@ if (!DATABASE_URL) {
 }
 
 const LLMS_PATH = "public/llms.txt";
+const LLMS_FULL_PATH = "public/llms-full.txt";
 
 async function main() {
   const sql = neon(DATABASE_URL);
@@ -40,16 +41,20 @@ async function main() {
   const data = await fetchSiteData(db);
 
   const llmsTxt = buildLlmsTxt(data, SITE_DESCRIPTION);
+  const llmsFullTxt = buildLlmsFullTxt(data, SITE_DESCRIPTION);
 
   if (dryRun) {
     console.log("\n--- Dry run: no files written ---");
     console.log(`Would write ${LLMS_PATH} (${llmsTxt.length} chars)`);
+    console.log(`Would write ${LLMS_FULL_PATH} (${llmsFullTxt.length} chars)`);
     return;
   }
 
   writeFileSync(LLMS_PATH, llmsTxt, "utf8");
+  writeFileSync(LLMS_FULL_PATH, llmsFullTxt, "utf8");
 
   console.log(`Wrote ${LLMS_PATH}`);
+  console.log(`Wrote ${LLMS_FULL_PATH}`);
   console.log(`  Build version: ${packageJson.version}`);
   console.log(`  Projects: ${data.projects.length}`);
   console.log(`  Blog posts: ${data.blogPosts.length}`);
