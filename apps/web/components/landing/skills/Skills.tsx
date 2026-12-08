@@ -37,32 +37,38 @@ function SkillList({
 }) {
   return (
     <ul className="grid grid-cols-1 content-start gap-x-8 md:grid-cols-2">
-      {skills.map((skill, index) => (
-        <li
-          key={skill}
-          style={{ animationDelay: `${index * 30}ms` }}
-          className={cn(
-            "group flex items-center gap-3 border-t border-border py-4 font-mono text-sm text-foreground transition-colors duration-200 hover:border-foreground/40 motion-reduce:animate-none md:py-5",
-            animate && "animate-skill-row-in",
-          )}
-        >
-          <span className="relative size-4 shrink-0 opacity-60 grayscale transition duration-200 group-hover:opacity-100 group-hover:grayscale-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`https://cdn.simpleicons.org/${getIconSlug(skill)}`}
-              alt=""
-              width={16}
-              height={16}
-              className="h-full w-full object-contain transition-[filter] duration-200 dark:invert dark:group-hover:invert-0"
-              loading="lazy"
-              onError={(e) => {
-                e.currentTarget.style.display = "none";
-              }}
-            />
-          </span>
-          {skill}
-        </li>
-      ))}
+      {skills.map((skill, index) => {
+        const slug = getIconSlug(skill);
+
+        return (
+          <li
+            key={skill}
+            style={{ animationDelay: `${index * 30}ms` }}
+            className={cn(
+              "group flex items-center gap-3 border-t border-border py-4 font-mono text-sm text-foreground transition-colors duration-200 hover:border-foreground/40 motion-reduce:animate-none md:py-5",
+              animate && "animate-skill-row-in",
+            )}
+          >
+            <span className="relative size-4 shrink-0">
+              {slug && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={`https://cdn.simpleicons.org/${slug}`}
+                  alt=""
+                  width={16}
+                  height={16}
+                  className="h-full w-full object-contain opacity-60 brightness-0 transition duration-200 group-hover:opacity-100 group-hover:brightness-100 dark:invert dark:group-hover:invert-0"
+                  loading="lazy"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
+                />
+              )}
+            </span>
+            {skill}
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -139,7 +145,7 @@ const Skills: React.FC = () => {
           ))}
         </ul>
 
-        <div className="col-span-7 self-start">
+        <div className="sticky top-24 col-span-7 self-start">
           <SkillList
             key={desktopCategory.title}
             skills={desktopCategory.skills}
