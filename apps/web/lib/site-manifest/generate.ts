@@ -10,6 +10,7 @@ import { skillCategories } from "@/lib/content/skillContent";
 import type { Blog } from "@/lib/db/schema";
 import { normalizeResponsibilities } from "@/lib/db/siteQueries";
 import { resolveBlogSlug } from "@/lib/utils/urlHelpers";
+import type { ShotIndexEntry } from "./fetchShotIndex";
 import type { SiteManifestData } from "./types";
 import type { SitemapEntry } from "./types";
 
@@ -248,6 +249,30 @@ function formatFullSection(title: string, posts: Blog[]): string {
 ${posts.map(formatFullEntry).join("\n\n---\n\n")}`;
 }
 
+function formatFullShot(shot: ShotIndexEntry): string {
+  const meta = [
+    `- URL: ${SITE_URL}/shots/${shot.id}`,
+    shot.place ? `- Place: ${shot.place}` : "",
+    `- Date: ${shot.takenAt.slice(0, 10)}`,
+  ].filter(Boolean);
+  const notes = shot.notes.trim();
+  return [`### ${shot.title}`, meta.join("\n"), notes]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
+function formatFullShots(data: SiteManifestData): string {
+  if (data.shots.length === 0) {
+    return "";
+  }
+
+  return `## Shots
+
+Photos taken by Dennis.
+
+${data.shots.map(formatFullShot).join("\n\n---\n\n")}`;
+}
+
 export function buildLlmsFullTxt(
   data: SiteManifestData,
   siteDescription: string,
@@ -259,6 +284,7 @@ export function buildLlmsFullTxt(
     `- Full text of every visible blog post and project. Index: ${SITE_URL}/llms.txt`,
     formatFullSection("Projects", data.projects),
     formatFullSection("Blog Posts", data.blogPosts),
+    formatFullShots(data),
   ];
 
   return `${sections.filter((section) => section.length > 0).join("\n\n")}\n`;
