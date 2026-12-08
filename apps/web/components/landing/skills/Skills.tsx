@@ -9,25 +9,6 @@ import { useAccordionAnchor } from "@/components/shared/layout/useAccordionAncho
 import { cn } from "@/lib/utils";
 import { getIconSlug } from "./utils";
 
-function paddedCount(count: number) {
-  return String(count).padStart(2, "0");
-}
-
-function CategoryLabel({ title, count }: { title: string; count: number }) {
-  return (
-    <>
-      {title}
-      <span
-        aria-hidden="true"
-        className="ml-2 align-super font-mono text-[0.45em] leading-none text-muted-foreground"
-      >
-        {paddedCount(count)}
-      </span>
-      <span className="sr-only">{`, ${count} skills`}</span>
-    </>
-  );
-}
-
 function SkillList({
   skills,
   animate = true,
@@ -81,7 +62,7 @@ const Skills: React.FC = () => {
 
   return (
     <SectionShell id="skills">
-      <SectionHeader number="05." title="Skills & Stacks" />
+      <SectionHeader title="Skills & Stacks" />
 
       <ul className="mt-10 divide-y divide-border border-y border-border md:hidden">
         {skillCategories.map((category, i) => {
@@ -106,10 +87,7 @@ const Skills: React.FC = () => {
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <CategoryLabel
-                  title={category.title}
-                  count={category.skills.length}
-                />
+                {category.title}
               </button>
               <AccordionPanel open={open} id={panelId} innerClassName="pb-6">
                 <SkillList skills={category.skills} animate={open} />
@@ -136,10 +114,7 @@ const Skills: React.FC = () => {
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <CategoryLabel
-                  title={category.title}
-                  count={category.skills.length}
-                />
+                {category.title}
               </button>
             </li>
           ))}

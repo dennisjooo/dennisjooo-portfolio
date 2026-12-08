@@ -24,7 +24,7 @@ Contrast comes from size and face, not decoration.
   - _Usage:_ Hero name lockup, section titles, nav mark, footer copyright. Solid `text-foreground`, no mix-blend.
   - _Scale:_ Rem steps (`text-7xl`–`text-9xl` in the hero) or the clamp tokens (`--text-display`, `--text-section`). No raw `vw` font sizes outside those clamps.
 - **Body / UI / labels:** _Geist Sans_ (via `font-sans`). Labels are sentence case, untracked, one step smaller than body.
-- **Code / figures:** _Geist Mono_ (via `font-mono`). Section numbers, dates, place lines, kbd, skill names, and other figures. Not body copy or section titles.
+- **Code / figures:** _Geist Mono_ (via `font-mono`). Dates, place lines, kbd, skill names, and other figures. Not body copy or section titles.
 
 ### Styling Rules
 
@@ -46,7 +46,7 @@ About keeps its GSAP pin/scrub outer wrapper but uses the same inner container c
 
 ### Landing Order
 
-Hero → `02.` About (`#about`) → `03.` Work Experience (`#work`) → `04.` Blog (`#projects`) → `05.` Skills & Stacks (`#skills`) → `06.` Contact (`#contact`).
+Hero → About (`#about`) → Work Experience (`#work`) → Blog (`#projects`) → Skills & Stacks (`#skills`) → Contact (`#contact`).
 
 Skills is a typed list: serif category names with mono skill rows. Desktop swaps the list on hover/focus; mobile is an accordion (`AccordionPanel` + `useAccordionAnchor`).
 
@@ -87,7 +87,7 @@ The site uses a vertical stacking context to create depth.
 
 - **About:** Static header (`animated={false}`) — GSAP controls the section.
 - **All other landing sections:** Animated header (default `animated={true}`).
-- **Pattern:** Geist Serif title, sentence case. Quiet section number in mono. Hairline rule, not a gradient underline.
+- **Pattern:** Geist Serif title, sentence case. No number, no rule.
 
 ### Footer
 
@@ -152,7 +152,7 @@ Shot deletes only accept keys under `shots/`.
 
 - `@heroicons/react` — Admin UI, plus a few public spots (certification card, preview banner)
 - `lucide-react` — Command palette, navbar, shared UI primitives, some admin table chrome
-- `react-icons` — Contact links (via `lib/constants/contactIcons.ts`), theme toggles, GitHub project link
+- `react-icons` — Contact links (via `lib/constants/contactIcons.ts`), theme toggles
 
 ## 9. Admin & Code Organization
 

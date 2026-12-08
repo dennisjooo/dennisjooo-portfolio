@@ -54,7 +54,7 @@ const About: React.FC<AboutProps> = ({
         )}
       >
         <div className="mb-4 w-full px-6 md:mb-8 md:px-0">
-          <SectionHeader number="02." title="About Me" animated={false} />
+          <SectionHeader title="About Me" animated={false} />
         </div>
 
         <div className="relative flex w-full flex-1 flex-col overflow-hidden md:flex-row">

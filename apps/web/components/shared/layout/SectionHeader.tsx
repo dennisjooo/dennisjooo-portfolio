@@ -11,14 +11,12 @@ import {
 } from "@/components/motion";
 
 interface SectionHeaderProps {
-  number: string;
   title: string;
   animated?: boolean;
   className?: string;
 }
 
 export function SectionHeader({
-  number,
   title,
   animated = true,
   className,
@@ -30,17 +28,8 @@ export function SectionHeader({
   return (
     <m.div
       {...(animated ? { ...reveal, viewport: viewportSettings.once } : {})}
-      className={cn(
-        "relative flex w-full items-baseline gap-4 border-b border-border pb-4",
-        className,
-      )}
+      className={cn("relative w-full", className)}
     >
-      <m.span
-        variants={variants}
-        className="font-mono text-sm text-muted-foreground"
-      >
-        {number}
-      </m.span>
       <m.h2
         variants={variants}
         className="font-serif text-3xl text-foreground md:text-4xl"

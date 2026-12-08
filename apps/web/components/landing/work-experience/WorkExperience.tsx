@@ -12,11 +12,7 @@ export default function WorkExperience({
 }) {
   return (
     <SectionShell id="work">
-      <SectionHeader
-        number="03."
-        title="Work Experience"
-        className="mb-10 md:mb-12"
-      />
+      <SectionHeader title="Work Experience" className="mb-10 md:mb-12" />
 
       {workExperience.length > 0 ? (
         <>

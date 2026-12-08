@@ -40,7 +40,7 @@ const Contacts: React.FC<ContactsProps> = ({ contacts }) => {
       className="flex min-h-[80vh] flex-col pb-0"
       innerClassName="flex flex-1 flex-col"
     >
-      <SectionHeader number="06." title="Contact" />
+      <SectionHeader title="Contact" />
 
       <div className="flex flex-1 flex-col items-center justify-center py-12">
         <m.div

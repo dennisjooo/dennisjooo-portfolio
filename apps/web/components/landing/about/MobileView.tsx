@@ -41,7 +41,6 @@ export const MobileView: React.FC<MobileViewProps> = ({
             <h3 className="font-serif text-[length:clamp(2rem,7svh,3rem)] leading-none tracking-tight text-display">
               {section.title}
             </h3>
-            <div className="h-px w-full bg-border" />
             <div className="space-y-4 text-[length:clamp(0.875rem,2.3svh,1.125rem)] leading-normal text-muted-foreground">
               {section.body.split(/\n+/).map((paragraph, i) => (
                 <p key={i}>{paragraph}</p>

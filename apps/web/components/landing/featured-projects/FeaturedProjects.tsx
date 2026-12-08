@@ -13,7 +13,7 @@ export default function FeaturedProjects({
 }) {
   return (
     <SectionShell id="projects" spacing="compact">
-      <SectionHeader number="04." title="Blog" className="mb-10 md:mb-12" />
+      <SectionHeader title="Blog" className="mb-10 md:mb-12" />
       {projects.length > 0 ? (
         <PostsBento posts={projects.map(toPostCard)} />
       ) : (

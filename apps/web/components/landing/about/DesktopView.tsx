@@ -14,8 +14,6 @@ export const DesktopView: React.FC<DesktopViewProps> = ({
 }) => (
   <div className="hidden h-full w-full md:flex">
     <div className="relative z-10 flex h-full w-[40%] flex-col items-center justify-center p-12">
-      <div className="absolute inset-y-0 right-0 w-px bg-border" />
-
       <div className="flex w-full max-w-md flex-col items-center">
         <ProfileImage imageUrl={profileImageUrl} />
         <ProfileMetadata className="mt-6" />
@@ -38,7 +36,7 @@ export const DesktopView: React.FC<DesktopViewProps> = ({
           </div>
 
           <div className="about-body max-w-2xl">
-            <div className="space-y-4 border-t border-border pt-5 text-lg leading-relaxed text-muted-foreground">
+            <div className="space-y-4 text-lg leading-relaxed text-muted-foreground">
               {section.body.split(/\n+/).map((paragraph, i) => (
                 <p key={i}>{paragraph}</p>
               ))}

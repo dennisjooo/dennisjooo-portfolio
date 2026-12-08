@@ -18,7 +18,7 @@ export function ProfileMetadata({
       <p className={cn("font-serif text-foreground", nameClassName)}>
         {SITE_NAME}
       </p>
-      <p className="font-serif text-sm text-muted-foreground">{SITE_TAGLINE}</p>
+      <p className="font-sans text-sm text-muted-foreground">{SITE_TAGLINE}</p>
     </div>
   );
 }
