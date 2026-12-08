@@ -12,7 +12,7 @@ import {
 import { cn } from "@/lib/utils";
 import { ViewfinderFrame } from "@/components/shared/layout/ScaffoldMark";
 import { getBlogTypeLabel } from "@/lib/utils/projectFormatting";
-import { formatPostNumber, type PostCard } from "./postCard";
+import type { PostCard } from "./postCard";
 
 interface TileImageProps {
   imageUrl?: string;
@@ -71,22 +71,16 @@ export function TileImage({
   );
 }
 
-export function TileMeta({
-  parts,
-  className,
-}: {
-  parts: (string | undefined)[];
-  className?: string;
-}) {
+export function TileMeta({ post }: { post: PostCard }) {
   return (
-    <p className={cn("font-mono text-xs text-muted-foreground", className)}>
-      {parts.filter(Boolean).join(", ")}
+    <p className="font-mono text-xs text-muted-foreground">
+      {getBlogTypeLabel(post.type)} · {post.date} · {post.readTime}
     </p>
   );
 }
 
 export const ContentCard = ({ post }: { post: PostCard }) => {
-  const { title, description, date, imageUrl, slug, type, readTime } = post;
+  const { title, description, imageUrl, slug } = post;
 
   return (
     <Link
@@ -102,7 +96,7 @@ export const ContentCard = ({ post }: { post: PostCard }) => {
         />
 
         <div className="mt-4 flex flex-col gap-2">
-          <TileMeta parts={[getBlogTypeLabel(type), date, readTime]} />
+          <TileMeta post={post} />
           <h3 className="font-serif text-2xl leading-tight tracking-tight text-foreground transition-colors duration-200 group-hover:text-accent md:text-3xl lg:text-2xl">
             {title}
           </h3>
@@ -122,7 +116,7 @@ export const CompactCard = ({
   post: PostCard;
   index: number;
 }) => {
-  const { title, description, date, imageUrl, slug, type } = post;
+  const { title, description, imageUrl, slug } = post;
   const reveal = useInViewReveal(createFadeItem(Math.min(index * 0.04, 0.12)));
 
   return (
@@ -133,20 +127,17 @@ export const CompactCard = ({
       <m.div
         {...reveal}
         viewport={viewportSettings.once}
-        className="flex w-full gap-4 md:gap-5"
+        className="flex w-full gap-3 md:gap-5"
       >
         <TileImage
           imageUrl={imageUrl}
           title={title}
-          className="aspect-16/10 w-32 shrink-0 self-start rounded-sm md:w-40 lg:w-[46%]"
+          className="aspect-16/10 w-24 shrink-0 self-start rounded-sm md:w-40 lg:w-[36%] xl:w-[44%]"
           sizes="176px"
         />
 
         <div className="flex min-w-0 flex-col justify-center gap-2">
-          <TileMeta
-            parts={[formatPostNumber(index + 2), getBlogTypeLabel(type), date]}
-            className="tracking-wider"
-          />
+          <TileMeta post={post} />
           <h3 className="line-clamp-3 font-serif text-xl leading-tight tracking-tight text-foreground transition-colors duration-200 group-hover:text-accent md:text-2xl lg:text-3xl">
             {title}
           </h3>

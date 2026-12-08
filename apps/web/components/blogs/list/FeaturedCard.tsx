@@ -4,8 +4,7 @@ import Link from "next/link";
 import { m, useMotionSafeProps, viewportSettings } from "@/components/motion";
 import { cn } from "@/lib/utils";
 import { TileImage, TileMeta } from "./ContentCard";
-import { formatPostNumber, type PostCard } from "./postCard";
-import { getBlogTypeLabel } from "@/lib/utils/projectFormatting";
+import type { PostCard } from "./postCard";
 
 export const FeaturedCard = ({
   post,
@@ -16,7 +15,7 @@ export const FeaturedCard = ({
   priority?: boolean;
   wide?: boolean;
 }) => {
-  const { title, description, date, imageUrl, slug, type, readTime } = post;
+  const { title, description, imageUrl, slug } = post;
   const heroMotion = useMotionSafeProps({
     initial: { opacity: 0 },
     whileInView: { opacity: 1 },
@@ -55,15 +54,7 @@ export const FeaturedCard = ({
             wide && "md:col-span-5 md:gap-4",
           )}
         >
-          <TileMeta
-            parts={[
-              formatPostNumber(1),
-              getBlogTypeLabel(type),
-              date,
-              readTime,
-            ]}
-            className="tracking-wider"
-          />
+          <TileMeta post={post} />
           <h3 className="font-serif text-2xl leading-tight tracking-tight text-foreground transition-colors duration-200 group-hover:text-accent md:text-3xl md:leading-[1.1] xl:text-4xl">
             {title}
           </h3>
