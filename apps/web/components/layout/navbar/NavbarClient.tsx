@@ -17,7 +17,7 @@ export default function NavbarClient() {
   const pathname = usePathname() ?? "/";
   const router = useRouter();
   const prefersReducedMotion = useReducedMotion();
-  const { scrolled, isNavbarVisible } = useNavbarScrollState({
+  const isNavbarVisible = useNavbarScrollState({
     pathname,
     isMenuOpen,
     prefersReducedMotion: prefersReducedMotion ?? false,
@@ -43,7 +43,7 @@ export default function NavbarClient() {
           <NavLogo onNavigate={handleNavigation} />
           <div className="ml-auto flex items-center gap-1">
             <CommandMenuTrigger />
-            <ThemeToggle className="hidden md:flex" scrolled={scrolled} />
+            <ThemeToggle className="hidden md:flex" />
             <BurgerButton isMenuOpen={isMenuOpen} onToggle={setIsMenuOpen} />
           </div>
         </div>

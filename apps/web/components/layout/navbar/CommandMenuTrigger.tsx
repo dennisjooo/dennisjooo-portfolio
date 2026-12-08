@@ -3,6 +3,8 @@
 import { Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { openCommandPalette } from "@/components/command-palette/openCommandPalette";
+import { cn } from "@/lib/utils";
+import { navButtonClassName } from "./navButtonClassName";
 
 export const CommandMenuTrigger = () => {
   const [shortcut, setShortcut] = useState("⌘K");
@@ -14,14 +16,14 @@ export const CommandMenuTrigger = () => {
     }
   }, []);
 
-  const BASE_CLASSES =
-    "flex size-11 items-center justify-center rounded-sm transition-colors duration-200 ease-out group focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus) md:h-auto md:w-auto md:gap-2 md:px-3 md:py-1.5";
-  const hoverClass = "hover:bg-secondary";
-
   return (
     <button
       onClick={openCommandPalette}
-      className={`${BASE_CLASSES} text-foreground ${hoverClass}`}
+      // On desktop the button is already 32px tall, so its fill needs no inset.
+      className={cn(
+        navButtonClassName,
+        "md:h-8 md:w-auto md:gap-2 md:px-3 md:before:inset-0",
+      )}
       aria-label={`Open command menu (${shortcut})`}
     >
       <Search className="h-4 w-4" />

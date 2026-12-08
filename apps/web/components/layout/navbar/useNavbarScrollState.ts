@@ -18,10 +18,7 @@ export function useNavbarScrollState({
   isMenuOpen: boolean;
   prefersReducedMotion: boolean;
 }) {
-  const [state, setState] = useState({
-    scrolled: false,
-    isNavbarVisible: true,
-  });
+  const [visible, setVisible] = useState(true);
 
   useEffect(() => {
     let rafId: number | null = null;
@@ -58,10 +55,7 @@ export function useNavbarScrollState({
 
       prevScrollY = scrollY;
 
-      setState({
-        scrolled: scrollY > SCROLL_THRESHOLD,
-        isNavbarVisible,
-      });
+      setVisible(isNavbarVisible);
       rafId = null;
     };
 
@@ -82,5 +76,5 @@ export function useNavbarScrollState({
     };
   }, [isMenuOpen, pathname, prefersReducedMotion]);
 
-  return state;
+  return visible;
 }
