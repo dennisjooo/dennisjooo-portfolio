@@ -11,7 +11,7 @@ import { ShotsHero } from "@/components/shots/shots-hero";
 import { getEnv } from "@/config/env";
 import { SITE_URL } from "@/lib/constants/site";
 import type { ShotPublicDto } from "@/schemas/shot-dto";
-import { getShotsCaller } from "@/server/trpc/server-caller";
+import { getActiveShots, sortActiveShots } from "@/server/shot/active-shots";
 
 export const metadata: Metadata = { alternates: { canonical: "/shots" } };
 
@@ -22,6 +22,7 @@ function shotsGalleryJsonLd(items: ShotPublicDto[]) {
     name: SHOT_COPY.hero.title,
     description: SHOT_COPY.hero.caption,
     url: `${SITE_URL}/shots`,
+    numberOfItems: items.length,
     associatedMedia: items.map((shot) => ({
       "@type": "ImageObject",
       contentUrl: shot.imageUrl,
@@ -48,8 +49,9 @@ export default async function ShotsPage({
   searchParams: Promise<SearchParams>;
 }) {
   const { sort, direction } = await loadGallerySearchParams(searchParams);
-  const caller = await getShotsCaller();
-  const firstPage = await caller.list({ sort, direction });
+  const { items: all } = await getActiveShots();
+  const shots = sortActiveShots(all, { key: sort, direction });
+  const firstPage = { items: shots, nextCursor: null };
   const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
@@ -58,7 +60,7 @@ export default async function ShotsPage({
         type="application/ld+json"
         nonce={nonce}
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(shotsGalleryJsonLd(firstPage.items)),
+          __html: JSON.stringify(shotsGalleryJsonLd(shots)),
         }}
       />
       <div

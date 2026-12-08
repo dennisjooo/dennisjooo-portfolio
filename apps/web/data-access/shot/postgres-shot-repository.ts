@@ -166,6 +166,15 @@ export function findActiveShots({ sort, ...window }: ShotPageQuery) {
   return findPage(`s.record_status = 'Active'`, [], window, sort);
 }
 
+export async function findAllActiveShots(): Promise<Shot[]> {
+  const result = await query<ShotRow>(
+    `SELECT s.* FROM ${SHOTS} s
+     WHERE s.record_status = 'Active'
+     ORDER BY s.id`,
+  );
+  return result.rows.map(toShot);
+}
+
 export async function findAllShots({
   recordStatus,
   search,
