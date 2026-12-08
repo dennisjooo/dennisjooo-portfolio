@@ -11,7 +11,7 @@ export const ProfileImage: React.FC<ProfileImageProps> = ({
   imageUrl = DEFAULT_PROFILE_IMAGE,
 }) => (
   <div
-    className="animate-fade-in relative aspect-square w-full max-w-[300px] shrink-0"
+    className="animate-fade-in relative aspect-square w-full max-w-[min(300px,38svh)] shrink-0"
     style={{ animationDelay: "0.4s" }}
   >
     <ViewfinderFrame className="h-full w-full">

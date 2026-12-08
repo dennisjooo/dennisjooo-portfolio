@@ -49,11 +49,11 @@ const About: React.FC<AboutProps> = ({
       <div
         ref={containerRef}
         className={cn(
-          "sticky top-0 flex h-screen w-full flex-col overflow-hidden py-24 md:py-20",
+          "sticky top-0 flex h-screen w-full flex-col overflow-hidden py-14 md:py-20",
           sectionInnerClasses,
         )}
       >
-        <div className="mb-8 w-full px-6 md:px-0">
+        <div className="mb-4 w-full px-6 md:mb-8 md:px-0">
           <SectionHeader number="02." title="About Me" animated={false} />
         </div>
 
