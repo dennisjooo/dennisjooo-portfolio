@@ -59,7 +59,11 @@ export function ShotLayout({
         <ShotBackLink />
         {ready ? null : <p className="sr-only">{SHOT_COPY.loading}</p>}
         <ShotSwipeArea
-          className={cn("sticky top-0 z-0 lg:relative", SHOT_PHOTO_BOX_CLASS)}
+          className={cn(
+            // Pinned where it starts (header plus back link), so it never travels.
+            "sticky top-[calc(var(--site-header-h)+3rem)] z-0 lg:relative lg:top-0",
+            SHOT_PHOTO_BOX_CLASS,
+          )}
           previousHref={previousHref ?? null}
           nextHref={nextHref ?? null}
         >
