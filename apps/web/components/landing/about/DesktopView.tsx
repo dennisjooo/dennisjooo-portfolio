@@ -32,9 +32,9 @@ export const DesktopView: React.FC<DesktopViewProps> = ({
           className="about-slide absolute inset-x-16 top-1/2 flex -translate-y-1/2 flex-col justify-center"
         >
           <div className="about-title mb-6">
-            <h2 className="pb-2 font-serif text-6xl leading-none font-semibold tracking-tight text-display xl:text-7xl">
+            <h3 className="pb-2 font-serif text-6xl leading-none font-semibold tracking-tight text-display xl:text-7xl">
               {section.title}
-            </h2>
+            </h3>
           </div>
 
           <div className="about-body max-w-2xl">

@@ -38,9 +38,9 @@ export const MobileView: React.FC<MobileViewProps> = ({
             className="flex h-full shrink-0 flex-col justify-center space-y-6 px-8"
             style={{ width: panelWidth }}
           >
-            <h2 className="pb-2 font-serif text-5xl leading-none font-semibold tracking-tight text-display">
+            <h3 className="pb-2 font-serif text-5xl leading-none font-semibold tracking-tight text-display">
               {section.title}
-            </h2>
+            </h3>
             <div className="h-px w-full bg-border" />
             <div className="space-y-4 text-lg leading-relaxed text-muted-foreground">
               {section.body.split(/\n+/).map((paragraph, i) => (

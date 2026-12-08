@@ -48,12 +48,12 @@ const Contacts: React.FC<ContactsProps> = ({ contacts }) => {
           viewport={viewportSettings.onceDeep}
           className="flex max-w-xl flex-col items-center text-center"
         >
-          <m.h2
+          <m.h3
             variants={fade}
             className="font-serif text-5xl leading-tight text-foreground md:text-7xl"
           >
             Let&apos;s talk
-          </m.h2>
+          </m.h3>
           <m.p
             variants={fade}
             className="mt-6 font-sans text-base leading-relaxed text-muted-foreground md:text-lg"
