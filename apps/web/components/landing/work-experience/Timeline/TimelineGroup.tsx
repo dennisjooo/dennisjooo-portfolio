@@ -3,7 +3,6 @@
 import React, { useRef } from "react";
 import { CompanyGroup } from "@/lib/utils/workExperience";
 import { useScrollActiveZone } from "./useScrollActiveZone";
-import { cn } from "@/lib/utils";
 import { CompanyHeader } from "./CompanyHeader";
 import { TimelineRole } from "./TimelineRole";
 
@@ -24,15 +23,6 @@ export const TimelineGroup: React.FC<TimelineGroupProps> = ({ group }) => {
               companyName={group.companyName}
               logo={group.logo}
               isActive={isActive}
-            />
-
-            <div
-              className={cn(
-                "absolute top-6 -right-18 z-10 hidden h-4 w-4 border-2 transition-colors duration-500 lg:block",
-                isActive
-                  ? "border-foreground bg-foreground"
-                  : "border-foreground/25 bg-background",
-              )}
             />
           </div>
         </div>

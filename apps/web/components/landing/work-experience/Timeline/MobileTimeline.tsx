@@ -30,7 +30,7 @@ export const MobileTimeline: React.FC<MobileTimelineProps> = ({ items }) => {
     >
       {groupedItems.map((group, index) => (
         <m.div key={`${group.companyName}-${index}`} variants={itemVariants}>
-          <MobileCompanyChapter group={group} index={index} />
+          <MobileCompanyChapter group={group} />
         </m.div>
       ))}
     </m.div>

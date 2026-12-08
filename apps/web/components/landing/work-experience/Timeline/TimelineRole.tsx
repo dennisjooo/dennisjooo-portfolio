@@ -24,13 +24,11 @@ export const TimelineRole: React.FC<TimelineRoleProps> = ({
       viewport={{ once: true, margin: "-10%" }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
     >
-      <div className="absolute top-6 left-[-5px] h-2.5 w-2.5 border border-foreground/30 bg-background md:hidden" />
-
       <div className="mb-6 flex flex-col justify-between gap-3 md:flex-row md:items-baseline">
         <h4 className="min-w-0 pb-1 font-serif text-3xl leading-none font-normal tracking-tight text-display md:text-4xl">
           {role.title}
         </h4>
-        <span className="w-fit shrink-0 rounded bg-foreground/5 px-3 py-1 font-mono text-xs whitespace-nowrap text-muted-foreground md:text-sm">
+        <span className="shrink-0 font-mono text-xs whitespace-nowrap text-muted-foreground md:text-sm">
           {role.date}
         </span>
       </div>
