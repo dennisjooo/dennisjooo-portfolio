@@ -7,6 +7,7 @@ import { MermaidBlock } from "./MermaidBlock";
 import { PhotoView } from "react-photo-view";
 import { isImageParagraph, isLeadParagraph } from "@/lib/utils/dropCap";
 import { splitImageSize } from "@/lib/utils/imageSize";
+import { useImageLoaded } from "@/components/shared/photo/useImageLoaded";
 import { ImageFrame } from "../ImageFrame";
 import { wrapDropCap } from "./wrapDropCap";
 
@@ -26,6 +27,55 @@ function CaptionedMedia({
         </figcaption>
       ) : null}
     </figure>
+  );
+}
+
+function MarkdownImage({
+  src,
+  alt,
+  title,
+  ...rest
+}: ComponentPropsWithoutRef<"img">) {
+  const image = useImageLoaded();
+  if (!src) {
+    return null;
+  }
+
+  const { src: cleanSrc, width, height } = splitImageSize(src as string);
+
+  const hasDimensions = width || height;
+
+  return (
+    <span className="my-10 flex justify-center">
+      <span className={hasDimensions ? "inline-block" : "block w-full"}>
+        <ImageFrame className={hasDimensions ? "inline-block" : "block w-full"}>
+          <span
+            className="relative block"
+            style={{
+              width: width ? `${width}px` : "100%",
+              ...(height ? { height: `${height}px` } : {}),
+            }}
+          >
+            <PhotoView src={cleanSrc}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={cleanSrc}
+                alt={alt ?? ""}
+                loading="lazy"
+                className="img-fade block h-auto w-full cursor-zoom-in"
+                {...rest}
+                {...image.props}
+              />
+            </PhotoView>
+          </span>
+        </ImageFrame>
+        {title ? (
+          <span className="mt-3 block text-center font-mono text-xs text-muted-foreground">
+            {title}
+          </span>
+        ) : null}
+      </span>
+    </span>
   );
 }
 
@@ -145,49 +195,7 @@ export const markdownComponents: Components = {
     <td className="px-6 py-4 text-sm text-muted-foreground">{children}</td>
   ),
 
-  img: ({ src, alt, title, ...rest }: ComponentPropsWithoutRef<"img">) => {
-    if (!src) {
-      return null;
-    }
-
-    const { src: cleanSrc, width, height } = splitImageSize(src as string);
-
-    const hasDimensions = width || height;
-
-    return (
-      <span className="my-10 flex justify-center">
-        <span className={hasDimensions ? "inline-block" : "block w-full"}>
-          <ImageFrame
-            className={hasDimensions ? "inline-block" : "block w-full"}
-          >
-            <span
-              className="relative block"
-              style={{
-                width: width ? `${width}px` : "100%",
-                ...(height ? { height: `${height}px` } : {}),
-              }}
-            >
-              <PhotoView src={cleanSrc}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={cleanSrc}
-                  alt={alt ?? ""}
-                  loading="lazy"
-                  className="block h-auto w-full cursor-zoom-in"
-                  {...rest}
-                />
-              </PhotoView>
-            </span>
-          </ImageFrame>
-          {title ? (
-            <span className="mt-3 block text-center font-mono text-xs text-muted-foreground">
-              {title}
-            </span>
-          ) : null}
-        </span>
-      </span>
-    );
-  },
+  img: (props: ComponentPropsWithoutRef<"img">) => <MarkdownImage {...props} />,
   video: ({
     src,
     controls,

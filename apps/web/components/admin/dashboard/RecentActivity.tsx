@@ -14,6 +14,7 @@ import {
   type AdminFormEntityKey,
 } from "@/components/admin/hooks/adminEntities";
 import { BLOG_TYPE_LABELS } from "@/lib/constants/blogStatus";
+import { SkeletonBlock, SkeletonText } from "@/components/shared/SkeletonBlock";
 import { useTRPC } from "@/lib/trpc/client";
 import type { ActivityItem } from "./types";
 
@@ -60,13 +61,13 @@ const typeConfig: Record<
 
 function SkeletonRow() {
   return (
-    <div className="flex animate-pulse items-center gap-3 px-4 py-3">
-      <div className="h-8 w-8 rounded-lg bg-muted/40" />
-      <div className="flex-1 space-y-1.5">
-        <div className="h-3.5 w-3/5 rounded-lg bg-muted/40" />
-        <div className="h-2.5 w-2/5 rounded-lg bg-muted/30" />
+    <div className="flex items-center gap-3 px-4 py-3">
+      <SkeletonBlock className="size-7 shrink-0" />
+      <div className="min-w-0 flex-1">
+        <SkeletonText className="text-sm" widths={["w-3/5"]} />
+        <SkeletonText className="text-xs" widths={["w-2/5"]} />
       </div>
-      <div className="h-2.5 w-12 rounded-lg bg-muted/30" />
+      <SkeletonBlock className="h-2.5 w-12 shrink-0" />
     </div>
   );
 }
@@ -101,7 +102,7 @@ export function RecentActivity() {
               <Link
                 key={item.id}
                 href={`${ADMIN_FORM_ENTITIES[config.entity].path}/${item.id}`}
-                className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-accent/5"
+                className="group content-in flex items-center gap-3 px-4 py-3 transition-colors hover:bg-accent/5"
               >
                 <div
                   className={`shrink-0 rounded bg-muted/20 p-1.5 ${config.color}`}

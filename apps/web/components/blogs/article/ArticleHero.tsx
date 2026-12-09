@@ -4,9 +4,9 @@ import { m, fadeIn, useMotionSafeProps } from "@/components/motion";
 import Image from "next/image";
 import { PhotoView } from "react-photo-view";
 import { BackLink } from "@/components/shared/BackLink";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useImageLoaded } from "@/components/shared/photo/useImageLoaded";
+import { ContactLoader } from "@/components/loader/ContactLoader";
 import { ImageFrame } from "./ImageFrame";
-import { cn } from "@/lib/utils";
 import { BLOG_TYPE_LABELS } from "@/lib/constants/blogStatus";
 
 interface ArticleHeroProps {
@@ -72,38 +72,31 @@ export const ArticleHero = ({
 };
 
 function ArticleHeroImage({ src, alt }: { src: string; alt: string }) {
-  const [loaded, setLoaded] = useState(false);
-  const imgRef = useRef<HTMLImageElement>(null);
-
-  useLayoutEffect(() => {
-    const img = imgRef.current;
-    if (img?.complete && img.naturalWidth > 0) {
-      setLoaded(true);
-    } else {
-      setLoaded(false);
-    }
-  }, [src]);
+  const image = useImageLoaded();
 
   return (
     <PhotoView src={src}>
-      <figure
-        className={cn(
-          "cursor-zoom-in transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none",
-          loaded ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0",
-        )}
-      >
-        <ImageFrame frameClassName="bg-transparent">
+      <figure className="cursor-zoom-in">
+        <ImageFrame
+          frameClassName={
+            image.loaded ? "bg-transparent" : "aspect-16/10 max-h-[70vh]"
+          }
+        >
+          {image.loaded ? null : (
+            <span className="absolute inset-0 grid place-items-center text-muted-foreground">
+              <ContactLoader size="md" />
+            </span>
+          )}
           <div className="w-full">
             <Image
-              ref={imgRef}
+              {...image.props}
               src={src}
               alt={alt}
               width={0}
               height={0}
-              className="h-auto max-h-[70vh] w-full object-contain"
+              className="img-fade h-auto max-h-[70vh] w-full object-contain"
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 1200px"
               priority
-              onLoad={() => setLoaded(true)}
             />
           </div>
         </ImageFrame>

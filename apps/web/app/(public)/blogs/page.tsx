@@ -39,12 +39,14 @@ export default async function ProjectsAndCertificationsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <BlogsPageShell>
-        <BlogsTabs
-          blogs={initialBlogsData}
-          certifications={initialCertificationsData}
-        />
-      </BlogsPageShell>
+      <div className="content-in">
+        <BlogsPageShell>
+          <BlogsTabs
+            blogs={initialBlogsData}
+            certifications={initialCertificationsData}
+          />
+        </BlogsPageShell>
+      </div>
 
       <BackToTop />
     </>

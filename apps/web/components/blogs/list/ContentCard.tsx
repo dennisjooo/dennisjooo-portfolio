@@ -2,13 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
 import {
   createFadeItem,
   m,
   useInViewReveal,
   viewportSettings,
 } from "@/components/motion";
+import { useImageLoaded } from "@/components/shared/photo/useImageLoaded";
 import { cn } from "@/lib/utils";
 import { BLOG_TYPE_LABELS } from "@/lib/constants/blogStatus";
 import type { PostCard } from "./postCard";
@@ -28,29 +28,20 @@ export function TileImage({
   priority,
   className,
 }: TileImageProps) {
-  const [loaded, setLoaded] = useState(false);
-  const imgRef = useRef<HTMLImageElement>(null);
-
-  useEffect(() => {
-    if (imgRef.current?.complete) setLoaded(true);
-  }, []);
+  const image = useImageLoaded();
 
   return (
     <div className={cn("relative w-full min-w-0 bg-muted", className)}>
-      <div className="relative h-full min-h-full w-full overflow-hidden rounded-sm bg-muted">
+      <div className="relative h-full min-h-full w-full overflow-hidden bg-muted">
         {imageUrl ? (
           <Image
-            ref={imgRef}
+            {...image.props}
             src={imageUrl}
             alt={title}
             fill
             priority={priority}
             loading={priority ? undefined : "lazy"}
-            onLoad={() => setLoaded(true)}
-            className={cn(
-              "object-cover transition-opacity duration-300 ease-out",
-              loaded ? "opacity-100" : "opacity-0",
-            )}
+            className="img-fade object-cover"
             sizes={sizes}
           />
         ) : (

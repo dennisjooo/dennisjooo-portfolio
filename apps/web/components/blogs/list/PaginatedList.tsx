@@ -34,7 +34,9 @@ export function PaginatedList<T>({
     <div className="w-full">
       <div className={cn("grid", gridClassName)}>
         {items.map((item, index) => (
-          <div key={keyExtractor(item)}>{renderItem(item, index)}</div>
+          <div key={keyExtractor(item)} className="content-in">
+            {renderItem(item, index)}
+          </div>
         ))}
       </div>
 

@@ -9,6 +9,7 @@ import { ShotBackLink } from "@/components/shots/shot-back-link";
 import { ShotCaptionSkeleton } from "@/components/shots/shot-caption-skeleton";
 import { SHOT_COPY } from "@/components/shots/shot-copy";
 import { cn } from "@/lib/utils";
+import { ContactLoader } from "@/components/loader/ContactLoader";
 
 export default function ShotLoading() {
   return (
@@ -24,10 +25,17 @@ export default function ShotLoading() {
       <div
         className={cn(
           SHOT_PHOTO_BOX_CLASS,
-          "animate-pulse bg-muted motion-reduce:animate-none",
+          "grid place-items-center bg-muted text-muted-foreground",
         )}
-      />
-      <div className={cn(SHOT_SIDE_COLUMN_CLASS, "lg:min-h-0")}>
+      >
+        <ContactLoader size="lg" />
+      </div>
+      <div
+        className={cn(
+          SHOT_SIDE_COLUMN_CLASS,
+          "lg:max-h-(--shot-frame-h) lg:overflow-hidden",
+        )}
+      >
         <ShotCaptionSkeleton />
       </div>
     </article>

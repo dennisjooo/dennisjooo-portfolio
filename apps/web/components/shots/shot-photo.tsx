@@ -7,6 +7,7 @@ import { PhotoView } from "react-photo-view";
 import { SHOT_COPY } from "@/components/shots/shot-copy";
 import { PHOTO_DISPLAY_QUALITY } from "@/config/limits";
 import { cn } from "@/lib/utils";
+import { ContactLoader } from "@/components/loader/ContactLoader";
 
 export function ShotPhoto({
   src,
@@ -41,9 +42,14 @@ export function ShotPhoto({
         aria-label={SHOT_COPY.viewPhoto}
         className="absolute inset-0 block cursor-zoom-in touch-pan-y overflow-hidden rounded-none border-0 bg-transparent p-0 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none max-lg:bottom-28"
       >
-        {ready ? null : (
-          <div className="absolute inset-0 animate-pulse bg-muted motion-reduce:animate-none" />
-        )}
+        <div
+          className={cn(
+            "absolute inset-0 grid place-items-center bg-muted text-muted-foreground transition-opacity duration-300 ease-out motion-reduce:transition-none",
+            ready && "opacity-0",
+          )}
+        >
+          <ContactLoader size="lg" />
+        </div>
         <Image
           src={src}
           alt=""
@@ -52,7 +58,8 @@ export function ShotPhoto({
           quality={PHOTO_DISPLAY_QUALITY}
           priority
           unoptimized={unoptimized}
-          className={cn("object-contain", ready ? "opacity-100" : "opacity-0")}
+          className="img-fade object-contain"
+          data-loaded={ready || undefined}
           onLoad={(event) => finish(event.currentTarget)}
           onError={() => finish()}
           ref={(img) => {

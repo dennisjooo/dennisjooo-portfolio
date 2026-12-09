@@ -5,6 +5,7 @@ import { AdminTableMobileCards } from "./AdminTableMobileCards";
 import { AdminTableDesktop } from "./AdminTableDesktop";
 import { useAdminTableReorder } from "./useAdminTableReorder";
 import type { Column } from "./adminTableTypes";
+import { ContactLoader } from "@/components/loader/ContactLoader";
 
 interface AdminTableProps<T> {
   columns: Column<T>[];
@@ -51,8 +52,9 @@ export function AdminTable<T extends { id?: string | number }>({
 
   if (isLoading) {
     return (
-      <div className="flex h-64 w-full animate-pulse items-center justify-center rounded-lg border border-border bg-card/30">
-        <div className="font-mono text-sm text-muted-foreground">
+      <div className="flex h-64 w-full flex-col items-center justify-center gap-4 rounded-lg border border-border bg-card/30 text-muted-foreground">
+        <ContactLoader size="md" />
+        <div role="status" className="font-mono text-sm">
           Loading Data stream...
         </div>
       </div>
@@ -61,7 +63,7 @@ export function AdminTable<T extends { id?: string | number }>({
 
   if (rows.length === 0) {
     return (
-      <div className="flex h-40 w-full items-center justify-center rounded-lg border border-border bg-card/30">
+      <div className="content-in flex h-40 w-full items-center justify-center rounded-lg border border-border bg-card/30">
         <div className="font-mono text-sm text-muted-foreground">
           No records found in database.
         </div>
@@ -81,7 +83,7 @@ export function AdminTable<T extends { id?: string | number }>({
   };
 
   return (
-    <div className="w-full max-w-full space-y-4">
+    <div className="content-in w-full max-w-full space-y-4">
       <AdminTableMobileCards {...sharedProps} />
       <AdminTableDesktop
         {...sharedProps}

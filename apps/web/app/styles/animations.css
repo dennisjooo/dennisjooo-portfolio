@@ -38,6 +38,52 @@
   }
 }
 
+@keyframes skeleton-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@layer components {
+  .content-in {
+    animation: fade-in 240ms var(--ease-out) both;
+  }
+
+  .skeleton-breathe {
+    animation: skeleton-breathe 2.4s var(--ease-in-out) infinite;
+  }
+
+  .img-fade {
+    opacity: 0;
+    transition: opacity 280ms var(--ease-out);
+  }
+
+  .img-fade[data-loaded] {
+    opacity: 1;
+  }
+
+  @media (scripting: none) {
+    .img-fade {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .content-in,
+    .skeleton-breathe {
+      animation: none;
+    }
+
+    .img-fade {
+      transition: none;
+    }
+  }
+}
+
 .hero-settle {
   animation: hero-settle var(--dur-long) var(--ease-out) both;
 }

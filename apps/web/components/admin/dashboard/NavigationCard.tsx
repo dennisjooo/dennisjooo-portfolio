@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { m } from "@/components/motion";
+import { SkeletonText } from "@/components/shared/SkeletonBlock";
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
 import { dashboardItemVariants as itemVariants } from "@/components/motion/variants";
 
@@ -41,9 +42,9 @@ export function NavigationCard({
 
           <div className="mt-auto border-t border-border/50 pt-2 md:mt-4 md:pt-4">
             {stat === undefined ? (
-              <div className="h-3 w-16 animate-pulse rounded-lg bg-muted/40" />
+              <SkeletonText className="font-mono text-xs" widths={["w-16"]} />
             ) : (
-              <span className="font-mono text-xs text-muted-foreground">
+              <span className="content-in font-mono text-xs text-muted-foreground">
                 {stat}
               </span>
             )}

@@ -38,7 +38,7 @@ function GalleryCell({
     <li>
       <Link
         href={href}
-        className="group relative block overflow-hidden rounded-md bg-muted [&_img]:transition-transform [&_img]:duration-150 [&_img]:ease-out hover:[&_img]:opacity-90 focus-visible:[&_img]:opacity-90 motion-reduce:[&_img]:transition-none"
+        className="group relative block overflow-hidden rounded-md bg-muted hover:[&_img]:opacity-90 focus-visible:[&_img]:opacity-90"
       >
         <ShotImage
           src={shot.thumbUrl}

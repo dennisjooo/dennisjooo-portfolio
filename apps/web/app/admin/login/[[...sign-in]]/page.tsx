@@ -5,6 +5,7 @@ import { ClerkLoaded, ClerkLoading, SignIn } from "@clerk/nextjs";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
+import { ContactLoader } from "@/components/loader/ContactLoader";
 
 const signInCardClassName = "w-full";
 const signInFooterClassName = "h-18 w-full";
@@ -59,8 +60,10 @@ function SignInSlot({ children }: { children?: ReactNode }) {
       {children ?? (
         <div className="flex w-full flex-col" aria-hidden="true">
           <div
-            className={`${signInSkeletonCardClassName} rounded-sm border border-border bg-background`}
-          />
+            className={`${signInSkeletonCardClassName} grid place-items-center border border-border bg-background text-muted-foreground`}
+          >
+            <ContactLoader size="md" />
+          </div>
           <div className={signInFooterClassName} />
         </div>
       )}
@@ -89,13 +92,15 @@ export default function AdminLoginPage() {
           </ClerkLoading>
           <ClerkLoaded>
             <SignInSlot>
-              <SignIn
-                appearance={signInAppearance}
-                routing="path"
-                path="/admin/login"
-                signUpUrl="/admin/login"
-                forceRedirectUrl="/admin"
-              />
+              <div className="content-in">
+                <SignIn
+                  appearance={signInAppearance}
+                  routing="path"
+                  path="/admin/login"
+                  signUpUrl="/admin/login"
+                  forceRedirectUrl="/admin"
+                />
+              </div>
             </SignInSlot>
           </ClerkLoaded>
         </div>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { BLOG_STATUSES, type BlogStatus } from "@/lib/types/blog";
+import { SkeletonBlock } from "@/components/shared/SkeletonBlock";
 import { useTRPC } from "@/lib/trpc/client";
 
 type BlogCounts = Record<BlogStatus, number>;
@@ -33,9 +34,9 @@ function StatPill({
         <span className={`h-1.5 w-1.5 rounded-full ${color}`} />
         <span className="font-sans text-3xl font-bold tabular-nums">
           {loading ? (
-            <span className="inline-block h-6 w-8 animate-pulse rounded-lg bg-muted/40" />
+            <SkeletonBlock className="inline-block h-6 w-8 align-middle" />
           ) : (
-            count
+            <span className="content-in">{count}</span>
           )}
         </span>
       </div>
