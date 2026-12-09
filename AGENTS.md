@@ -6,13 +6,13 @@ The repo is a Turborepo + pnpm monorepo. Code paths in this file are relative to
 
 ## 1. Core Aesthetic: Cool ink on paper
 
-The site is austere editorial greyscale: type and hairlines on paper, not posters, glass, or shaders. Locked in [`design.md`](design.md) and [`app/styles/tokens.css`](apps/web/app/styles/tokens.css).
+The site is austere editorial greyscale: type and hairlines on paper, not posters, glass, or shaders. Colour, type-scale and motion variables live in [`app/globals.css`](apps/web/app/globals.css).
 
 - **Keywords:** Editorial, austere, greyscale, hairline, restrained.
 - **Vibe:** Cool ink on paper.
 - **Texture:** None on the site. No noise overlays, grain, mix-blend, or glow; the floating header's blur is the one exception.
 - **Corners:** Square everywhere (one rule in `app/globals.css`), including `rounded-full`.
-- **Direction:** Geist on near-white paper; light-mode ink is true black (`#000`). Admin shares the same tokens at higher density.
+- **Direction:** Geist on pure white paper with true black ink (`#000`); dark mode is black paper. Admin shares the same tokens at higher density.
 
 ## 2. Typography Strategy
 
@@ -83,6 +83,10 @@ The site uses a vertical stacking context to create depth.
 
 - **Shared floating header:** `NavbarClient` serves portfolio and shots (rendered by `SiteChrome`, which `PublicShell` and `ShotsShell` wrap). Centered, `max-w-2xl`, `h-11`, bordered, `bg-card/85` with backdrop blur; DJ mark (links home), command trigger, theme toggle. No section-link row (palette + mobile menu cover that).
 - **States:** Past the hero it hides on scroll down (`inert`) and returns on scroll up (`/`, `/blogs*`, `/shots*`).
+
+### Identity Motif
+
+- Viewfinder (`ScaffoldMark.tsx`) on the home name lockup only. Photographs and every other heading stay unframed; no fake camera HUD.
 
 ### Section Headers
 
@@ -178,7 +182,7 @@ Shot deletes only accept keys under `shots/`.
 
 ## Learned Workspace Facts
 
-- `design.md` is the locked visual system; this file (`AGENTS.md`) holds agent memory and technical patterns
+- This file (`AGENTS.md`) holds the design direction, agent memory and technical patterns; there is no separate design doc
 - Skill icons load from `cdn.simpleicons.org` (slugs in `lib/content/skillContent.ts`)
 - Site toasts use `SiteToaster` + `siteToast` (`components/shared/feedback/SiteToaster.tsx`, `lib/ui/siteToast.ts`); greyscale paper, no Sonner `richColors`
 - Easter egg secrets live in `lib/easter-eggs/` registry with `localStorage` unlock tracking

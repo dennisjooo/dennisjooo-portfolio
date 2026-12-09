@@ -2,7 +2,6 @@
 
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "./styles/tokens.css";
 @import "./styles/base.css" layer(legacy);
 
 @plugin "@tailwindcss/typography";
@@ -12,9 +11,91 @@
 
 @custom-variant dark (&:is(.dark *));
 
+html {
+  background-color: var(--color-paper);
+  color-scheme: light dark;
+}
+
+:root {
+  --space-3xl: 96px;
+  --text-md: 1rem;
+  --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem);
+  --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+
+  --background: var(--color-paper);
+  --foreground: var(--color-ink);
+  --card: var(--color-paper);
+  --card-foreground: var(--color-ink);
+  --popover: oklch(100% 0 0);
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-ink);
+  --primary-foreground: oklch(100% 0 0);
+  --secondary: var(--color-paper-2);
+  --secondary-foreground: var(--color-ink);
+  --muted: var(--color-paper-2);
+  --muted-foreground: oklch(40% 0 0);
+  --accent: oklch(32% 0 0);
+  --accent-foreground: oklch(100% 0 0);
+  --destructive: oklch(28% 0 0);
+  --destructive-foreground: oklch(100% 0 0);
+  --border: var(--color-rule);
+  --input: var(--color-rule);
+  --ring: var(--color-focus);
+
+  --color-paper: oklch(100% 0 0);
+  --color-paper-2: oklch(94.5% 0 0);
+  --color-ink: oklch(0% 0 0);
+  --color-ink-2: oklch(32% 0 0);
+  --color-muted: oklch(45% 0 0);
+  --color-rule: oklch(86% 0 0);
+  --color-accent: oklch(32% 0 0);
+  --color-focus: oklch(40% 0 0);
+  --font-display: var(--font-geist-serif), ui-serif, Georgia, serif;
+  --font-body: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --radius-pill: 0px;
+  --site-header-h: calc(3rem + max(0.75rem, env(safe-area-inset-top, 0px)));
+  /* Shot page first screen: viewport minus header and back link, so the story starts below the fold. */
+  --shot-back-h: 3rem;
+  /* svh, not dvh: the photo must not resize when a phone hides its toolbar mid-scroll. */
+  --shot-frame-h: calc(100svh - var(--site-header-h) - var(--shot-back-h));
+  --tracking-display: -0.022em;
+  --display-weight: 400;
+}
+
+/* Wide screens center the photo, with 1.5rem of air above and below. */
+@media (min-width: 64rem) {
+  :root {
+    --shot-frame-h: calc(100dvh - var(--site-header-h) - 6rem);
+  }
+}
+
+.dark {
+  --popover: var(--color-paper-2);
+  --primary-foreground: oklch(0% 0 0);
+  --muted-foreground: oklch(64% 0 0);
+  --accent: oklch(78% 0 0);
+  --accent-foreground: oklch(0% 0 0);
+  --destructive: oklch(70% 0 0);
+  --destructive-foreground: oklch(0% 0 0);
+
+  --color-paper: oklch(0% 0 0);
+  --color-paper-2: oklch(16% 0 0);
+  --color-ink: oklch(96% 0 0);
+  --color-ink-2: oklch(78% 0 0);
+  --color-muted: oklch(64% 0 0);
+  --color-rule: oklch(28% 0 0);
+  --color-accent: oklch(78% 0 0);
+  --color-focus: oklch(78% 0 0);
+}
+
 /*
  * `inline` makes utilities use these values directly, so same-named variables in
- * tokens.css (--color-muted, --text-sm, --ease-out, ...) do not override them.
+ * the :root block above (--color-muted, --ease-out, ...) do not override them.
  */
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
