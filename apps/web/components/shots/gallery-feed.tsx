@@ -14,8 +14,7 @@ const PRIORITY_COUNT = 3;
 // One layout per breakpoint. Only the visible one loads images, because hidden lazy
 // images never intersect the viewport.
 const LAYOUTS = [
-  { columns: 1, className: "flex sm:hidden" },
-  { columns: 2, className: "hidden sm:flex lg:hidden" },
+  { columns: 2, className: "flex lg:hidden" },
   { columns: 3, className: "hidden lg:flex" },
 ];
 
@@ -44,7 +43,7 @@ function GalleryCell({
         <ShotImage
           src={shot.thumbUrl}
           alt={shot.title}
-          sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+          sizes="(max-width: 1023px) 50vw, 33vw"
           imageOrigin={imageOrigin}
           priority={priority}
         />
