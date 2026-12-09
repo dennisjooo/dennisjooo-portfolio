@@ -4,7 +4,7 @@ import { use } from "react";
 import type { AdminFormEntityKey } from "@/components/admin/hooks/adminEntities";
 import { useAdminForm } from "@/components/admin/hooks/useAdminForm";
 import { AdminFormLayout } from "@/components/admin/shared/AdminFormLayout";
-import { LoadingSpinner } from "@/components/admin/shared/LoadingSpinner";
+import { AdminLoading } from "@/components/admin/shared/AdminLoading";
 
 interface EditPageConfig<T> {
   entity: AdminFormEntityKey;
@@ -24,7 +24,7 @@ export function createAdminEditPage<T>({
     const { id } = use(params);
     const { data, loading, handleSubmit } = useAdminForm<T>(entity, id);
 
-    if (loading) return <LoadingSpinner />;
+    if (loading) return <AdminLoading />;
     if (!data) return null;
 
     return (

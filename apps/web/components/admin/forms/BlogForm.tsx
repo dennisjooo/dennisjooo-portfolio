@@ -9,6 +9,8 @@ import { BlogCoverImageField } from "./BlogCoverImageField";
 import { BlogFormMetadataFields } from "./BlogFormMetadataFields";
 import { LinkManager } from "./LinkManager";
 import { MarkdownEditor } from "@/components/admin/editors/MarkdownEditor";
+import { BusyLabel } from "@/components/loader/BusyLabel";
+import { ContactLoader } from "@/components/loader/ContactLoader";
 
 interface BlogFormProps {
   initialData?: Blog;
@@ -84,6 +86,7 @@ export function BlogForm({ initialData, onSubmit }: BlogFormProps) {
           className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
         >
           <EyeIcon className="h-4 w-4" />
+          {previewing ? <ContactLoader size="xs" /> : null}
           {previewing ? "Creating Preview..." : "Preview"}
         </button>
         <button
@@ -91,13 +94,15 @@ export function BlogForm({ initialData, onSubmit }: BlogFormProps) {
           disabled={loading || uploading}
           className="rounded-sm bg-primary px-8 py-3 font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
         >
-          {loading
-            ? "Uploading & Saving..."
-            : formData.status === "draft"
-              ? "Save Draft"
-              : formData.status === "scheduled"
-                ? "Schedule Post"
-                : "Publish Content"}
+          <BusyLabel busy={loading}>
+            {loading
+              ? "Uploading & Saving..."
+              : formData.status === "draft"
+                ? "Save Draft"
+                : formData.status === "scheduled"
+                  ? "Schedule Post"
+                  : "Publish Content"}
+          </BusyLabel>
         </button>
       </div>
     </form>

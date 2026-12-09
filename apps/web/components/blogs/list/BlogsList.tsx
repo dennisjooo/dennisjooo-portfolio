@@ -2,7 +2,7 @@
 
 import { POST_GRID_CLASS } from "./postCard";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { InlineSpinner } from "@/components/shared/feedback/InlineSpinner";
+import { ContactLoader } from "@/components/loader/ContactLoader";
 import { PUBLIC_LIST_PAGE_SIZE } from "@/lib/constants/blogsList";
 import { useTRPC } from "@/lib/trpc/client";
 import type { BlogListItem } from "@/lib/types/blogList";
@@ -41,7 +41,11 @@ export function BlogsList({ firstPage }: { firstPage: Page<BlogListItem> }) {
           itemName="item"
           emptyMessage="No content found"
           gridClassName={POST_GRID_CLASS}
-          loadingMoreFallback={<InlineSpinner label="Loading more posts" />}
+          loadingMoreFallback={
+            <div className="flex justify-center py-6">
+              <ContactLoader size="md" label="Loading more posts" />
+            </div>
+          }
           keyExtractor={(post) => post.slug}
           renderItem={(post) => <ContentCard post={toPostCard(post)} />}
         />

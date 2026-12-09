@@ -26,6 +26,7 @@ import { useTRPC } from "@/lib/trpc/client";
 import { PHOTO_DUPLICATE_MESSAGE, ShotCreateSchema } from "@/schemas/shot";
 import type { ShotAdminDto } from "@/schemas/shot-dto";
 import type { AppRouter } from "@/lib/trpc/router";
+import { BusyLabel } from "@/components/loader/BusyLabel";
 
 type FormInput = z.input<typeof ShotCreateSchema>;
 type FormOutput = z.output<typeof ShotCreateSchema>;
@@ -392,13 +393,15 @@ export function ShotForm({
             disabled={isBusy}
             className={`min-w-32 ${formStyles.submitButton}`}
           >
-            {isUploading
-              ? SHOT_COPY.form.photoUploading
-              : isSaving
-                ? SHOT_COPY.form.saving
-                : shot
-                  ? SHOT_COPY.form.save
-                  : SHOT_COPY.form.create}
+            <BusyLabel busy={isBusy}>
+              {isUploading
+                ? SHOT_COPY.form.photoUploading
+                : isSaving
+                  ? SHOT_COPY.form.saving
+                  : shot
+                    ? SHOT_COPY.form.save
+                    : SHOT_COPY.form.create}
+            </BusyLabel>
           </button>
           {secondaryAction}
         </div>

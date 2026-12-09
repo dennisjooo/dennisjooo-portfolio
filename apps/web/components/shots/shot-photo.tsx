@@ -7,6 +7,7 @@ import { PhotoView } from "react-photo-view";
 import { SHOT_COPY } from "@/components/shots/shot-copy";
 import { PHOTO_DISPLAY_QUALITY } from "@/config/limits";
 import { cn } from "@/lib/utils";
+import { ContactLoader } from "@/components/loader/ContactLoader";
 
 export function ShotPhoto({
   src,
@@ -42,7 +43,9 @@ export function ShotPhoto({
         className="absolute inset-0 block cursor-zoom-in touch-pan-y overflow-hidden rounded-none border-0 bg-transparent p-0 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none max-lg:bottom-28"
       >
         {ready ? null : (
-          <div className="absolute inset-0 animate-pulse bg-muted motion-reduce:animate-none" />
+          <div className="absolute inset-0 grid place-items-center bg-muted text-muted-foreground">
+            <ContactLoader size="lg" />
+          </div>
         )}
         <Image
           src={src}

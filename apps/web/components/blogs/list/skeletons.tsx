@@ -1,5 +1,8 @@
 import { CERTIFICATION_GRID_CLASS, POST_GRID_CLASS } from "./postCard";
-import { SkeletonBlock } from "@/components/shared/SkeletonBlock";
+import {
+  SkeletonBlock,
+  SkeletonImage,
+} from "@/components/shared/SkeletonBlock";
 import { BlogsPageShell } from "./BlogsPageShell";
 
 function FeaturedCardSkeleton() {
@@ -8,7 +11,7 @@ function FeaturedCardSkeleton() {
       className="mb-8 flex w-full flex-col gap-4 md:mb-16 md:grid md:grid-cols-12 md:items-center md:gap-10"
       aria-hidden="true"
     >
-      <SkeletonBlock className="aspect-16/10 w-full rounded-none! bg-muted md:col-span-7" />
+      <SkeletonImage className="aspect-16/10 w-full md:col-span-7" />
       <div className="flex flex-col gap-2 md:col-span-5 md:gap-4">
         <SkeletonBlock className="h-3 w-40" />
         <SkeletonBlock className="h-10 w-full md:h-12" />
@@ -23,7 +26,7 @@ function FeaturedCardSkeleton() {
 function ContentCardSkeleton() {
   return (
     <div aria-hidden="true">
-      <SkeletonBlock className="aspect-16/10 w-full rounded-none! bg-muted" />
+      <SkeletonImage className="aspect-16/10 w-full" />
       <div className="mt-4 flex flex-col gap-2">
         <SkeletonBlock className="h-3 w-40" />
         <SkeletonBlock className="h-8 w-4/5" />

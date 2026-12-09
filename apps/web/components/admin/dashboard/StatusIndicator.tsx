@@ -1,5 +1,6 @@
 import { ServiceStatus } from "./types";
 import { statusStyles } from "./statusStyles";
+import { ContactLoader } from "@/components/loader/ContactLoader";
 
 interface StatusIndicatorProps {
   status: ServiceStatus | undefined;
@@ -12,7 +13,7 @@ export function StatusIndicator({ status, label }: StatusIndicatorProps) {
       <div className="flex items-center justify-between py-3">
         <span className="text-sm text-foreground">{label}</span>
         <div className="flex items-center gap-2">
-          <div className="h-1.5 w-1.5 animate-pulse rounded-full bg-muted-foreground" />
+          <ContactLoader size="xs" className="text-muted-foreground" />
           <span className="text-xs text-muted-foreground">Checking</span>
         </div>
       </div>

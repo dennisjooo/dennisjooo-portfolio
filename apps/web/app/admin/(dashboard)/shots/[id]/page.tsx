@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { AdminFormLayout } from "@/components/admin/shared/AdminFormLayout";
 import { formStyles } from "@/components/admin/shared/formStyles";
-import { LoadingSpinner } from "@/components/admin/shared/LoadingSpinner";
+import { AdminLoading } from "@/components/admin/shared/AdminLoading";
 import {
   ShotConfirmDialog,
   type ShotRemoval,
@@ -29,7 +29,7 @@ export default function EditShotPage() {
     ),
   );
 
-  if (query.isPending) return <LoadingSpinner />;
+  if (query.isPending) return <AdminLoading />;
   if (!query.data) {
     return (
       <div className="space-y-4">

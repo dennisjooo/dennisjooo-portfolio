@@ -1,16 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import {
-  ArrowPathIcon,
-  CheckIcon,
-  PlusIcon,
-  TrashIcon,
-} from "@heroicons/react/24/outline";
+import { CheckIcon, PlusIcon, TrashIcon } from "@heroicons/react/24/outline";
 import { siteToast } from "@/lib/ui/siteToast";
 import { useSiteConfig } from "@/components/admin/hooks/useSiteConfig";
 import { AdminPageHeader } from "@/components/admin/shared/AdminPageHeader";
-import { LoadingSpinner } from "@/components/admin/shared/LoadingSpinner";
+import { ContactLoader } from "@/components/loader/ContactLoader";
+import { AdminLoading } from "@/components/admin/shared/AdminLoading";
 import { AutoResizeTextarea } from "@/components/admin/shared/AutoResizeTextarea";
 import { DragGripHandle } from "@/components/admin/shared/DragGripHandle";
 import { formStyles } from "@/components/admin/shared/formStyles";
@@ -80,7 +76,7 @@ export default function AboutAdminPage() {
     );
   };
 
-  if (loading) return <LoadingSpinner />;
+  if (loading) return <AdminLoading />;
 
   const canAdd = sections.length < ABOUT_SECTION_MAX;
   const canRemove = sections.length > ABOUT_SECTION_MIN;
@@ -98,7 +94,7 @@ export default function AboutAdminPage() {
             className="inline-flex items-center gap-1.5 font-mono text-xs text-accent transition-colors hover:text-accent/70 disabled:opacity-50"
           >
             {saving ? (
-              <ArrowPathIcon className="h-3.5 w-3.5 animate-spin" />
+              <ContactLoader size="xs" />
             ) : saved ? (
               <CheckIcon className="h-3.5 w-3.5" />
             ) : null}

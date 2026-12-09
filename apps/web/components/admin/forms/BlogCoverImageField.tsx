@@ -3,6 +3,7 @@ import { PhotoIcon, ArrowUpTrayIcon } from "@heroicons/react/24/outline";
 import { cn } from "@/lib/utils";
 import { formStyles } from "@/components/admin/shared/formStyles";
 import { FormField } from "@/components/admin/shared/FormField";
+import { ContactLoader } from "@/components/loader/ContactLoader";
 
 interface BlogCoverImageFieldProps {
   imageUrl?: string | null;
@@ -44,7 +45,8 @@ export function BlogCoverImageField({
           )}
           {uploading && (
             <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/50 backdrop-blur-xs">
-              <span className="animate-pulse font-medium text-white">
+              <span className="inline-flex items-center gap-2 font-medium text-white">
+                <ContactLoader size="sm" />
                 Uploading...
               </span>
             </div>

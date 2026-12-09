@@ -2,12 +2,13 @@
 
 import Image from "next/image";
 import { PROFILE_FOLDER } from "@/lib/storage/paths";
-import { CameraIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
+import { CameraIcon } from "@heroicons/react/24/outline";
+import { ContactLoader } from "@/components/loader/ContactLoader";
 import { siteToast } from "@/lib/ui/siteToast";
 import { useSiteConfig } from "@/components/admin/hooks/useSiteConfig";
 import { useImageUpload } from "@/components/admin/hooks/useImageUpload";
 import { AdminPageHeader } from "@/components/admin/shared/AdminPageHeader";
-import { LoadingSpinner } from "@/components/admin/shared/LoadingSpinner";
+import { AdminLoading } from "@/components/admin/shared/AdminLoading";
 import { DEFAULT_PROFILE_IMAGE } from "@/lib/constants/site";
 
 export default function ProfileAdminPage() {
@@ -24,7 +25,7 @@ export default function ProfileAdminPage() {
 
   const imageUrl = config?.profileImageUrl || DEFAULT_PROFILE_IMAGE;
 
-  if (loading) return <LoadingSpinner />;
+  if (loading) return <AdminLoading />;
 
   return (
     <div className="space-y-8">
@@ -48,8 +49,8 @@ export default function ProfileAdminPage() {
                 />
               )}
               {busy && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/50 backdrop-blur-xs">
-                  <ArrowPathIcon className="h-8 w-8 animate-spin text-white" />
+                <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-white backdrop-blur-xs">
+                  <ContactLoader size="md" label="Uploading photo" />
                 </div>
               )}
             </div>
