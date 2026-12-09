@@ -11,11 +11,13 @@ import {
 
 interface TabSwitcherProps {
   activeTab: BlogsListTab;
+  meta: string;
   onTabChange: (tab: BlogsListTab) => void;
 }
 
 export default function TabSwitcher({
   activeTab,
+  meta,
   onTabChange,
 }: TabSwitcherProps) {
   return (
@@ -43,6 +45,9 @@ export default function TabSwitcher({
           )}
         </m.button>
       ))}
+      <p className="ml-auto hidden font-mono text-sm text-muted-foreground md:block">
+        {meta}
+      </p>
     </div>
   );
 }

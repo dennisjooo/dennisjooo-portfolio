@@ -3,7 +3,6 @@
 import { AnimatePresence, m, useMotionSafe } from "@/components/motion";
 import {
   pageHeroCaptionClassName,
-  pageHeroEyebrowClassName,
   pageHeroTitleClassName,
 } from "@/components/shared/layout/pageHeroClasses";
 import {
@@ -14,7 +13,6 @@ import { cn } from "@/lib/utils";
 
 interface BlogsHeroProps {
   activeTab: BlogsListTab;
-  meta?: string;
 }
 
 const tabCaptions: Record<BlogsListTab, string> = {
@@ -22,16 +20,12 @@ const tabCaptions: Record<BlogsListTab, string> = {
   certifications: "Stuff that (supposedly) validates my expertise.",
 };
 
-export const BlogsHero = ({ activeTab, meta }: BlogsHeroProps) => {
+export const BlogsHero = ({ activeTab }: BlogsHeroProps) => {
   const hidden = useMotionSafe({ opacity: 0 });
   const fadeTransition = { duration: 0.24, ease: [0.16, 1, 0.3, 1] };
 
   return (
     <header className="mb-8 w-full min-w-0 md:mb-10">
-      <p className={cn(pageHeroEyebrowClassName, "hidden justify-end md:flex")}>
-        {meta}
-      </p>
-
       <div className="relative mb-4 min-w-0">
         <div className="invisible grid min-w-0" aria-hidden>
           {Object.values(BLOGS_LIST_TAB_LABELS).map((title) => (

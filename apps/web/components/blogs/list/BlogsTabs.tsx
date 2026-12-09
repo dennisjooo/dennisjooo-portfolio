@@ -25,17 +25,15 @@ export function BlogsTabs({
 
   return (
     <>
-      <BlogsHero
+      <BlogsHero activeTab={activeTab} />
+
+      <TabSwitcher
         activeTab={activeTab}
         meta={
           activeTab === "blog"
             ? `${blogs.pagination.total} posts`
             : `${certifications.pagination.total} certifications`
         }
-      />
-
-      <TabSwitcher
-        activeTab={activeTab}
         onTabChange={(tab) => {
           void setActiveTab(tab);
         }}
