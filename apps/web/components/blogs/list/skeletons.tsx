@@ -1,3 +1,4 @@
+import { CERTIFICATION_GRID_CLASS, POST_GRID_CLASS } from "./postCard";
 import { SkeletonBlock } from "@/components/shared/SkeletonBlock";
 import { BlogsPageShell } from "./BlogsPageShell";
 
@@ -54,7 +55,7 @@ function CertificationCardSkeleton() {
 export function CertificationsListSkeleton({ count }: { count: number }) {
   return (
     <div
-      className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 md:gap-8 lg:grid-cols-3"
+      className={`grid w-full ${CERTIFICATION_GRID_CLASS}`}
       aria-busy="true"
       aria-label="Loading certifications"
     >
@@ -91,7 +92,7 @@ export function BlogsPageSkeleton() {
         aria-label="Loading blogs"
       >
         <FeaturedCardSkeleton />
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-10 lg:grid-cols-3">
+        <div className={`grid ${POST_GRID_CLASS}`}>
           {Array.from({ length: 6 }).map((_, i) => (
             <ContentCardSkeleton key={i} />
           ))}

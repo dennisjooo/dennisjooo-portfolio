@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { m, useReducedMotion } from "@/components/motion";
+import { useReducedMotion } from "@/components/motion";
 
 export function RouteProgressBar() {
   const pathname = usePathname();
@@ -48,12 +48,9 @@ export function RouteProgressBar() {
 
   return (
     <div className="pointer-events-none fixed top-0 right-0 left-0 z-9999 h-0.5">
-      <m.div
-        className="h-full overflow-hidden"
-        style={{ width: `${progress}%` }}
-      >
+      <div className="h-full overflow-hidden" style={{ width: `${progress}%` }}>
         <div className="progress-bar-fill" />
-      </m.div>
+      </div>
     </div>
   );
 }

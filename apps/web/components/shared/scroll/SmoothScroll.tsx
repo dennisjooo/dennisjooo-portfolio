@@ -1,6 +1,7 @@
 "use client";
 
 import { ReactNode, useEffect } from "react";
+import { loadGsapWithScrollTrigger } from "@/lib/motion/gsapBootstrap";
 import { setLenis } from "@/lib/motion/lenis";
 import { canUseSmoothScroll, SCROLL_EVENTS } from "@/lib/utils/scrollHelpers";
 import { whenIdle } from "@/lib/utils/whenIdle";
@@ -15,9 +16,7 @@ export const SmoothScroll = ({ children }: { children: ReactNode }) => {
     const init = async () => {
       const [{ default: Lenis }, { gsap, ScrollTrigger }] = await Promise.all([
         import("lenis"),
-        import("@/lib/motion/gsapBootstrap").then((m) =>
-          m.loadGsapWithScrollTrigger(),
-        ),
+        loadGsapWithScrollTrigger(),
       ]);
       if (disposed) return;
 

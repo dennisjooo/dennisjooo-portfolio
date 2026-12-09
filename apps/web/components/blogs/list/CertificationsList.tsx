@@ -1,5 +1,6 @@
 "use client";
 
+import { CERTIFICATION_GRID_CLASS } from "./postCard";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { PUBLIC_LIST_PAGE_SIZE } from "@/lib/constants/blogsList";
 import type { Certification } from "@/lib/db/schema";
@@ -31,7 +32,7 @@ export function CertificationsList({
       items={list.items}
       itemName="certification"
       emptyMessage="No certifications found"
-      gridClassName="grid-cols-1 gap-6 sm:grid-cols-2 md:gap-8 lg:grid-cols-3"
+      gridClassName={CERTIFICATION_GRID_CLASS}
       loadingMoreFallback={<CertificationsListSkeleton count={3} />}
       keyExtractor={(cert) => cert.id}
       renderItem={(cert, index) => (

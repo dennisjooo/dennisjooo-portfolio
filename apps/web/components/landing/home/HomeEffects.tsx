@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { loadGsapWithScrollTrigger } from "@/lib/motion/gsapBootstrap";
 import {
   clearPendingSectionScroll,
   resolveSectionScrollTarget,
@@ -54,9 +55,7 @@ export function HomeEffects() {
     let disposed = false;
     let dispose: (() => void) | undefined;
     const initAnimations = async () => {
-      const { gsap } = await import("@/lib/motion/gsapBootstrap").then((m) =>
-        m.loadGsapWithScrollTrigger(),
-      );
+      const { gsap } = await loadGsapWithScrollTrigger();
       if (disposed) return;
 
       const tween = gsap.to(heroElement, {

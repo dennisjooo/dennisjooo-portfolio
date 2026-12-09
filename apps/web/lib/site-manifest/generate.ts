@@ -1,5 +1,6 @@
 import packageJson from "@/package.json";
 import {
+  SITE_DESCRIPTION,
   SITE_PORTFOLIO_NAME,
   SITE_TAGLINE,
   SITE_URL,
@@ -198,14 +199,11 @@ function formatContact(data: SiteManifestData): string {
 ${contactLines.join("\n")}`;
 }
 
-export function buildLlmsTxt(
-  data: SiteManifestData,
-  siteDescription: string,
-): string {
+export function buildLlmsTxt(data: SiteManifestData): string {
   const about = aboutText(data);
   const sections = [
     `# ${SITE_PORTFOLIO_NAME}`,
-    `> ${siteDescription}`,
+    `> ${SITE_DESCRIPTION}`,
     `- **Build version:** v${packageJson.version}`,
     about,
     formatWorkExperience(data),
@@ -273,13 +271,10 @@ Photos taken by Dennis.
 ${data.shots.map(formatFullShot).join("\n\n---\n\n")}`;
 }
 
-export function buildLlmsFullTxt(
-  data: SiteManifestData,
-  siteDescription: string,
-): string {
+export function buildLlmsFullTxt(data: SiteManifestData): string {
   const sections = [
     `# ${SITE_PORTFOLIO_NAME}`,
-    `> ${siteDescription}`,
+    `> ${SITE_DESCRIPTION}`,
     `- **Build version:** v${packageJson.version}`,
     `- Full text of every visible blog post and project. Index: ${SITE_URL}/llms.txt`,
     formatFullSection("Projects", data.projects),

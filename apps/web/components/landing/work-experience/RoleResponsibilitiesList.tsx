@@ -14,6 +14,7 @@ const variantStyles = {
     button:
       "group flex items-center gap-2 text-sm font-mono  text-muted-foreground hover:text-foreground transition-colors py-3 -mb-3",
     expandLabel: { more: "Read More", less: "Read Less" },
+    arrowDuration: "duration-300",
   },
   mobile: {
     initialCount: 2,
@@ -23,6 +24,7 @@ const variantStyles = {
     button:
       "flex items-center gap-2 text-xs font-mono  text-muted-foreground hover:text-foreground transition-colors py-3.5 -mt-2.5 -mb-3.5",
     expandLabel: { more: "Show More", less: "Show Less" },
+    arrowDuration: "duration-150",
   },
 } as const;
 
@@ -73,7 +75,7 @@ export function RoleResponsibilitiesList({
           <span
             className={cn(
               "transform transition-transform motion-reduce:transition-none",
-              variant === "mobile" ? "duration-150" : "duration-300",
+              styles.arrowDuration,
               isExpanded ? "rotate-180" : "rotate-0",
             )}
           >

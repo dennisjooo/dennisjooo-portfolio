@@ -23,10 +23,7 @@ const tabCaptions: Record<BlogsListTab, string> = {
 };
 
 export const BlogsHero = ({ activeTab, meta }: BlogsHeroProps) => {
-  const titleExit = useMotionSafe({ opacity: 0 });
-  const captionExit = useMotionSafe({ opacity: 0 });
-  const titleInitial = useMotionSafe({ opacity: 0 });
-  const captionInitial = useMotionSafe({ opacity: 0 });
+  const hidden = useMotionSafe({ opacity: 0 });
   const fadeTransition = { duration: 0.24, ease: [0.16, 1, 0.3, 1] };
 
   return (
@@ -52,10 +49,10 @@ export const BlogsHero = ({ activeTab, meta }: BlogsHeroProps) => {
         <AnimatePresence mode="wait" initial={false}>
           <m.h1
             key={activeTab}
-            initial={titleInitial ?? false}
+            initial={hidden ?? false}
             animate={{ opacity: 1 }}
-            exit={titleExit}
-            transition={titleInitial ? fadeTransition : { duration: 0 }}
+            exit={hidden}
+            transition={hidden ? fadeTransition : { duration: 0 }}
             className={cn(
               "absolute inset-x-0 top-0 h-full",
               pageHeroTitleClassName,
@@ -80,13 +77,11 @@ export const BlogsHero = ({ activeTab, meta }: BlogsHeroProps) => {
         <AnimatePresence mode="wait" initial={false}>
           <m.p
             key={activeTab}
-            initial={captionInitial ?? false}
+            initial={hidden ?? false}
             animate={{ opacity: 1 }}
-            exit={captionExit}
+            exit={hidden}
             transition={
-              captionInitial
-                ? { ...fadeTransition, delay: 0.05 }
-                : { duration: 0 }
+              hidden ? { ...fadeTransition, delay: 0.05 } : { duration: 0 }
             }
             className={`absolute inset-0 ${pageHeroCaptionClassName}`}
           >

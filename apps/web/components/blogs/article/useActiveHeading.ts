@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { Heading } from "@/lib/utils/markdownHelpers";
-import { SCROLL_ANIMATION_DURATION } from "@/lib/constants/scrolling";
+
+const HEADING_LOCK_MS = 1500;
 
 export function useActiveHeading(headings: Heading[]) {
   const [activeId, setActiveId] = useState<string>("");
@@ -117,7 +118,7 @@ export function useActiveHeading(headings: Heading[]) {
       manualScrollLockRef.current = setTimeout(() => {
         isManualScrollLocked.current = false;
         setLocked(false);
-      }, SCROLL_ANIMATION_DURATION);
+      }, HEADING_LOCK_MS);
     },
   };
 }

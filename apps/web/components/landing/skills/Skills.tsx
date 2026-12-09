@@ -1,13 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
-import { skillCategories } from "@/lib/content/skillContent";
+import { getIconSlug, skillCategories } from "@/lib/content/skillContent";
 import { SectionHeader } from "@/components/shared/layout/SectionHeader";
 import { SectionShell } from "@/components/shared/layout/SectionShell";
 import { AccordionPanel } from "@/components/shared/layout/AccordionPanel";
 import { useAccordionAnchor } from "@/components/shared/layout/useAccordionAnchor";
 import { cn } from "@/lib/utils";
-import { getIconSlug } from "./utils";
 
 function SkillList({
   skills,

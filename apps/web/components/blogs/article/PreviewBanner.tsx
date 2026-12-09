@@ -5,10 +5,10 @@ import { EyeIcon } from "@heroicons/react/24/outline";
 import superjson from "superjson";
 import { BLOG_STATUS_LABELS } from "@/lib/constants/blogStatus";
 import { isPreviewSlug } from "@/lib/utils/blogPreview";
-import { isBlogStatus } from "@/lib/types/blog";
+import type { BlogStatus } from "@/lib/types/blog";
 
 interface PreviewBannerProps {
-  status: string;
+  status: BlogStatus;
   slug: string;
 }
 
@@ -40,10 +40,8 @@ export function PreviewBanner({ status, slug }: PreviewBannerProps) {
       <EyeIcon className="h-4 w-4" />
       <span>
         Preview mode: this post is currently{" "}
-        <strong>
-          {isBlogStatus(status) ? BLOG_STATUS_LABELS[status] : status}
-        </strong>{" "}
-        and not visible to the public.
+        <strong>{BLOG_STATUS_LABELS[status]}</strong> and not visible to the
+        public.
       </span>
     </div>
   );

@@ -1,6 +1,4 @@
-import { SEARCH_BODY_LIMIT } from "@/lib/constants/searchLimits";
 import type { ShotIndexEntry } from "@/schemas/shot-dto";
-import { resolveBlogSlug } from "@/lib/utils/urlHelpers";
 import {
   getContextSnippet,
   matchesSearch,
@@ -13,9 +11,9 @@ export type Found<T> = Searchable<T> & { context: string | null };
 type Project = {
   title: string;
   description: string;
-  slug?: string | null;
+  slug: string;
   type: string;
-  blogPost?: string;
+  blogPost: string;
 };
 
 type WorkExperience = {
@@ -33,8 +31,8 @@ export type FoundShot = Found<ShotIndexEntry>;
 export function indexProjects(projects: Project[]) {
   return projects.map((project) => ({
     ...project,
-    path: `/blogs/${resolveBlogSlug(project.title, project.slug)}`,
-    rawContent: `${project.title} ${project.description} ${(project.blogPost ?? "").slice(0, SEARCH_BODY_LIMIT)}`,
+    path: `/blogs/${project.slug}`,
+    rawContent: `${project.title} ${project.description} ${project.blogPost}`,
   }));
 }
 
@@ -48,7 +46,7 @@ export function indexWorkExperience(experiences: WorkExperience[]) {
 export function indexShots(shots: ShotIndexEntry[]) {
   return shots.map((shot) => ({
     ...shot,
-    rawContent: `${shot.title} ${shot.place} ${shot.notes.slice(0, SEARCH_BODY_LIMIT)}`,
+    rawContent: `${shot.title} ${shot.place} ${shot.notes}`,
   }));
 }
 

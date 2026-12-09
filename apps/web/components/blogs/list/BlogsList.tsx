@@ -1,5 +1,6 @@
 "use client";
 
+import { POST_GRID_CLASS } from "./postCard";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { InlineSpinner } from "@/components/shared/feedback/InlineSpinner";
 import { PUBLIC_LIST_PAGE_SIZE } from "@/lib/constants/blogsList";
@@ -39,7 +40,7 @@ export function BlogsList({ firstPage }: { firstPage: Page<BlogListItem> }) {
           items={rest}
           itemName="item"
           emptyMessage="No content found"
-          gridClassName="grid-cols-1 gap-8 md:grid-cols-2 md:gap-10 lg:grid-cols-3"
+          gridClassName={POST_GRID_CLASS}
           loadingMoreFallback={<InlineSpinner label="Loading more posts" />}
           keyExtractor={(post) => post.slug}
           renderItem={(post) => <ContentCard post={toPostCard(post)} />}

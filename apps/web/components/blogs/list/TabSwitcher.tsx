@@ -19,7 +19,7 @@ export default function TabSwitcher({
   onTabChange,
 }: TabSwitcherProps) {
   return (
-    <m.div className="mb-8 flex items-center gap-6 md:gap-10">
+    <div className="mb-8 flex items-center gap-6 md:gap-10">
       {BLOGS_LIST_TABS.map((tab) => (
         <m.button
           key={tab}
@@ -43,6 +43,6 @@ export default function TabSwitcher({
           )}
         </m.button>
       ))}
-    </m.div>
+    </div>
   );
 }

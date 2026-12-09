@@ -1,2 +1,0 @@
-export const NAVBAR_OFFSET = 60;
-export const SCROLL_ANIMATION_DURATION = 1500;

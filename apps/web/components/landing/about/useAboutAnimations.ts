@@ -31,8 +31,8 @@ function setupAboutMobileAnimations(
   );
   if (!section || !mobileContainer) return;
 
-  // The profile panel comes before the content sections.
-  const totalSections = contentSectionCount + 1;
+  const profilePanelCount = 1;
+  const totalSections = contentSectionCount + profilePanelCount;
 
   const tween: Tween = gsap.to(mobileContainer, {
     xPercent: -((100 * (totalSections - 1)) / totalSections),

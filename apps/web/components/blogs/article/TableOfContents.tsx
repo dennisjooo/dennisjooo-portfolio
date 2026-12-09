@@ -57,7 +57,7 @@ export default function TableOfContents({ headings }: TableOfContentsProps) {
             : "border border-transparent bg-transparent"
         }`}
       >
-        <m.span
+        <span
           className="absolute -top-8 left-0 pl-3 font-mono text-xs text-muted-foreground"
           style={{
             opacity: isHovered ? 1 : 0,
@@ -65,7 +65,7 @@ export default function TableOfContents({ headings }: TableOfContentsProps) {
           }}
         >
           On this page
-        </m.span>
+        </span>
 
         <ul className="relative">
           {headings.map((heading, index) => {

@@ -21,12 +21,11 @@ interface SearchResultGroupProps<T> {
   renderPrimary: (item: T) => ReactNode;
   renderBadge?: (item: T) => ReactNode;
   renderSecondary?: (item: T) => ReactNode;
-  getContext?: (item: T) => string | null;
   onSelect: (command: () => unknown) => void;
   onItemSelect: (item: T) => void;
 }
 
-export function SearchResultGroup<T>({
+export function SearchResultGroup<T extends { context: string | null }>({
   heading,
   items,
   searchTerm,
@@ -37,7 +36,6 @@ export function SearchResultGroup<T>({
   renderPrimary,
   renderBadge,
   renderSecondary,
-  getContext,
   onSelect,
   onItemSelect,
 }: SearchResultGroupProps<T>) {
@@ -47,7 +45,7 @@ export function SearchResultGroup<T>({
     <>
       <CommandGroup heading={heading} forceMount>
         {items.map((item) => {
-          const context = getContext?.(item);
+          const { context } = item;
 
           return (
             <CommandItem

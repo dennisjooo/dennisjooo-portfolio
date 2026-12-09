@@ -1,4 +1,5 @@
-import { NAVBAR_OFFSET } from "@/lib/constants/scrolling";
+import { SCROLL_READY_ATTR } from "@/lib/constants/loader";
+import { loadGsapWithScrollTrigger } from "@/lib/motion/gsapBootstrap";
 import { getLenis } from "@/lib/motion/lenis";
 import { isBelowMd, prefersReducedMotion } from "@/lib/utils/media";
 
@@ -9,6 +10,7 @@ export const SCROLL_EVENTS = {
   contentRevealed: "portfolio:content-revealed",
 } as const;
 const INSTANT_SCROLL_LOCK_MS = 400;
+const NAVBAR_OFFSET = 60;
 
 let scrollAnimationsReady = false;
 let programmaticScrollUntil = 0;
@@ -18,7 +20,6 @@ function beginProgrammaticScroll(): void {
 }
 
 export function isProgrammaticScroll(): boolean {
-  if (typeof performance === "undefined") return false;
   return performance.now() < programmaticScrollUntil;
 }
 
@@ -87,7 +88,7 @@ export function scrollToTop(): void {
 
 async function refreshScrollTrigger(): Promise<void> {
   try {
-    const { ScrollTrigger } = await import("gsap/ScrollTrigger");
+    const { ScrollTrigger } = await loadGsapWithScrollTrigger();
     ScrollTrigger.refresh();
   } catch (error) {
     console.error("Failed to refresh scroll triggers:", error);
@@ -150,7 +151,7 @@ function waitForWindowEvent(
 }
 
 async function waitForContentRevealed(timeoutMs = 3000): Promise<void> {
-  if (document.documentElement.hasAttribute("data-scroll-ready")) return;
+  if (document.documentElement.hasAttribute(SCROLL_READY_ATTR)) return;
   await waitForWindowEvent(SCROLL_EVENTS.contentRevealed, timeoutMs);
 }
 

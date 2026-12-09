@@ -9,8 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { usePathname } from "next/navigation";
-import { dismissSSRCover } from "./dismissSSRCover";
-import { FIRST_VISIT_KEY } from "@/lib/constants/loader";
+import { FIRST_VISIT_KEY, SCROLL_READY_ATTR } from "@/lib/constants/loader";
 import { pauseScroll } from "@/lib/motion/lenis";
 import { prefersReducedMotion } from "@/lib/utils/media";
 import {
@@ -48,8 +47,9 @@ export function LoadingProvider({ children }: { children: ReactNode }) {
     didRevealRef.current = true;
 
     setRevealed(true);
-    document.documentElement.setAttribute("data-scroll-ready", "true");
-    dismissSSRCover();
+    document.documentElement.setAttribute(SCROLL_READY_ATTR, "true");
+    document.documentElement.setAttribute("data-ssr-visited", "true");
+    document.getElementById("__ssr_cover")?.classList.add("hidden");
     window.dispatchEvent(new Event(SCROLL_EVENTS.contentRevealed));
   }, []);
 

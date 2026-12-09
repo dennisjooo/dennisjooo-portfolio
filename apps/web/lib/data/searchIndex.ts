@@ -25,7 +25,6 @@ export const getSearchIndex = cachedRead(
           blogPost: blogs.blogPost,
           slug: blogs.slug,
           type: blogs.type,
-          date: blogs.date,
         })
         .from(blogs)
         .where(visibleBlogsFilter())
@@ -46,7 +45,10 @@ export const getSearchIndex = cachedRead(
     ]);
 
     return {
-      shots,
+      shots: shots.map((shot) => ({
+        ...shot,
+        notes: shot.notes.slice(0, SEARCH_BODY_LIMIT),
+      })),
       projects: projectRows.map((project) => ({
         ...project,
         blogPost: project.blogPost.slice(0, SEARCH_BODY_LIMIT),

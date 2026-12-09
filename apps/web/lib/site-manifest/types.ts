@@ -1,3 +1,4 @@
+import type { MetadataRoute } from "next";
 import type {
   Blog,
   Certification,
@@ -7,13 +8,7 @@ import type {
 } from "@/lib/db/schema";
 import type { ShotIndexEntry } from "@/schemas/shot-dto";
 
-export interface SitemapEntry {
-  url: string;
-  lastModified: Date;
-  changeFrequency:
-    "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
-  priority: number;
-}
+export type SitemapEntry = MetadataRoute.Sitemap[number];
 
 export interface SiteManifestData {
   siteConfig: SiteConfig | null;

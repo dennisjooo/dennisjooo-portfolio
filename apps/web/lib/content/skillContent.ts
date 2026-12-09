@@ -54,3 +54,21 @@ export const skillCategories = [
     ],
   },
 ];
+
+// Simple Icons has nothing for these, so asking would only 404.
+const WITHOUT_ICON = new Set(["Azure", "Groq", "OCR", "OpenAI", "RAG"]);
+
+const ICON_SLUGS: Record<string, string> = {
+  "C++": "cplusplus",
+  "Scikit-learn": "scikitlearn",
+  "Next.js": "nextdotjs",
+  "shadcn/ui": "shadcnui",
+  "PyTorch Lightning": "lightning",
+};
+
+export function getIconSlug(skill: string) {
+  if (WITHOUT_ICON.has(skill)) return null;
+  return (
+    ICON_SLUGS[skill] ?? skill.toLowerCase().replace(".", "").replace(" ", "")
+  );
+}

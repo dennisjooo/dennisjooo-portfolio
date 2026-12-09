@@ -179,7 +179,7 @@ Shot deletes only accept keys under `shots/`.
 ## Learned Workspace Facts
 
 - `design.md` is the locked visual system; this file (`AGENTS.md`) holds agent memory and technical patterns
-- Skill icons load from `cdn.simpleicons.org` (slugs in `components/landing/skills/utils.ts`)
+- Skill icons load from `cdn.simpleicons.org` (slugs in `lib/content/skillContent.ts`)
 - Site toasts use `SiteToaster` + `siteToast` (`components/shared/feedback/SiteToaster.tsx`, `lib/ui/siteToast.ts`); greyscale paper, no Sonner `richColors`
 - Easter egg secrets live in `lib/easter-eggs/` registry with `localStorage` unlock tracking
 - Sonner `theme` must sync with next-themes `resolvedTheme`; avoid `::before`/`::after` on toast shells (use inset box-shadow, `expand={false}`)

@@ -18,7 +18,6 @@ const EasterEggs = dynamic(() =>
   })),
 );
 
-/** What every public surface carries, whatever its page layout. */
 export function SiteChrome({
   children,
   contacts,

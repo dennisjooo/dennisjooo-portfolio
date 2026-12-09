@@ -11,9 +11,7 @@ import type {
 import type { SecretDefinition } from "@/lib/easter-eggs/types";
 import type { ContactLinkData } from "@/lib/types/contacts";
 import { NavigationGroup } from "./groups/NavigationGroup";
-import { ProjectsGroup } from "./groups/ProjectsGroup";
-import { WorkExperienceGroup } from "./groups/WorkExperienceGroup";
-import { ShotsGroup } from "./groups/ShotsGroup";
+import { SearchResults } from "./groups/SearchResults";
 import { SocialsGroup } from "./groups/SocialsGroup";
 import { UtilitiesGroup } from "./groups/UtilitiesGroup";
 import { ThemeGroup } from "./groups/ThemeGroup";
@@ -107,29 +105,13 @@ export function CommandPaletteList({
       <NavigationGroup onSelect={onSelect} onNavigate={onNavigate} />
 
       {searchTerm && (
-        <>
-          <ProjectsGroup
-            projects={results.projects}
-            searchTerm={searchTerm}
-            searchOptions={searchOptions}
-            onSelect={onSelect}
-            onNavigate={onNavigate}
-          />
-          <ShotsGroup
-            shots={results.shots}
-            searchTerm={searchTerm}
-            searchOptions={searchOptions}
-            onSelect={onSelect}
-            onNavigate={onNavigate}
-          />
-          <WorkExperienceGroup
-            workExperience={results.workExperience}
-            searchTerm={searchTerm}
-            searchOptions={searchOptions}
-            onSelect={onSelect}
-            onNavigate={onNavigate}
-          />
-        </>
+        <SearchResults
+          results={results}
+          searchTerm={searchTerm}
+          searchOptions={searchOptions}
+          onSelect={onSelect}
+          onNavigate={onNavigate}
+        />
       )}
 
       <SocialsGroup contacts={contacts} onSelect={onSelect} />

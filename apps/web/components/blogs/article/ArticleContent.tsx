@@ -16,7 +16,7 @@ interface ArticleContentProps {
 
 export default function ArticleContent({ content }: ArticleContentProps) {
   return (
-    <article className="article-content prose prose-sm max-w-none prose-gray sm:prose-base md:prose-lg dark:prose-invert prose-img:my-0 prose-picture:my-0">
+    <article className="prose prose-sm max-w-none prose-gray sm:prose-base md:prose-lg dark:prose-invert prose-img:my-0 prose-picture:my-0">
       <ReactMarkdown
         components={markdownComponents}
         remarkPlugins={[remarkMath, remarkGfm]}

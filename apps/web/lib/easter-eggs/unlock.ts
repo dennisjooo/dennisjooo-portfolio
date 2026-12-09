@@ -62,7 +62,7 @@ export function markSecretFound(id: string): void {
 
   const updated = [...found, id];
   writeFoundIds(updated);
-  window.dispatchEvent(new CustomEvent(EASTER_EGG_FOUND_EVENT, { detail: id }));
+  window.dispatchEvent(new CustomEvent(EASTER_EGG_FOUND_EVENT));
 
   if (updated.length === ALL_SECRETS.length) {
     window.dispatchEvent(new CustomEvent(EASTER_EGG_COMPLETE_EVENT));
