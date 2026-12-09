@@ -49,9 +49,10 @@ export default async function ShotsPage({
   searchParams: Promise<SearchParams>;
 }) {
   const { sort, direction } = await loadGallerySearchParams(searchParams);
-  const { items: all } = await getActiveShots();
-  const shots = sortActiveShots(all, { key: sort, direction });
-  const firstPage = { items: shots, nextCursor: null };
+  const shots = sortActiveShots(await getActiveShots(), {
+    key: sort,
+    direction,
+  });
   const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
@@ -70,11 +71,11 @@ export default async function ShotsPage({
         )}
       >
         <ShotsHero
-          sortable={firstPage.items.length > 0}
+          sortable={shots.length > 0}
           sort={sort}
           direction={direction}
         />
-        {firstPage.items.length === 0 ? (
+        {shots.length === 0 ? (
           <div className="flex aspect-3/2 w-full max-w-md flex-col justify-end gap-2 border border-border p-6">
             <Camera
               aria-hidden
@@ -89,7 +90,7 @@ export default async function ShotsPage({
           </div>
         ) : (
           <GalleryFeed
-            firstPage={firstPage}
+            shots={shots}
             sort={sort}
             direction={direction}
             imageOrigin={getEnv().R2_PUBLIC_ORIGIN}

@@ -1,7 +1,6 @@
 import { z } from "zod";
 import {
   ADMIN_PAGE_SIZE,
-  DEFAULT_PAGE_SIZE,
   MAX_PAGE_SIZE,
   SHOT_NOTES_MAX_LENGTH,
   SHOT_PLACE_MAX_LENGTH,
@@ -9,11 +8,8 @@ import {
   SHOT_URL_MAX_LENGTH,
 } from "@/config/limits";
 import { RECORD_STATUSES } from "@/schemas/record-status";
-import { OBJECT_ID_PATTERN, ShotCursorSchema } from "@/schemas/shot-cursor";
 import {
   DEFAULT_SHOT_SORT,
-  GALLERY_SORT_KEYS,
-  isSameSort,
   SHOT_SORT_KEYS,
   SORT_DIRECTIONS,
 } from "@/schemas/shot-sort";
@@ -22,7 +18,7 @@ export { RECORD_STATUSES, type RecordStatus } from "@/schemas/record-status";
 
 export const ShotIdSchema = z
   .string()
-  .regex(OBJECT_ID_PATTERN, "Shot id is not valid.")
+  .regex(/^[a-f0-9]{24}$/, "Shot id is not valid.")
   .describe("Shot id.");
 
 const ImageUrlSchema = z
@@ -89,44 +85,6 @@ export const ShotCreateRequestSchema = ShotCreateSchema.extend({
 
 export const PHOTO_DUPLICATE_MESSAGE = "This photo is already in the log.";
 
-function pageLimit(defaultPageSize: number) {
-  return z
-    .number()
-    .int()
-    .min(1)
-    .transform((limit) => Math.min(limit, MAX_PAGE_SIZE))
-    .default(defaultPageSize)
-    .describe(`Page size. Values above ${MAX_PAGE_SIZE} are clamped.`);
-}
-
-const CURSOR_SORT_MISMATCH = {
-  message: "Cursor belongs to a different sort.",
-  path: ["cursor"],
-};
-
-export const ShotListInputSchema = z
-  .strictObject({
-    cursor: ShotCursorSchema.optional(),
-    limit: pageLimit(DEFAULT_PAGE_SIZE),
-    sort: z
-      .enum(GALLERY_SORT_KEYS)
-      .default(DEFAULT_SHOT_SORT.key)
-      .describe("Column to order by. Ties break on id."),
-    direction: z
-      .enum(SORT_DIRECTIONS)
-      .default(DEFAULT_SHOT_SORT.direction)
-      .describe("asc or desc."),
-  })
-  .refine(
-    (input) =>
-      !input.cursor ||
-      isSameSort(input.cursor.sort, {
-        key: input.sort,
-        direction: input.direction,
-      }),
-    CURSOR_SORT_MISMATCH,
-  );
-
 const ADMIN_COLUMN_SORTS: Record<string, (typeof SHOT_SORT_KEYS)[number]> = {
   title: "title",
   place: "place",
@@ -139,7 +97,13 @@ const ADMIN_COLUMN_SORTS: Record<string, (typeof SHOT_SORT_KEYS)[number]> = {
 /** The admin table's list contract. Its cursor is the page number. */
 export const AdminShotTableInputSchema = z
   .object({
-    limit: pageLimit(ADMIN_PAGE_SIZE),
+    limit: z
+      .number()
+      .int()
+      .min(1)
+      .transform((limit) => Math.min(limit, MAX_PAGE_SIZE))
+      .default(ADMIN_PAGE_SIZE)
+      .describe(`Page size. Values above ${MAX_PAGE_SIZE} are clamped.`),
     cursor: z
       .string()
       .regex(/^[1-9]\d{0,5}$/)
@@ -162,18 +126,6 @@ export const AdminShotTableInputSchema = z
 
 export const ShotByIdInputSchema = z.strictObject({ id: ShotIdSchema });
 
-export const ShotNeighborsInputSchema = z.strictObject({
-  id: ShotIdSchema,
-  sort: z
-    .enum(GALLERY_SORT_KEYS)
-    .default(DEFAULT_SHOT_SORT.key)
-    .describe("Gallery order the visitor came from."),
-  direction: z
-    .enum(SORT_DIRECTIONS)
-    .default(DEFAULT_SHOT_SORT.direction)
-    .describe("asc or desc."),
-});
-
 export const ShotSetKeptInputSchema = z.strictObject({
   id: ShotIdSchema,
   isKept: z.boolean().describe("Whether the shot is a keeper."),
@@ -190,4 +142,3 @@ export type ShotContent = Omit<ShotContentInput, "title" | "takenAt"> & {
   takenAt: Date;
 };
 export type ShotUpdateInput = z.output<typeof ShotUpdateSchema>;
-export type ShotListInput = z.output<typeof ShotListInputSchema>;

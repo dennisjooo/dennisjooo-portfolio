@@ -96,9 +96,10 @@ html.dark {
   --radius-card: 0px;
   --radius-pill: 0px;
   --site-header-h: calc(3rem + max(0.75rem, env(safe-area-inset-top, 0px)));
-  /* Shot page first screen: viewport minus header and back link (3rem), so the story starts below the fold. */
+  /* Shot page first screen: viewport minus header and back link, so the story starts below the fold. */
+  --shot-back-h: 3rem;
   /* svh, not dvh: the photo must not resize when a phone hides its toolbar mid-scroll. */
-  --shot-frame-h: calc(100svh - var(--site-header-h) - 3rem);
+  --shot-frame-h: calc(100svh - var(--site-header-h) - var(--shot-back-h));
   --rule-hair: 1px;
   --shadow-card: none;
   --tracking-display: -0.022em;

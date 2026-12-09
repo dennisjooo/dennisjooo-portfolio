@@ -115,7 +115,6 @@ export function ShotSwipeArea({
 }) {
   const router = useRouter();
   const startRef = useRef<{ x: number; y: number } | null>(null);
-  const ignoreClickRef = useRef(false);
 
   const onTouchStart = (event: ReactTouchEvent<HTMLDivElement>) => {
     if (event.touches.length !== 1) {
@@ -129,7 +128,6 @@ export function ShotSwipeArea({
       return;
     }
     startRef.current = { x: touch.clientX, y: touch.clientY };
-    ignoreClickRef.current = false;
   };
 
   const onTouchEnd = (event: ReactTouchEvent<HTMLDivElement>) => {
@@ -146,7 +144,6 @@ export function ShotSwipeArea({
     );
     if (!goToShot(router, href)) return;
     rememberShotSwipe();
-    ignoreClickRef.current = true;
   };
 
   return (
@@ -158,8 +155,7 @@ export function ShotSwipeArea({
         startRef.current = null;
       }}
       onClickCapture={(event) => {
-        if (!ignoreClickRef.current && !wasRecentShotSwipe()) return;
-        ignoreClickRef.current = false;
+        if (!wasRecentShotSwipe()) return;
         event.preventDefault();
         event.stopPropagation();
         event.nativeEvent.stopImmediatePropagation();

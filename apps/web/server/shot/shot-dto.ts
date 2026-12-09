@@ -1,10 +1,5 @@
 import type { Shot } from "@/domain/shot/shot";
-import type { ShotPage } from "@/server/shot/shot-service";
-import type {
-  ShotAdminDto,
-  ShotPublicDetailDto,
-  ShotPublicDto,
-} from "@/schemas/shot-dto";
+import type { ShotAdminDto, ShotPublicDto } from "@/schemas/shot-dto";
 
 export function toShotPublicDto(shot: Shot): ShotPublicDto {
   return {
@@ -15,26 +10,16 @@ export function toShotPublicDto(shot: Shot): ShotPublicDto {
     notes: shot.notes,
     imageUrl: shot.imageUrl,
     thumbUrl: shot.thumbUrl,
-  };
-}
-
-export function toShotPublicDetailDto(shot: Shot): ShotPublicDetailDto {
-  return {
-    ...toShotPublicDto(shot),
     createDate: shot.createDate.toISOString(),
   };
 }
 
 export function toShotAdminDto(shot: Shot): ShotAdminDto {
   return {
-    ...toShotPublicDetailDto(shot),
+    ...toShotPublicDto(shot),
     isKept: shot.isKept,
     recordStatus: shot.recordStatus,
     changeNo: shot.changeNo,
     changeDate: shot.changeDate.toISOString(),
   };
-}
-
-export function toPageDto<T>(page: ShotPage, map: (shot: Shot) => T) {
-  return { items: page.items.map(map), nextCursor: page.nextCursor };
 }

@@ -42,10 +42,10 @@ export function isSwipeFromScreenEdge(
   );
 }
 
-export function rememberShotSwipe(now = Date.now()) {
-  swipeClickGuardUntil = now + SHOT_SWIPE_CLICK_GUARD_MS;
+export function rememberShotSwipe() {
+  swipeClickGuardUntil = Date.now() + SHOT_SWIPE_CLICK_GUARD_MS;
 }
 
-export function wasRecentShotSwipe(now = Date.now()) {
-  return now < swipeClickGuardUntil;
+export function wasRecentShotSwipe() {
+  return Date.now() < swipeClickGuardUntil;
 }

@@ -29,7 +29,7 @@ export function formatShotDate(iso: string): string {
 export function toTakenAtInputValue(iso: string): string {
   const parts = utcParts(iso);
   const day = format(parts, "yyyy-MM-dd");
-  return hasClockTime(iso) ? `${day}T${format(parts, "HH:mm:ss")}Z` : day;
+  return joinTakenAt(day, hasClockTime(iso) ? format(parts, "HH:mm:ss") : "");
 }
 
 export function joinTakenAt(date: string, time: string): string {

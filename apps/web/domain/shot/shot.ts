@@ -3,8 +3,6 @@ import type {
   ShotContent,
   ShotContentInput,
 } from "@/schemas/shot";
-import type { ShotCursorPosition, ShotSortValue } from "@/schemas/shot-cursor";
-import type { ShotSortKey } from "@/schemas/shot-sort";
 
 export type Shot = ShotContent & {
   id: string;
@@ -43,22 +41,6 @@ export function completeShotContent(
     title: input.title ?? untitledShotTitle(createDate),
     takenAt: input.takenAt ?? utcDay(createDate),
   };
-}
-
-const SORT_VALUE_READERS = {
-  date: (shot) => shot.takenAt,
-  added: (shot) => shot.createDate,
-  title: (shot) => shot.title,
-  place: (shot) => shot.place,
-  status: (shot) => shot.recordStatus,
-  kept: (shot) => shot.isKept,
-} satisfies Record<ShotSortKey, (shot: Shot) => ShotSortValue>;
-
-export function shotCursorPosition(
-  shot: Shot,
-  key: ShotSortKey,
-): ShotCursorPosition {
-  return { value: SORT_VALUE_READERS[key](shot), id: shot.id };
 }
 
 export type ShotAuditEvent = {

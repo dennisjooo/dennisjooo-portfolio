@@ -1,10 +1,7 @@
 export const READY_CHECK_TIMEOUT_MS = 2_000;
 
-export const DEFAULT_PAGE_SIZE = 24;
 export const ADMIN_PAGE_SIZE = 10;
 export const MAX_PAGE_SIZE = 48;
-// Room for a cursor that carries a full-length, multi-byte title.
-export const SHOT_CURSOR_MAX_LENGTH = 2_048;
 
 export const IDEMPOTENCY_TTL_HOURS = 24;
 

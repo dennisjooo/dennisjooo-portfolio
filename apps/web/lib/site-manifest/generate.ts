@@ -10,7 +10,7 @@ import { skillCategories } from "@/lib/content/skillContent";
 import type { Blog } from "@/lib/db/schema";
 import { normalizeResponsibilities } from "@/lib/db/siteQueries";
 import { resolveBlogSlug } from "@/lib/utils/urlHelpers";
-import type { ShotIndexEntry } from "./fetchShotIndex";
+import type { ShotIndexEntry } from "@/schemas/shot-dto";
 import type { SiteManifestData } from "./types";
 import type { SitemapEntry } from "./types";
 

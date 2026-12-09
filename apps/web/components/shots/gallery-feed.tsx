@@ -1,20 +1,13 @@
 "use client";
 
-import { useInfiniteQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
 import { splitIntoColumns } from "@/components/shots/gallery-columns";
 import { shotHref } from "@/components/shots/gallery-search-params";
 import { imageFrameFromUrl } from "@/components/shots/image-frame";
-import { SHOT_COPY } from "@/components/shots/shot-copy";
 import { ShotImage } from "@/components/shots/shot-image";
-import { useTRPC, useTRPCClient } from "@/lib/trpc/client";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { ShotPublicDto, ShotPublicPage } from "@/schemas/shot-dto";
+import type { ShotPublicDto } from "@/schemas/shot-dto";
 import type { GallerySortKey, SortDirection } from "@/schemas/shot-sort";
-
-const PREFETCH_MARGIN = "2400px 0px";
 
 const PRIORITY_COUNT = 3;
 
@@ -66,62 +59,16 @@ function GalleryCell({
 }
 
 export function GalleryFeed({
-  firstPage,
+  shots,
   sort,
   direction,
   imageOrigin,
 }: {
-  firstPage: ShotPublicPage;
+  shots: ShotPublicDto[];
   sort: GallerySortKey;
   direction: SortDirection;
   imageOrigin: string;
 }) {
-  const trpc = useTRPC();
-  const client = useTRPCClient();
-  // Not trpc's infiniteQueryOptions: it overwrites the input's own `direction` with
-  // forward/backward and sends a null first cursor, so ascending sorts came back descending or 400.
-  const {
-    data,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    isFetchNextPageError,
-  } = useInfiniteQuery({
-    queryKey: trpc.shots.list.queryKey({ sort, direction }),
-    initialPageParam: null as string | null,
-    queryFn: ({ pageParam }) =>
-      client.shots.list.query({
-        sort,
-        direction,
-        ...(pageParam ? { cursor: pageParam } : {}),
-      }),
-    initialData: { pages: [firstPage], pageParams: [null] },
-    getNextPageParam: (page) => page.nextCursor,
-    staleTime: Infinity,
-  });
-
-  const sentinel = useRef<HTMLDivElement>(null);
-  const canLoadMore =
-    hasNextPage && !isFetchingNextPage && !isFetchNextPageError;
-
-  useEffect(() => {
-    const node = sentinel.current;
-    if (!node || !canLoadMore) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) void fetchNextPage();
-      },
-      { rootMargin: PREFETCH_MARGIN },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [canLoadMore, fetchNextPage]);
-
-  // A shot edited between page loads can move past the cursor and come back.
-  const seen = new Set<string>();
-  const shots = data.pages
-    .flatMap((page) => page.items)
-    .filter((shot) => !seen.has(shot.id) && seen.add(shot.id));
   const priorityIds = new Set(shots.slice(0, PRIORITY_COUNT).map((s) => s.id));
 
   return (
@@ -145,27 +92,6 @@ export function GalleryFeed({
           )}
         </div>
       ))}
-      <div ref={sentinel} className="flex min-h-11 items-center justify-center">
-        {isFetchingNextPage && (
-          <p role="status" className="font-mono text-sm text-muted-foreground">
-            {SHOT_COPY.loading}
-          </p>
-        )}
-        {isFetchNextPageError && (
-          <div role="alert" className="flex items-center gap-3">
-            <p className="font-mono text-sm text-muted-foreground">
-              {SHOT_COPY.galleryMoreFailed}
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => void fetchNextPage()}
-            >
-              {SHOT_COPY.retry}
-            </Button>
-          </div>
-        )}
-      </div>
     </>
   );
 }

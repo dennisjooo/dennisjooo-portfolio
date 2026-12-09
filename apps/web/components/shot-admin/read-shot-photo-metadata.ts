@@ -1,3 +1,4 @@
+import { joinTakenAt } from "@/components/shots/format-shot-date";
 import { SHOT_PLACE_MAX_LENGTH } from "@/config/limits";
 
 export type ShotPhotoGps = {
@@ -28,16 +29,6 @@ const TAG_GPS_LAT = 0x0002;
 const TAG_GPS_LON_REF = 0x0003;
 const TAG_GPS_LON = 0x0004;
 
-export function emptyPhotoMetadataUpdates(
-  current: { takenAt: string; place: string },
-  meta: { takenAt?: string; place?: string },
-): { takenAt?: string; place?: string } {
-  const updates: { takenAt?: string; place?: string } = {};
-  if (meta.takenAt && isBlank(current.takenAt)) updates.takenAt = meta.takenAt;
-  if (meta.place && isBlank(current.place)) updates.place = meta.place;
-  return updates;
-}
-
 export async function readShotPhotoMetadata(
   source: ArrayBuffer | Uint8Array,
 ): Promise<ShotPhotoMetadata> {
@@ -52,10 +43,6 @@ export async function readShotPhotoMetadata(
     ...(place ? { place } : {}),
     ...(gps ? { gps } : {}),
   };
-}
-
-function isBlank(value: string): boolean {
-  return value.trim().length === 0;
 }
 
 function clipPlace(value: string | undefined): string | undefined {
@@ -198,7 +185,7 @@ function takenAtFromExif(value: string | undefined): string | undefined {
   const date = `${year}-${month}-${day}`;
   if (hour === undefined || minute === undefined) return date;
   if (Number(hour) > 23 || Number(minute) > 59) return date;
-  return `${date}T${hour}:${minute}:${second ?? "00"}Z`;
+  return joinTakenAt(date, `${hour}:${minute}:${second ?? "00"}`);
 }
 
 function gpsFromTags(tags: Map<number, unknown>): ShotPhotoGps | undefined {

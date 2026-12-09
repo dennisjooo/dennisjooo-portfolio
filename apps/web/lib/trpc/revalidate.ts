@@ -5,8 +5,6 @@ const GENERATED_ROUTES = [
   "/llms.txt",
   "/llms-full.txt",
   "/sitemap.xml",
-  "/shots",
-  "/shots/[id]",
   "/markdown/blogs/[slug]",
 ];
 

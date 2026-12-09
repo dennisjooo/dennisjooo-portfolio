@@ -5,7 +5,7 @@ import type {
   SiteConfig,
   WorkExperience,
 } from "@/lib/db/schema";
-import type { ShotIndexEntry } from "./fetchShotIndex";
+import type { ShotIndexEntry } from "@/schemas/shot-dto";
 
 export interface SitemapEntry {
   url: string;

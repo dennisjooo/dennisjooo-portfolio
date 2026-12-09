@@ -61,7 +61,7 @@ export async function reversePlaceFromGps(gps: {
     },
     signal: AbortSignal.timeout(GEOCODE_TIMEOUT_MS),
   });
-  if (!response.ok) return "";
+  if (!response.ok) throw new Error(`Nominatim returned ${response.status}`);
   const body = ResponseSchema.safeParse(await response.json());
   const address = body.success ? body.data.address : {};
   return placeFromNominatimAddress(address).slice(0, SHOT_PLACE_MAX_LENGTH);

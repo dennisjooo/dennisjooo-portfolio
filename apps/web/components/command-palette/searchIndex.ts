@@ -1,5 +1,5 @@
 import { SEARCH_BODY_LIMIT } from "@/lib/constants/searchLimits";
-import type { ShotIndexEntry } from "@/lib/site-manifest/fetchShotIndex";
+import type { ShotIndexEntry } from "@/schemas/shot-dto";
 import { resolveBlogSlug } from "@/lib/utils/urlHelpers";
 import {
   getContextSnippet,

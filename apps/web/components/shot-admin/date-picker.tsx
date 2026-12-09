@@ -63,7 +63,6 @@ export function DatePicker({
   value,
   onChange,
   onBlur,
-  disabled,
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
 }: {
@@ -71,7 +70,6 @@ export function DatePicker({
   value: string;
   onChange: (value: string) => void;
   onBlur?: () => void;
-  disabled?: boolean;
   "aria-invalid"?: boolean;
   "aria-describedby"?: string;
 }) {
@@ -105,7 +103,6 @@ export function DatePicker({
           type="button"
           id={id}
           variant="outline"
-          disabled={disabled}
           aria-invalid={ariaInvalid}
           aria-describedby={ariaDescribedBy}
           className={cn(

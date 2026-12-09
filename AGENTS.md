@@ -74,6 +74,7 @@ The site uses a vertical stacking context to create depth.
 ### Shots
 
 - **Routes:** `/shots` and `/shots/[id]` in `app/(shots)/`, under the shared chrome (`ShotsShell`). Admin lives at `/admin/shots`, built on the same admin list factory as other entities. Gallery sort is a dropdown on the hero title row.
+- **Public reads:** The gallery, shot pages (including previous/next), sitemap, `llms.txt` and search all use the one cached list in `server/shot/active-shots.ts`, so ordering lives there. tRPC `shots.*` is admin only.
 - **Photo viewer:** Blogs, the markdown preview and shots share `PhotoPreviewProvider` (react-photo-view). Keep it outside swipe handlers, because portal events bubble through React.
 
 ## 4. Component Guidelines

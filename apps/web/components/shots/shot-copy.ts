@@ -13,14 +13,12 @@ export const SHOT_COPY = {
   backToAdmin: "Back to all photos",
 
   loading: "Loading…",
-  retry: "Try again",
   readStory: "Read the story",
   notFound: "This photo is not available.",
   emptyGallery: {
     title: "No photos yet",
     body: "New shots land here as they're added. Check back soon.",
   },
-  galleryMoreFailed: "More photos could not load.",
   viewPhoto: "View photo",
   shotNavLabel: "More photos",
   previousShot: "Previous photo",

@@ -3,6 +3,7 @@
 import {
   SHOT_ARTICLE_CLASS,
   SHOT_PHOTO_BOX_CLASS,
+  SHOT_SIDE_COLUMN_CLASS,
   shotFrameStyle,
 } from "@/components/shots/shot-frame-classes";
 import type { ReactNode } from "react";
@@ -12,6 +13,7 @@ import { ShotBackLink } from "@/components/shots/shot-back-link";
 import {
   FALLBACK_FRAME,
   imageFrameFromUrl,
+  type Frame,
 } from "@/components/shots/image-frame";
 import { ShotCaptionSkeleton } from "@/components/shots/shot-caption-skeleton";
 import { SHOT_COPY } from "@/components/shots/shot-copy";
@@ -19,8 +21,6 @@ import { ShotDim } from "@/components/shots/shot-dim";
 import { ShotSwipeArea } from "@/components/shots/shot-nav";
 import { ShotPhoto } from "@/components/shots/shot-photo";
 import { cn } from "@/lib/utils";
-
-type Frame = { width: number; height: number };
 
 export function ShotLayout({
   src,
@@ -61,7 +61,7 @@ export function ShotLayout({
         <ShotSwipeArea
           className={cn(
             // Pinned where it starts (header plus back link), so it never travels.
-            "sticky top-[calc(var(--site-header-h)+3rem)] z-0 lg:relative lg:top-0",
+            "sticky top-[calc(var(--site-header-h)+var(--shot-back-h))] z-0 lg:relative lg:top-0",
             SHOT_PHOTO_BOX_CLASS,
           )}
           previousHref={previousHref ?? null}
@@ -75,7 +75,12 @@ export function ShotLayout({
           />
           <ShotDim />
         </ShotSwipeArea>
-        <div className="contents lg:grid lg:max-h-(--shot-frame-h) lg:grid-rows-[auto_minmax(0,1fr)_auto] lg:overflow-hidden">
+        <div
+          className={cn(
+            SHOT_SIDE_COLUMN_CLASS,
+            "lg:max-h-(--shot-frame-h) lg:overflow-hidden",
+          )}
+        >
           {ready ? null : <ShotCaptionSkeleton />}
           <div className={ready ? "contents" : "hidden"}>{children}</div>
         </div>

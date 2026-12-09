@@ -2,6 +2,7 @@ import { FALLBACK_FRAME } from "@/components/shots/image-frame";
 import {
   SHOT_ARTICLE_CLASS,
   SHOT_PHOTO_BOX_CLASS,
+  SHOT_SIDE_COLUMN_CLASS,
   shotFrameStyle,
 } from "@/components/shots/shot-frame-classes";
 import { ShotBackLink } from "@/components/shots/shot-back-link";
@@ -26,7 +27,7 @@ export default function ShotLoading() {
           "animate-pulse bg-muted motion-reduce:animate-none",
         )}
       />
-      <div className="contents lg:grid lg:min-h-0 lg:grid-rows-[auto_minmax(0,1fr)_auto]">
+      <div className={cn(SHOT_SIDE_COLUMN_CLASS, "lg:min-h-0")}>
         <ShotCaptionSkeleton />
       </div>
     </article>

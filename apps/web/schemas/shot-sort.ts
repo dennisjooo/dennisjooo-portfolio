@@ -45,7 +45,3 @@ export function gallerySortValue(sort: {
 }): GallerySortValue {
   return `${sort.key}:${sort.direction}`;
 }
-
-export function isSameSort(a: ShotSort, b: ShotSort): boolean {
-  return a.key === b.key && a.direction === b.direction;
-}

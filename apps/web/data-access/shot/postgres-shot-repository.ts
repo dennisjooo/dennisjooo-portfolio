@@ -1,28 +1,18 @@
 import { randomBytes } from "node:crypto";
-import { IDEMPOTENCY_TTL_HOURS, MAX_PAGE_SIZE } from "@/config/limits";
+import { IDEMPOTENCY_TTL_HOURS } from "@/config/limits";
 import type { RecordStatus, ShotContent } from "@/schemas/shot";
-import type { ShotCursorPosition } from "@/schemas/shot-cursor";
 import { type ShotSort, type ShotSortKey } from "@/schemas/shot-sort";
-import { shotCursorPosition, type Shot } from "@/domain/shot/shot";
+import type { Shot } from "@/domain/shot/shot";
 import { query } from "@/data-access/pg-connection";
 import { rel } from "@/data-access/schema";
 
-type ShotPageQuery = {
-  after?: ShotCursorPosition;
+type AdminShotPageQuery = {
   limit: number;
   sort: ShotSort;
-};
-
-type AdminShotPageQuery = Omit<ShotPageQuery, "after"> & {
   skip: number;
   recordStatus?: RecordStatus;
   /** Case-insensitive part of the title or place. */
   search?: string;
-};
-
-export type ShotPageResult = {
-  items: Shot[];
-  next: ShotCursorPosition | null;
 };
 
 /** Another shot already holds this photo hash (Postgres unique violation). */
@@ -86,69 +76,6 @@ const SORT_EXPR: Record<ShotSortKey, string> = {
   kept: "s.is_kept",
 };
 
-type PageWindow = Omit<ShotPageQuery, "sort"> & { skip?: number };
-
-function pageSize(limit: number): number {
-  return Math.min(Math.max(limit, 1), MAX_PAGE_SIZE);
-}
-
-function afterClause(
-  expr: string,
-  window: PageWindow,
-  sort: ShotSort,
-  params: unknown[],
-): string {
-  if (!window.after) return "";
-  const op = sort.direction === "asc" ? ">" : "<";
-  params.push(window.after.value, window.after.id);
-  const bound = `$${params.length - 1}`;
-  const v =
-    sort.key === "title" || sort.key === "place" ? `lower(${bound})` : bound;
-  const id = `$${params.length}`;
-  return `AND (${expr} ${op} ${v} OR (${expr} = ${v} AND s.id ${op} ${id}))`;
-}
-
-function toPageResult(
-  records: ShotRow[],
-  limit: number,
-  sort: ShotSort,
-): ShotPageResult {
-  const page = records.slice(0, limit);
-  const last = page.at(-1);
-  return {
-    items: page.map(toShot),
-    next:
-      records.length > limit && last
-        ? shotCursorPosition(toShot(last), sort.key)
-        : null,
-  };
-}
-
-async function findPage(
-  where: string,
-  whereParams: unknown[],
-  window: PageWindow,
-  sort: ShotSort,
-): Promise<ShotPageResult> {
-  const limit = pageSize(window.limit);
-  const dir = sort.direction === "asc" ? "ASC" : "DESC";
-  const params = [...whereParams];
-
-  const expr = SORT_EXPR[sort.key];
-  const after = afterClause(expr, window, sort, params);
-  params.push(limit + 1);
-  const skip = window.skip ? `OFFSET ${Number(window.skip)}` : "";
-  const result = await query<ShotRow>(
-    `SELECT s.* FROM ${SHOTS} s
-     WHERE ${where} ${after}
-     ORDER BY ${expr} ${dir}, s.id ${dir}
-     ${skip}
-     LIMIT $${params.length}`,
-    params,
-  );
-  return toPageResult(result.rows, limit, sort);
-}
-
 async function queryShot(
   text: string,
   params: unknown[],
@@ -161,10 +88,6 @@ export const findShotById = (id: string) =>
   queryShot(`SELECT * FROM ${SHOTS} WHERE id = $1`, [id]);
 
 export const newShotId = () => randomBytes(12).toString("hex");
-
-export function findActiveShots({ sort, ...window }: ShotPageQuery) {
-  return findPage(`s.record_status = 'Active'`, [], window, sort);
-}
 
 export async function findAllActiveShots(): Promise<Shot[]> {
   const result = await query<ShotRow>(
@@ -179,7 +102,8 @@ export async function findAllShots({
   recordStatus,
   search,
   sort,
-  ...window
+  limit,
+  skip,
 }: AdminShotPageQuery) {
   const params: string[] = [];
   const clauses = ["TRUE"];
@@ -194,14 +118,21 @@ export async function findAllShots({
     );
   }
   const where = clauses.join(" AND ");
+  const dir = sort.direction === "asc" ? "ASC" : "DESC";
   const [page, count] = await Promise.all([
-    findPage(where, params, window, sort),
+    query<ShotRow>(
+      `SELECT s.* FROM ${SHOTS} s
+       WHERE ${where}
+       ORDER BY ${SORT_EXPR[sort.key]} ${dir}, s.id ${dir}
+       OFFSET $${params.length + 1} LIMIT $${params.length + 2}`,
+      [...params, skip, limit],
+    ),
     query<{ n: string }>(
       `SELECT count(*)::text AS n FROM ${SHOTS} s WHERE ${where}`,
       params,
     ),
   ]);
-  return { items: page.items, total: Number(count.rows[0]?.n ?? 0) };
+  return { items: page.rows.map(toShot), total: Number(count.rows[0]?.n ?? 0) };
 }
 
 export async function insertShot(

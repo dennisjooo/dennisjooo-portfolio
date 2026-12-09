@@ -1,6 +1,4 @@
-import { unstable_cache } from "next/cache";
 import { z } from "zod";
-import { DEFAULT_PAGE_SIZE } from "@/config/limits";
 import { appendShotAudit } from "@/data-access/audit/postgres-audit-event-repository";
 import {
   countShotsByStatus,
@@ -13,8 +11,7 @@ import {
   setShotKept,
   softDeleteShot,
 } from "@/data-access/shot/postgres-shot-repository";
-import { CACHE_CONFIG, CONTENT_CACHE_TAG } from "@/lib/constants/cache";
-import { createTRPCRouter } from "@/lib/trpc/init";
+import { createTRPCRouter, protectedProcedure } from "@/lib/trpc/init";
 import { revalidateContent } from "@/lib/trpc/revalidate";
 import { appError } from "@/lib/trpc/shotErrors";
 import {
@@ -24,34 +21,12 @@ import {
   ShotByIdInputSchema,
   ShotCreateRequestSchema,
   ShotIdSchema,
-  ShotListInputSchema,
-  ShotNeighborsInputSchema,
   ShotSetKeptInputSchema,
   ShotUpdateRequestSchema,
-  type ShotListInput,
 } from "@/schemas/shot";
-import {
-  ShotAdminDtoSchema,
-  ShotAdminPageSchema,
-  ShotNeighborsDtoSchema,
-  ShotPublicDetailDtoSchema,
-  ShotPublicPageSchema,
-} from "@/schemas/shot-dto";
-import { DEFAULT_SHOT_SORT } from "@/schemas/shot-sort";
-import {
-  createShot,
-  getPublicShot,
-  getPublicShotNeighbors,
-  listPublicShots,
-  updateShot,
-} from "@/server/shot/shot-service";
-import { adminProcedure, procedure } from "@/server/trpc/init";
-import {
-  toPageDto,
-  toShotAdminDto,
-  toShotPublicDetailDto,
-  toShotPublicDto,
-} from "@/server/trpc/shot-dto";
+import { ShotAdminDtoSchema, ShotAdminPageSchema } from "@/schemas/shot-dto";
+import { createShot, updateShot } from "@/server/shot/shot-service";
+import { toShotAdminDto } from "@/server/shot/shot-dto";
 import {
   deleteShotObjects,
   foreignUrlIssues,
@@ -82,62 +57,14 @@ async function writtenOrCurrent(id: string, written: Shot | null) {
   return toShotAdminDto(written ?? found(await findShotById(id)));
 }
 
-async function loadPublicPage(input: ShotListInput) {
-  return toPageDto(await listPublicShots(input), toShotPublicDto);
-}
-
-const loadDefaultGallery = unstable_cache(
-  () => loadPublicPage(ShotListInputSchema.parse({})),
-  ["shot-gallery"],
-  { revalidate: CACHE_CONFIG.REVALIDATE, tags: [CONTENT_CACHE_TAG] },
-);
-
-function isDefaultGallery(input: ShotListInput): boolean {
-  return (
-    !input.cursor &&
-    input.sort === DEFAULT_SHOT_SORT.key &&
-    input.direction === DEFAULT_SHOT_SORT.direction &&
-    input.limit === DEFAULT_PAGE_SIZE
-  );
-}
-
-const shotWriteProcedure = adminProcedure.use(async ({ next }) => {
+const shotWriteProcedure = protectedProcedure.use(async ({ next }) => {
   const result = await next();
   if (result.ok) revalidateContent();
   return result;
 });
 
 export const shotsRouter = createTRPCRouter({
-  list: procedure
-    .input(ShotListInputSchema)
-    .output(ShotPublicPageSchema)
-    .query(({ input }) =>
-      isDefaultGallery(input) ? loadDefaultGallery() : loadPublicPage(input),
-    ),
-
-  byId: procedure
-    .input(ShotByIdInputSchema)
-    .output(ShotPublicDetailDtoSchema)
-    .query(async ({ input }) =>
-      toShotPublicDetailDto(found(await getPublicShot(input.id))),
-    ),
-
-  neighbors: procedure
-    .input(ShotNeighborsInputSchema)
-    .output(ShotNeighborsDtoSchema)
-    .query(async ({ input }) => {
-      const shot = found(await getPublicShot(input.id));
-      const { previous, next } = await getPublicShotNeighbors(shot, {
-        key: input.sort,
-        direction: input.direction,
-      });
-      return {
-        previous: previous && toShotPublicDto(previous),
-        next: next && toShotPublicDto(next),
-      };
-    }),
-
-  adminList: adminProcedure
+  adminList: protectedProcedure
     .input(AdminShotTableInputSchema)
     .output(ShotAdminPageSchema)
     .query(async ({ input: { page, ...query } }) => {
@@ -157,21 +84,21 @@ export const shotsRouter = createTRPCRouter({
       };
     }),
 
-  adminCounts: adminProcedure
+  adminCounts: protectedProcedure
     .output(z.strictObject({ live: z.number(), hidden: z.number() }))
     .query(async () => {
       const counts = await countShotsByStatus();
       return { live: counts.Active, hidden: counts.Deactive };
     }),
 
-  adminById: adminProcedure
+  adminById: protectedProcedure
     .input(ShotByIdInputSchema)
     .output(ShotAdminDtoSchema)
     .query(async ({ input }) =>
       toShotAdminDto(found(await findShotById(input.id))),
     ),
 
-  imageHashInUse: adminProcedure
+  imageHashInUse: protectedProcedure
     .input(
       z.strictObject({
         sha256: ImageSha256Schema,
@@ -193,7 +120,7 @@ export const shotsRouter = createTRPCRouter({
         const shot = await createShot({
           content,
           idempotencyKey,
-          actorSub: ctx.actorSub,
+          actorSub: ctx.userId,
         });
         return toShotAdminDto(shot);
       } catch (error) {
@@ -207,7 +134,7 @@ export const shotsRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       const current = found(await findShotById(input.id));
       assertOwnUrls(input.shot);
-      const updated = await updateShot(current, input.shot, ctx.actorSub).catch(
+      const updated = await updateShot(current, input.shot, ctx.userId).catch(
         rethrowDuplicatePhoto,
       );
       if (!updated) throw appError("conflict");
@@ -224,10 +151,10 @@ export const shotsRouter = createTRPCRouter({
     .input(ShotByIdInputSchema)
     .output(ShotAdminDtoSchema)
     .mutation(async ({ ctx, input }) => {
-      const removed = await softDeleteShot(input.id, ctx.actorSub);
+      const removed = await softDeleteShot(input.id, ctx.userId);
       if (removed) {
         await appendShotAudit({
-          sub: ctx.actorSub,
+          sub: ctx.userId,
           shotId: removed.id,
           action: "soft-delete",
           at: new Date(),
@@ -242,7 +169,7 @@ export const shotsRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       const shot = found(await hardDeleteShot(input.id));
       await appendShotAudit({
-        sub: ctx.actorSub,
+        sub: ctx.userId,
         shotId: shot.id,
         action: "hard-delete",
         at: new Date(),
@@ -255,7 +182,7 @@ export const shotsRouter = createTRPCRouter({
     .input(ShotByIdInputSchema)
     .output(ShotAdminDtoSchema)
     .mutation(async ({ ctx, input }) =>
-      writtenOrCurrent(input.id, await reactivateShot(input.id, ctx.actorSub)),
+      writtenOrCurrent(input.id, await reactivateShot(input.id, ctx.userId)),
     ),
 
   setKept: shotWriteProcedure
@@ -264,7 +191,7 @@ export const shotsRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) =>
       writtenOrCurrent(
         input.id,
-        await setShotKept(input.id, input.isKept, ctx.actorSub),
+        await setShotKept(input.id, input.isKept, ctx.userId),
       ),
     ),
 });

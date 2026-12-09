@@ -18,24 +18,16 @@ import { getEnv } from "@/config/env";
 import { SITE_NAME } from "@/lib/constants/site";
 import { isUrlOnOrigin } from "@/lib/storage/urls";
 import { cn } from "@/lib/utils";
-import { ShotIdSchema } from "@/schemas/shot";
-import { getShotsCaller, isNotFoundError } from "@/server/trpc/server-caller";
+import { getActiveShots, sortActiveShots } from "@/server/shot/active-shots";
 
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
-  const id = ShotIdSchema.safeParse((await params).id);
-  if (!id.success) return {};
-  const caller = await getShotsCaller();
-  let shot;
-  try {
-    shot = await caller.byId({ id: id.data });
-  } catch (error) {
-    if (isNotFoundError(error)) return {};
-    throw error;
-  }
+  const { id } = await params;
+  const shot = (await getActiveShots()).find((item) => item.id === id);
+  if (!shot) return {};
   const url = `/shots/${shot.id}`;
   const description = [shot.place, formatShotDate(shot.takenAt)]
     .filter(Boolean)
@@ -61,26 +53,20 @@ export default async function ShotPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<SearchParams>;
 }) {
-  const id = ShotIdSchema.safeParse((await params).id);
-  if (!id.success) notFound();
+  const { id } = await params;
   const view = await loadGallerySearchParams(searchParams);
+  const shots = sortActiveShots(await getActiveShots(), {
+    key: view.sort,
+    direction: view.direction,
+  });
+  const index = shots.findIndex((item) => item.id === id);
+  const shot = shots[index];
+  if (!shot) notFound();
 
-  const caller = await getShotsCaller();
-  let shot;
-  let neighbors;
-  try {
-    [shot, neighbors] = await Promise.all([
-      caller.byId({ id: id.data }),
-      caller.neighbors({ id: id.data, ...view }),
-    ]);
-  } catch (error) {
-    if (isNotFoundError(error)) notFound();
-    throw error;
-  }
-
-  const previousHref =
-    neighbors.previous && shotHref(neighbors.previous.id, view);
-  const nextHref = neighbors.next && shotHref(neighbors.next.id, view);
+  const previous = shots[index - 1];
+  const next = shots[index + 1];
+  const previousHref = previous ? shotHref(previous.id, view) : null;
+  const nextHref = next ? shotHref(next.id, view) : null;
 
   return (
     <ShotLayout

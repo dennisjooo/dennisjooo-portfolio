@@ -12,27 +12,14 @@ export const ShotPublicDtoSchema = z.object({
   notes: z.string().optional(),
   imageUrl: z.string(),
   thumbUrl: z.string(),
-});
-
-export const ShotPublicDetailDtoSchema = ShotPublicDtoSchema.extend({
   createDate: z.iso.datetime(),
 });
 
-export const ShotNeighborsDtoSchema = z.object({
-  previous: ShotPublicDtoSchema.nullable(),
-  next: ShotPublicDtoSchema.nullable(),
-});
-
-export const ShotAdminDtoSchema = ShotPublicDetailDtoSchema.extend({
+export const ShotAdminDtoSchema = ShotPublicDtoSchema.extend({
   isKept: z.boolean(),
   recordStatus: z.enum(RECORD_STATUSES),
   changeNo: z.number().int(),
   changeDate: z.iso.datetime(),
-});
-
-export const ShotPublicPageSchema = z.object({
-  items: z.array(ShotPublicDtoSchema),
-  nextCursor: z.string().nullable(),
 });
 
 export const ShotAdminPageSchema = z.object({
@@ -46,6 +33,9 @@ export const ShotAdminPageSchema = z.object({
 });
 
 export type ShotPublicDto = z.infer<typeof ShotPublicDtoSchema>;
-export type ShotPublicDetailDto = z.infer<typeof ShotPublicDetailDtoSchema>;
 export type ShotAdminDto = z.infer<typeof ShotAdminDtoSchema>;
-export type ShotPublicPage = z.infer<typeof ShotPublicPageSchema>;
+
+export type ShotIndexEntry = Pick<
+  ShotPublicDto,
+  "id" | "title" | "place" | "takenAt"
+> & { notes: string };

@@ -1,5 +1,6 @@
 "use client";
 
+import type { Frame } from "@/components/shots/image-frame";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { PhotoView } from "react-photo-view";
@@ -16,7 +17,7 @@ export function ShotPhoto({
   src: string;
   sizes: string;
   unoptimized: boolean;
-  onReady?: (frame?: { width: number; height: number }) => void;
+  onReady?: (frame?: Frame) => void;
 }) {
   const [ready, setReady] = useState(false);
   const notified = useRef(false);

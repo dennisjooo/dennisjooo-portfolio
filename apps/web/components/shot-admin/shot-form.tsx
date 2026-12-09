@@ -12,10 +12,7 @@ import { formStyles } from "@/components/admin/shared/formStyles";
 import { sha256Hex } from "@/components/shot-admin/sha256-hex";
 import { ShotPhotoField } from "@/components/shot-admin/shot-photo-field";
 import { useRefreshAdmin } from "@/components/admin/hooks/useRefreshAdmin";
-import {
-  emptyPhotoMetadataUpdates,
-  readShotPhotoMetadata,
-} from "@/components/shot-admin/read-shot-photo-metadata";
+import { readShotPhotoMetadata } from "@/components/shot-admin/read-shot-photo-metadata";
 import { uploadShotPhoto } from "@/components/shot-admin/upload-shot-photo";
 import { DatePicker } from "@/components/shot-admin/date-picker";
 import { TimePicker } from "@/components/shot-admin/time-picker";
@@ -119,18 +116,15 @@ export function ShotForm({
     try {
       const meta = await readShotPhotoMetadata(await file.arrayBuffer());
       if (gen !== photoMetaGenRef.current) return;
-      const updates = emptyPhotoMetadataUpdates(
-        {
-          takenAt: fieldString(form.getValues("takenAt")),
-          place: fieldString(form.getValues("place")),
-        },
-        { takenAt: meta.takenAt, place: meta.place },
-      );
-      if (updates.takenAt) form.setValue("takenAt", updates.takenAt);
-      if (updates.place) form.setValue("place", updates.place);
-      if (updates.place || !meta.gps || fieldString(form.getValues("place"))) {
+      if (meta.takenAt && !fieldString(form.getValues("takenAt")).trim()) {
+        form.setValue("takenAt", meta.takenAt);
+      }
+      if (fieldString(form.getValues("place")).trim()) return;
+      if (meta.place) {
+        form.setValue("place", meta.place);
         return;
       }
+      if (!meta.gps) return;
       const { place } = await queryClient.fetchQuery(
         trpc.uploads.placeFromGps.queryOptions(meta.gps),
       );

@@ -1,7 +1,7 @@
 // The w and h query params on a stored thumbnail URL (or a pasted stock URL) are
 // the only box we can reserve before the file arrives. Missing or unusable
 // values stay null so the image keeps its natural layout instead of a made-up square.
-type Frame = { width: number; height: number };
+export type Frame = { width: number; height: number };
 
 // Assumed until the real size is known, so the skeleton and photo box agree.
 export const FALLBACK_FRAME: Frame = { width: 3, height: 2 };
