@@ -7,7 +7,7 @@ import { BackLink } from "@/components/shared/BackLink";
 import { useLayoutEffect, useRef, useState } from "react";
 import { ImageFrame } from "./ImageFrame";
 import { cn } from "@/lib/utils";
-import { getBlogTypeLabel } from "@/lib/utils/projectFormatting";
+import { BLOG_TYPE_LABELS } from "@/lib/constants/blogStatus";
 
 interface ArticleHeroProps {
   title: string;
@@ -43,7 +43,7 @@ export const ArticleHero = ({
         {...metaMotion}
         className="mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted-foreground"
       >
-        <span>{getBlogTypeLabel(type)}</span>
+        <span>{BLOG_TYPE_LABELS[type]}</span>
         <span aria-hidden="true">·</span>
         <time dateTime={date}>{date}</time>
         <span aria-hidden="true">·</span>

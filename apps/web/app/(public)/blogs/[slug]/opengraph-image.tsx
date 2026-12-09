@@ -1,3 +1,4 @@
+import { BLOG_TYPE_LABELS } from "@/lib/constants/blogStatus";
 import { ImageResponse } from "next/og";
 import { getPublishedBlogBySlug } from "@/lib/data/blogs";
 import { getSiteHostname, SITE_NAME } from "@/lib/constants/site";
@@ -83,7 +84,7 @@ export default async function OgImage({
             width: "100%",
           }}
         >
-          <OgMonoLabel>{blog.type}</OgMonoLabel>
+          <OgMonoLabel>{BLOG_TYPE_LABELS[blog.type]}</OgMonoLabel>
           <OgMonoLabel>{formattedDate}</OgMonoLabel>
         </div>
 

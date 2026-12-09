@@ -10,7 +10,7 @@ import {
   viewportSettings,
 } from "@/components/motion";
 import { cn } from "@/lib/utils";
-import { getBlogTypeLabel } from "@/lib/utils/projectFormatting";
+import { BLOG_TYPE_LABELS } from "@/lib/constants/blogStatus";
 import type { PostCard } from "./postCard";
 
 interface TileImageProps {
@@ -71,7 +71,7 @@ export function TileImage({
 export function TileMeta({ post }: { post: PostCard }) {
   return (
     <p className="font-mono text-xs text-muted-foreground">
-      {getBlogTypeLabel(post.type)} · {post.date} · {post.readTime}
+      {BLOG_TYPE_LABELS[post.type]} · {post.date} · {post.readTime}
     </p>
   );
 }
