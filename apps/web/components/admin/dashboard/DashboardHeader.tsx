@@ -1,5 +1,6 @@
 import { StatusData } from "./types";
 import { overallStatusStyles } from "./statusStyles";
+import { ContactLoader } from "@/components/loader/ContactLoader";
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -57,9 +58,11 @@ export function DashboardHeader({
           <span
             className={`inline-flex items-center gap-1.5 font-mono text-xs ${status.textClass}`}
           >
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${status.dotClass} ${isPending ? "animate-pulse" : ""}`}
-            />
+            {isPending ? (
+              <ContactLoader size="xs" />
+            ) : (
+              <span className={`h-1.5 w-1.5 rounded-full ${status.dotClass}`} />
+            )}
             {status.label}
           </span>
           <span className="text-border">|</span>

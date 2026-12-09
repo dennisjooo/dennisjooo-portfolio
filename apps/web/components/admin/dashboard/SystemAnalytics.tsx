@@ -1,5 +1,6 @@
 import { StatusIndicator } from "./StatusIndicator";
 import { StatusData } from "./types";
+import { ContactLoader } from "@/components/loader/ContactLoader";
 
 interface SystemAnalyticsProps {
   statusData: StatusData | null;
@@ -30,7 +31,8 @@ export function SystemAnalytics({
             </span>
           )}
           {isLoading && (
-            <span className="animate-pulse font-mono text-[11px] text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
+              <ContactLoader size="xs" />
               polling...
             </span>
           )}

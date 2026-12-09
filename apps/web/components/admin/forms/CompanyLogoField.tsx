@@ -1,7 +1,8 @@
 "use client";
 
 import { CompanyLogo } from "@/components/shared/CompanyLogo";
-import { ArrowPathIcon, PhotoIcon } from "@heroicons/react/24/outline";
+import { PhotoIcon } from "@heroicons/react/24/outline";
+import { ContactLoader } from "@/components/loader/ContactLoader";
 import { formStyles } from "@/components/admin/shared/formStyles";
 import { FormField } from "@/components/admin/shared/FormField";
 
@@ -33,8 +34,8 @@ export function CompanyLogoField({
               <PhotoIcon className="h-8 w-8 text-muted-foreground" />
             )}
             {uploading && (
-              <div className="absolute inset-0 flex items-center justify-center bg-black/50 backdrop-blur-xs">
-                <ArrowPathIcon className="h-6 w-6 animate-spin text-white" />
+              <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-white backdrop-blur-xs">
+                <ContactLoader size="sm" label="Uploading logo" />
               </div>
             )}
           </div>

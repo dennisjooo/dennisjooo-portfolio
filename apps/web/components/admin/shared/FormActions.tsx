@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { formStyles } from "./formStyles";
 import { useUnsavedChanges } from "@/components/admin/hooks/unsavedChanges";
+import { BusyLabel } from "@/components/loader/BusyLabel";
 
 interface FormActionsProps {
   loading: boolean;
@@ -32,7 +33,9 @@ export function FormActions({
         disabled={loading}
         className={formStyles.submitButton}
       >
-        {loading ? "Saving..." : submitLabel}
+        <BusyLabel busy={loading}>
+          {loading ? "Saving..." : submitLabel}
+        </BusyLabel>
       </button>
     </div>
   );

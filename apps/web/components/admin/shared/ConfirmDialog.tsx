@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { BusyLabel } from "@/components/loader/BusyLabel";
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -69,7 +70,9 @@ export function ConfirmDialog({
                 : "rounded-lg bg-primary px-5 py-2 font-sans text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
             }
           >
-            {loading ? loadingLabel : confirmLabel}
+            <BusyLabel busy={loading}>
+              {loading ? loadingLabel : confirmLabel}
+            </BusyLabel>
           </button>
         </DialogFooter>
       </DialogContent>

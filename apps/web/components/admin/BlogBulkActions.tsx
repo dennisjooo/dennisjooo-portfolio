@@ -10,6 +10,7 @@ import { fromDateTimeLocal } from "@/lib/utils/dateTimeLocal";
 import { useTRPCClient } from "@/lib/trpc/client";
 import { formStyles } from "@/components/admin/shared/formStyles";
 import { Select } from "@/components/admin/shared/Select";
+import { BusyLabel } from "@/components/loader/BusyLabel";
 
 interface BlogBulkActionsProps {
   selectedIds: Set<string>;
@@ -101,7 +102,9 @@ export function BlogBulkActions({
           disabled={updateMutation.isPending}
           className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-foreground/5 disabled:opacity-50"
         >
-          {updateMutation.isPending ? "Updating..." : "Update Status"}
+          <BusyLabel busy={updateMutation.isPending}>
+            {updateMutation.isPending ? "Updating..." : "Update Status"}
+          </BusyLabel>
         </button>
       </div>
       <button
