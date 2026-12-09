@@ -7,7 +7,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { fontClassNames } from "./fonts";
 import { PAPER, PAPER_DARK } from "@/lib/constants/palette";
-import { SITE_MARK } from "@/lib/constants/site";
+import { SsrCover } from "@/components/loader/SsrCover";
 import { rootMetadata } from "./rootMetadata";
 import {
   SSR_CRITICAL_CSS,
@@ -52,11 +52,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
         <link rel="dns-prefetch" href="https://cdn.simpleicons.org" />
       </head>
       <body className="bg-background text-foreground" suppressHydrationWarning>
-        <div id="__ssr_cover" aria-hidden="true" suppressHydrationWarning>
-          <div id="__ssr_loader">
-            <div className="ssr-mark">{SITE_MARK}</div>
-          </div>
-        </div>
+        <SsrCover />
         <script
           dangerouslySetInnerHTML={{
             __html: SSR_SCROLL_LOCK_SCRIPT,

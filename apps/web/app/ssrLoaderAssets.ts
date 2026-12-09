@@ -1,10 +1,12 @@
-import { FIRST_VISIT_KEY, SCROLL_READY_ATTR } from "@/lib/constants/loader";
 import {
-  INK as INK_LIGHT,
-  INK_DARK,
-  PAPER as PAPER_LIGHT,
-  PAPER_DARK,
-} from "@/lib/constants/palette";
+  FIRST_VISIT_KEY,
+  LOADER_PARAM,
+  LOADER_PREVIEW_ATTR,
+  SCROLL_READY_ATTR,
+  SSR_LOADER_VARIANTS,
+} from "@/lib/constants/loader";
+import { PAPER as PAPER_LIGHT, PAPER_DARK } from "@/lib/constants/palette";
+import { SSR_LOADER_CSS } from "./ssrLoaderCss";
 
 export const SSR_CRITICAL_CSS = [
   `html,body{background-color:${PAPER_LIGHT}}`,
@@ -18,15 +20,9 @@ export const SSR_CRITICAL_CSS = [
   `html.light #__ssr_cover{background:${PAPER_LIGHT}!important}`,
   "#__ssr_cover.hidden,html[data-ssr-visited] #__ssr_cover{opacity:0;pointer-events:none;visibility:hidden}",
   "#__ssr_loader{display:flex;align-items:center;justify-content:center}",
-  `#__ssr_loader .ssr-mark{color:${INK_LIGHT};font-family:var(--font-geist-serif),Georgia,'Times New Roman',serif;font-weight:400;font-size:3rem;letter-spacing:-.05em;line-height:1;animation:ssr-pulse 1.4s var(--ease-in-out,ease) infinite}`,
-  "@media(min-width:768px){#__ssr_loader .ssr-mark{font-size:4rem}}",
-  `@media(prefers-color-scheme:dark){#__ssr_loader .ssr-mark{color:${INK_DARK}}}`,
-  `html.dark #__ssr_loader .ssr-mark{color:${INK_DARK}!important}`,
-  `html.light #__ssr_loader .ssr-mark{color:${INK_LIGHT}!important}`,
-  "@keyframes ssr-pulse{0%,100%{transform:scale(.92);opacity:.5}50%{transform:scale(1);opacity:1}}",
-  "@media(prefers-reduced-motion:reduce){#__ssr_loader .ssr-mark{animation:none}}",
+  SSR_LOADER_CSS,
 ].join("");
 
-export const SSR_THEME_SCRIPT = `(function(){try{var t=localStorage.getItem('theme'),d=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme:dark)').matches),c=d?'${PAPER_DARK}':'${PAPER_LIGHT}',h=document.documentElement;h.style.backgroundColor=c;h.style.colorScheme=d?'dark':'light';if(d)h.classList.add('dark');else h.classList.add('light');if(sessionStorage.getItem('${FIRST_VISIT_KEY}')==='true')h.setAttribute('data-ssr-visited','true')}catch(e){}})()`;
+export const SSR_THEME_SCRIPT = `(function(){try{var t=localStorage.getItem('theme'),d=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme:dark)').matches),c=d?'${PAPER_DARK}':'${PAPER_LIGHT}',h=document.documentElement;h.style.backgroundColor=c;h.style.colorScheme=d?'dark':'light';if(d)h.classList.add('dark');else h.classList.add('light');var v=${JSON.stringify(SSR_LOADER_VARIANTS)},q=new URLSearchParams(location.search).get('${LOADER_PARAM}'),p=v.indexOf(q)>-1;h.setAttribute('data-loader',p?q:v[Math.floor(Math.random()*v.length)]);if(p)h.setAttribute('${LOADER_PREVIEW_ATTR}','');if(!p&&sessionStorage.getItem('${FIRST_VISIT_KEY}')==='true')h.setAttribute('data-ssr-visited','true')}catch(e){}})()`;
 
 export const SSR_SCROLL_LOCK_SCRIPT = `(function(){try{if('scrollRestoration' in history)history.scrollRestoration='manual';function locked(){return !document.documentElement.hasAttribute('${SCROLL_READY_ATTR}')}function block(e){if(locked())e.preventDefault()}document.addEventListener('wheel',block,{passive:false,capture:true});document.addEventListener('touchmove',block,{passive:false,capture:true});document.addEventListener('keydown',function(e){if(!locked())return;var k=e.key;if(k==='ArrowUp'||k==='ArrowDown'||k==='PageUp'||k==='PageDown'||k==='Home'||k==='End'||k===' ')e.preventDefault()},true)}catch(e){}})()`;
