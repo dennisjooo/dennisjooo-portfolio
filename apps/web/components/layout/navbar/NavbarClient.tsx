@@ -36,7 +36,7 @@ export default function NavbarClient() {
     <nav
       aria-label="Site"
       inert={!isNavbarVisible}
-      className={`fixed inset-x-0 top-0 z-50 mx-auto w-full max-w-2xl px-2.5 pt-[max(0.75rem,env(safe-area-inset-top))] transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none sm:px-3 ${visibilityClass}`}
+      className={`fixed inset-x-0 top-0 z-50 mx-auto w-full max-w-md px-2.5 pt-[max(0.75rem,env(safe-area-inset-top))] transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none sm:px-3 ${visibilityClass}`}
     >
       <div className="relative flex flex-col border bg-card/85 backdrop-blur-md">
         <div className="flex h-11 items-center gap-2 pr-1.5 pl-2">

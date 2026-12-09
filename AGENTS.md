@@ -81,7 +81,7 @@ The site uses a vertical stacking context to create depth.
 
 ### Navbar
 
-- **Shared floating header:** `NavbarClient` serves portfolio and shots (rendered by `SiteChrome`, which `PublicShell` and `ShotsShell` wrap). Centered, `max-w-2xl`, `h-11`, bordered, `bg-card/85` with backdrop blur; DJ mark (links home), command trigger, theme toggle. No section-link row (palette + mobile menu cover that).
+- **Shared floating header:** `NavbarClient` serves portfolio and shots (rendered by `SiteChrome`, which `PublicShell` and `ShotsShell` wrap). Centered, `max-w-md`, `h-11`, bordered, `bg-card/85` with backdrop blur; DJ mark (links home), command trigger, theme toggle. No section-link row (palette + mobile menu cover that).
 - **States:** Past the hero it hides on scroll down (`inert`) and returns on scroll up (`/`, `/blogs*`, `/shots*`).
 
 ### Identity Motif
