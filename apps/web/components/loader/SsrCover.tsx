@@ -7,8 +7,12 @@ const STATUS_LINES = [
   "picking a film stock...",
 ];
 
-const GRID_CELLS = Array.from({ length: 9 }, (_, i) => i);
+const DJ_ROWS = ["XX....X", "X.X...X", "X.X...X", "X.X.X.X", "XX..XX."];
+const GRID_CELLS = DJ_ROWS.flatMap((row) =>
+  Array.from(row, (ch) => ch === "X"),
+);
 const CONTACT_FRAMES = Array.from({ length: 6 }, (_, i) => i);
+const LAST_FRAME = CONTACT_FRAMES.length - 1;
 
 function step(i: number): CSSProperties {
   return { "--i": i } as CSSProperties;
@@ -21,8 +25,8 @@ export function SsrCover() {
       <div id="__ssr_loader">
         <div className="ssr-v ssr-v-grid">
           <div className="ssr-grid">
-            {GRID_CELLS.map((i) => (
-              <i key={i} style={step(i)} />
+            {GRID_CELLS.map((on, i) => (
+              <i key={i} className={on ? "on" : undefined} style={step(i)} />
             ))}
             <span className="ssr-c ssr-c-tl" />
             <span className="ssr-c ssr-c-tr" />
@@ -32,9 +36,15 @@ export function SsrCover() {
         </div>
         <div className="ssr-v ssr-v-contact">
           <div className="ssr-contact">
-            {CONTACT_FRAMES.map((i) => (
-              <i key={i} style={step(i)} />
-            ))}
+            {CONTACT_FRAMES.map((i) =>
+              i === LAST_FRAME ? (
+                <i key={i} className="last" style={step(i)}>
+                  <b>{SITE_MARK}</b>
+                </i>
+              ) : (
+                <i key={i} style={step(i)} />
+              ),
+            )}
           </div>
         </div>
         <div className="ssr-v ssr-v-mark">
@@ -50,7 +60,7 @@ export function SsrCover() {
         <div className="ssr-v ssr-v-bounce">
           <div className="ssr-bounce">
             <div className="ssr-bx">
-              <div className="ssr-by" />
+              <div className="ssr-by">{SITE_MARK}</div>
             </div>
           </div>
         </div>
