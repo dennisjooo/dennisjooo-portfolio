@@ -11,7 +11,7 @@ import {
   setShotKept,
   softDeleteShot,
 } from "@/data-access/shot/postgres-shot-repository";
-import { createTRPCRouter, protectedProcedure } from "@/lib/trpc/init";
+import { createTRPCRouter, shotProcedure } from "@/lib/trpc/init";
 import { revalidateContent } from "@/lib/trpc/revalidate";
 import { appError } from "@/lib/trpc/shotErrors";
 import {
@@ -57,14 +57,14 @@ async function writtenOrCurrent(id: string, written: Shot | null) {
   return toShotAdminDto(written ?? found(await findShotById(id)));
 }
 
-const shotWriteProcedure = protectedProcedure.use(async ({ next }) => {
+const shotWriteProcedure = shotProcedure.use(async ({ next }) => {
   const result = await next();
   if (result.ok) revalidateContent();
   return result;
 });
 
 export const shotsRouter = createTRPCRouter({
-  adminList: protectedProcedure
+  adminList: shotProcedure
     .input(AdminShotTableInputSchema)
     .output(ShotAdminPageSchema)
     .query(async ({ input: { page, ...query } }) => {
@@ -84,21 +84,21 @@ export const shotsRouter = createTRPCRouter({
       };
     }),
 
-  adminCounts: protectedProcedure
+  adminCounts: shotProcedure
     .output(z.strictObject({ live: z.number(), hidden: z.number() }))
     .query(async () => {
       const counts = await countShotsByStatus();
       return { live: counts.Active, hidden: counts.Deactive };
     }),
 
-  adminById: protectedProcedure
+  adminById: shotProcedure
     .input(ShotByIdInputSchema)
     .output(ShotAdminDtoSchema)
     .query(async ({ input }) =>
       toShotAdminDto(found(await findShotById(input.id))),
     ),
 
-  imageHashInUse: protectedProcedure
+  imageHashInUse: shotProcedure
     .input(
       z.strictObject({
         sha256: ImageSha256Schema,

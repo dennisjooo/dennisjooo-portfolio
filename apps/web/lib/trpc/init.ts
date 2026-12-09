@@ -3,10 +3,12 @@ import superjson from "superjson";
 import { toErrorEnvelope } from "./shotErrors";
 import type { TRPCContext } from "./context";
 
+const shotErrors = new WeakSet<TRPCError>();
+
 const t = initTRPC.context<TRPCContext>().create({
   transformer: superjson,
-  errorFormatter({ shape, error, path }) {
-    if (!/^(shots|uploads)\./.test(path ?? "")) return shape;
+  errorFormatter({ shape, error }) {
+    if (!shotErrors.has(error)) return shape;
     // Shot forms read field errors from this envelope; stack and path are dropped.
     const envelope = toErrorEnvelope(error);
     return {
@@ -24,7 +26,7 @@ const t = initTRPC.context<TRPCContext>().create({
 export const createTRPCRouter = t.router;
 export const publicProcedure = t.procedure;
 
-export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
+const requireUser = t.middleware(({ ctx, next }) => {
   if (!ctx.userId) {
     throw new TRPCError({ code: "UNAUTHORIZED", message: "Unauthorized" });
   }
@@ -35,3 +37,14 @@ export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
     },
   });
 });
+
+export const protectedProcedure = t.procedure.use(requireUser);
+
+/** `protectedProcedure` whose failures reach the client as the shot error envelope. */
+export const shotProcedure = t.procedure
+  .use(async ({ next }) => {
+    const result = await next();
+    if (!result.ok) shotErrors.add(result.error);
+    return result;
+  })
+  .use(requireUser);
