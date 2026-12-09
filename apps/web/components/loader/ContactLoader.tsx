@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
-import "./contact-loader.css";
 
 type ContactLoaderSize = "xs" | "sm" | "md" | "lg";
 
