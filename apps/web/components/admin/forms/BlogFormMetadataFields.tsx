@@ -53,6 +53,15 @@ export function BlogFormMetadataFields({
         />
       </FormField>
 
+      <FormField label="Old slugs that redirect here (one per line)">
+        <textarea
+          rows={2}
+          value={formData.oldSlugs.join("\n")}
+          onChange={(e) => setField("oldSlugs", e.target.value.split("\n"))}
+          className={`${formStyles.input} font-mono text-sm`}
+        />
+      </FormField>
+
       <div className="grid grid-cols-2 gap-4">
         <FormField label="Type">
           <Select

@@ -60,6 +60,7 @@ export const blogsRouter = createTRPCRouter({
           imageUrl: input.imageUrl ?? null,
           links: input.links ?? null,
           slug: prepareSlug(input.title, input.slug),
+          oldSlugs: input.oldSlugs,
           status,
           publishAt: preparePublishAt(status, input.publishAt),
         })
@@ -90,6 +91,12 @@ export const blogsRouter = createTRPCRouter({
         ),
         updatedAt: new Date(),
       };
+
+      const slug = changes.slug ?? existing.slug;
+      const oldSlugs = new Set(changes.oldSlugs ?? existing.oldSlugs);
+      if (existing.slug && slug !== existing.slug) oldSlugs.add(existing.slug);
+      if (slug) oldSlugs.delete(slug);
+      changes.oldSlugs = [...oldSlugs];
 
       if (changes.slug && changes.slug !== existing.slug) {
         try {

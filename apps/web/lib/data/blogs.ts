@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, type SQL } from "drizzle-orm";
+import { and, arrayContains, eq, type SQL } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import { db, blogs, type Blog } from "@/lib/db";
 import { CACHE_CONFIG, CONTENT_CACHE_TAG } from "@/lib/constants/cache";
@@ -32,9 +32,14 @@ export async function findBlogBySlug(
   const fallback = allSlugs.find(
     (row) => resolveBlogSlug(row.title, row.slug) === slug,
   );
-  if (!fallback) return null;
-
-  const [row] = await db.select().from(blogs).where(eq(blogs.id, fallback.id));
+  const [row] = await db
+    .select()
+    .from(blogs)
+    .where(
+      fallback
+        ? eq(blogs.id, fallback.id)
+        : and(arrayContains(blogs.oldSlugs, [slug]), filter),
+    );
   return row ?? null;
 }
 

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { BLOG_STATUSES, BLOG_TYPES } from "@/lib/types/blog";
+import { createUrlSlug } from "@/lib/utils/urlHelpers";
 import { cursorListInput } from "./cursor";
 
 export const blogTypeSchema = z.enum(BLOG_TYPES);
@@ -31,6 +32,10 @@ export const blogCreateInput = z.object({
   imageUrl: z.string().nullable().optional(),
   links: z.array(blogLinkSchema).nullable().optional(),
   slug: z.string().optional(),
+  oldSlugs: z
+    .array(z.string())
+    .transform((slugs) => slugs.map(createUrlSlug).filter(Boolean))
+    .optional(),
   status: blogStatusSchema.optional(),
   publishAt: publishAtSchema.optional(),
 });

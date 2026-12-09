@@ -28,6 +28,7 @@ export type BlogFormData = Pick<
   | "blogPost"
   | "links"
   | "slug"
+  | "oldSlugs"
   | "status"
   | "publishAt"
 >;
@@ -50,6 +51,7 @@ export function useBlogForm({ initialData, onSubmit }: UseBlogFormOptions) {
         blogPost: "",
         links: [],
         slug: "",
+        oldSlugs: [],
         status: "draft",
         publishAt: null,
       },

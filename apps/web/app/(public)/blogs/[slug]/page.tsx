@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import BackToTop from "@/components/shared/scroll/BackToTop";
 import ArticlePageClient from "@/components/blogs/article/ArticlePageClient";
 import ArticleContent from "@/components/blogs/article/ArticleContent";
@@ -9,6 +9,7 @@ import { auth } from "@clerk/nextjs/server";
 import { PreviewBanner } from "@/components/blogs/article/PreviewBanner";
 import { BLOG_TYPE_LABELS } from "@/lib/constants/blogStatus";
 import { SITE_URL, SITE_NAME } from "@/lib/constants/site";
+import { resolveBlogSlug } from "@/lib/utils/urlHelpers";
 
 type ProjectPageProps = {
   params: Promise<{ slug: string }>;
@@ -69,6 +70,11 @@ export default async function Page(props: ProjectPageProps) {
 
   if (!project) {
     notFound();
+  }
+
+  const currentSlug = resolveBlogSlug(project.title, project.slug);
+  if (currentSlug !== slug) {
+    permanentRedirect(`/blogs/${currentSlug}`);
   }
 
   const headings = extractHeadings(project.blogPost);

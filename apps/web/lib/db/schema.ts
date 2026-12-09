@@ -26,6 +26,8 @@ export const blogs = pgTable("blogs", {
   type: blogTypeEnum("type").notNull(),
   links: json("links").$type<Array<{ text: string; url: string }>>(),
   slug: text("slug").unique(),
+  /** Former slugs; their URLs redirect to the current one. */
+  oldSlugs: text("old_slugs").array().default([]).notNull(),
   status: blogStatusEnum("status").default("draft").notNull(),
   publishAt: timestamp("publish_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
