@@ -38,7 +38,7 @@ export function ShotPhoto({
       <button
         type="button"
         aria-label={SHOT_COPY.viewPhoto}
-        className="absolute inset-0 block cursor-zoom-in max-lg:bottom-28 touch-pan-y overflow-hidden rounded-none border-0 bg-transparent p-0 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        className="absolute inset-0 block cursor-zoom-in touch-pan-y overflow-hidden rounded-none border-0 bg-transparent p-0 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none max-lg:bottom-28"
       >
         {ready ? null : (
           <div className="absolute inset-0 animate-pulse bg-muted motion-reduce:animate-none" />
