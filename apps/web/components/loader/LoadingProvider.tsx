@@ -9,7 +9,12 @@ import {
   type ReactNode,
 } from "react";
 import { usePathname } from "next/navigation";
-import { FIRST_VISIT_KEY, SCROLL_READY_ATTR } from "@/lib/constants/loader";
+import {
+  FIRST_VISIT_KEY,
+  COVER_PREVIEW_ATTR,
+  SCROLL_READY_ATTR,
+  VISITED_ATTR,
+} from "@/lib/constants/loader";
 import { pauseScroll } from "@/lib/motion/lenis";
 import { prefersReducedMotion } from "@/lib/utils/media";
 import {
@@ -48,8 +53,15 @@ export function LoadingProvider({ children }: { children: ReactNode }) {
 
     setRevealed(true);
     document.documentElement.setAttribute(SCROLL_READY_ATTR, "true");
-    document.documentElement.setAttribute("data-ssr-visited", "true");
-    document.getElementById("__ssr_cover")?.classList.add("hidden");
+    const cover = document.getElementById("__ssr_cover");
+    if (document.documentElement.hasAttribute(COVER_PREVIEW_ATTR)) {
+      cover?.addEventListener("click", () => cover.classList.add("hidden"), {
+        once: true,
+      });
+    } else {
+      document.documentElement.setAttribute(VISITED_ATTR, "true");
+      cover?.classList.add("hidden");
+    }
     window.dispatchEvent(new Event(SCROLL_EVENTS.contentRevealed));
   }, []);
 
