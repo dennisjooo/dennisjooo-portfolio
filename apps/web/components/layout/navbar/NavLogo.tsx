@@ -39,10 +39,8 @@ export const NavLogo = ({ onNavigate }: NavLogoProps) => {
       return;
     }
 
+    if (clickCountRef.current === 1) onNavigate("home");
     clickTimerRef.current = setTimeout(() => {
-      if (clickCountRef.current === 1) {
-        onNavigate("home");
-      }
       clickCountRef.current = 0;
     }, TRIPLE_CLICK_WINDOW_MS);
   };

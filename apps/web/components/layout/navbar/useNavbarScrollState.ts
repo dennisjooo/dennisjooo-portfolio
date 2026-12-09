@@ -43,7 +43,7 @@ export function useNavbarScrollState({
         isNavbarVisible = true;
       } else {
         const delta = scrollY - prevScrollY;
-        if (delta > SCROLL_DIRECTION_THRESHOLD) {
+        if (delta > SCROLL_DIRECTION_THRESHOLD && !isProgrammaticScroll()) {
           isNavbarVisible = false;
         } else if (
           delta < -SCROLL_DIRECTION_THRESHOLD &&

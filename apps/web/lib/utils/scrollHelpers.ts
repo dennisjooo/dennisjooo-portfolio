@@ -64,8 +64,10 @@ export function resolveSectionScrollTarget(): string {
 function jumpTo(top: number): void {
   beginProgrammaticScroll();
   const lenis = getLenis();
-  if (lenis) lenis.scrollTo(top, { immediate: true });
-  else window.scrollTo({ top, behavior: "instant" });
+  if (lenis) {
+    lenis.resize();
+    lenis.scrollTo(top, { immediate: true });
+  } else window.scrollTo({ top, behavior: "instant" });
 }
 
 export function scrollToCentered(element: HTMLElement): void {
@@ -111,7 +113,7 @@ function getSectionScrollTop(el: HTMLElement): number {
  * GSAP pin-spacers break scrollIntoView on pinned elements; scroll to the spacer instead.
  * Sections align to the viewport top so the sticky hero is fully covered by home-content.
  */
-function scrollToSection(sectionId: string): void {
+export function scrollToSection(sectionId: string): void {
   const el = document.getElementById(sectionId);
   if (el) jumpTo(getSectionScrollTop(el));
 }
@@ -119,18 +121,17 @@ function scrollToSection(sectionId: string): void {
 export function goToSection(
   sectionId: string,
   pathname: string,
-  router: { push: (href: string) => void },
+  router: { push: (href: string, options?: { scroll?: boolean }) => void },
 ): void {
+  const url = sectionId === "home" ? "/" : `/#${sectionId}`;
   if (pathname === "/") {
-    if (sectionId === "home") {
-      scrollToTop();
-    } else {
-      scrollToSection(sectionId);
-    }
+    if (sectionId === "home") scrollToTop();
+    else scrollToSection(sectionId);
+    window.history.replaceState(null, "", url);
     return;
   }
   setPendingSectionScroll(sectionId);
-  router.push(`/#${sectionId}`);
+  router.push(url, { scroll: false });
 }
 
 function waitForWindowEvent(

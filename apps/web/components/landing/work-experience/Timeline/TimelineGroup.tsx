@@ -29,8 +29,8 @@ export const TimelineGroup: React.FC<TimelineGroupProps> = ({ group }) => {
 
         <div className="col-span-7 border-l border-foreground/10 pt-8 pb-32 pl-16">
           <div className="flex flex-col space-y-20">
-            {group.roles.map((role, i) => (
-              <TimelineRole key={role.id} role={role} index={i} />
+            {group.roles.map((role) => (
+              <TimelineRole key={role.id} role={role} />
             ))}
           </div>
         </div>

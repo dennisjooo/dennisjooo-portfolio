@@ -1,48 +1,32 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { loadGsapWithScrollTrigger } from "@/lib/motion/gsapBootstrap";
 import {
   clearPendingSectionScroll,
   resolveSectionScrollTarget,
+  scrollToSection,
   scrollToSectionWhenReady,
   scrollToTop,
 } from "@/lib/utils/scrollHelpers";
 import { isBelowMd, prefersReducedMotion } from "@/lib/utils/media";
 import { whenIdle } from "@/lib/utils/whenIdle";
 
-function setHomeVisibility(isVisible: boolean) {
-  const visibility = isVisible ? "visible" : "hidden";
-  const hero = document.getElementById("home-hero");
-  const content = document.getElementById("home-content");
-
-  if (hero) hero.style.visibility = visibility;
-  if (content) content.style.visibility = visibility;
-}
-
 export function HomeEffects() {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const sectionId = resolveSectionScrollTarget();
     const isHashNav = sectionId !== "" && sectionId !== "home";
 
     if (!isHashNav) {
       if (sectionId === "home") scrollToTop();
       clearPendingSectionScroll();
-      setHomeVisibility(true);
       return;
     }
 
-    setHomeVisibility(false);
-
-    void (async () => {
-      await scrollToSectionWhenReady(sectionId);
-      setHomeVisibility(true);
-
-      setTimeout(() => {
-        clearPendingSectionScroll();
-        window.history.replaceState({}, "", window.location.pathname);
-      }, 150);
-    })();
+    scrollToSection(sectionId);
+    void scrollToSectionWhenReady(sectionId).then(() => {
+      setTimeout(clearPendingSectionScroll, 150);
+    });
   }, []);
 
   useEffect(() => {

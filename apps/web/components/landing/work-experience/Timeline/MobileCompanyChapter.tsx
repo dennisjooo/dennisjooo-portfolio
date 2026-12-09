@@ -27,13 +27,8 @@ export const MobileCompanyChapter: React.FC<MobileCompanyChapterProps> = ({
       </h3>
 
       <div className="mt-8 flex flex-col space-y-2">
-        {group.roles.map((role, roleIndex) => (
-          <TimelineRole
-            key={role.id}
-            role={role}
-            index={roleIndex}
-            variant="mobile"
-          />
+        {group.roles.map((role) => (
+          <TimelineRole key={role.id} role={role} variant="mobile" />
         ))}
       </div>
     </article>

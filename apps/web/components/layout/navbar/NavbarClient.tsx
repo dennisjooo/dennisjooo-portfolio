@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { NavLogo } from "./NavLogo";
 import { BurgerButton } from "./BurgerButton";
@@ -22,6 +22,10 @@ export default function NavbarClient() {
     isMenuOpen,
     prefersReducedMotion: prefersReducedMotion ?? false,
   });
+
+  useEffect(() => {
+    if (pathname !== "/") router.prefetch("/");
+  }, [pathname, router]);
 
   const handleNavigation = (sectionId: string) => {
     goToSection(sectionId, pathname, router);

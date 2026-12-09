@@ -4,6 +4,8 @@ import About from "@/components/landing/about/About";
 import WorkExperience from "@/components/landing/work-experience/WorkExperience";
 import FeaturedProjects from "@/components/landing/featured-projects/FeaturedProjects";
 import dynamic from "next/dynamic";
+import Skills from "@/components/landing/skills/Skills";
+import Contacts from "@/components/landing/contacts/Contacts";
 import { resolveAboutContent } from "@/lib/content/aboutContent";
 import { HomeEffects } from "@/components/landing/home/HomeEffects";
 import {
@@ -22,18 +24,6 @@ export const metadata: Metadata = {
     canonical: "/",
   },
 };
-
-const SectionPlaceholder = () => <div className="min-h-[50vh] bg-background" />;
-
-const Skills = dynamic(() => import("@/components/landing/skills/Skills"), {
-  loading: SectionPlaceholder,
-});
-const Contacts = dynamic(
-  () => import("@/components/landing/contacts/Contacts"),
-  {
-    loading: SectionPlaceholder,
-  },
-);
 
 const BackToTop = dynamic(() => import("@/components/shared/scroll/BackToTop"));
 
