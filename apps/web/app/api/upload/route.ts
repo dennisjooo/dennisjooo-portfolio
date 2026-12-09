@@ -5,7 +5,7 @@ import sharp from "sharp";
 import { put } from "@/lib/storage/r2";
 
 function errorResponse(error: string, status: number) {
-  return NextResponse.json({ success: false, error }, { status });
+  return NextResponse.json({ error }, { status });
 }
 
 function detectKind(buffer: Buffer, filename: string, contentType: string) {

@@ -23,9 +23,6 @@ function getOverallStatus(
   if (statuses.some((s) => s?.status === "down")) {
     return { label: "Degraded", ...overallStatusStyles.unhealthy };
   }
-  if (statuses.some((s) => s?.status === "degraded")) {
-    return { label: "Partial", ...overallStatusStyles.partial };
-  }
   if (statuses.every((s) => s?.status === "operational")) {
     return { label: "All Systems Go", ...overallStatusStyles.healthy };
   }

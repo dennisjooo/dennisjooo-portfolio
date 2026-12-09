@@ -17,10 +17,9 @@ export function useBlogFormMarkdownImages(
   }, []);
 
   const insertImageToMarkdown = (file: File) => {
-    const id = Math.random().toString(36).substring(7);
     const previewUrl = URL.createObjectURL(file);
     previewUrls.current.push(previewUrl);
-    setPendingImages((prev) => [...prev, { id, file, previewUrl }]);
+    setPendingImages((prev) => [...prev, { file, previewUrl }]);
 
     const textarea = textareaRef.current;
     if (!textarea) return;

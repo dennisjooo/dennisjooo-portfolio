@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db, contacts } from "@/lib/db";
 import { queryAll } from "@/lib/db/paginate";
+import { contactsOrderBy } from "@/lib/db/siteQueries";
 import { reorderRows } from "@/lib/db/reorder";
 import { contactCreateInput, contactUpdateInput } from "@/lib/schemas/contact";
 import { cursorListInput } from "@/lib/schemas/cursor";
@@ -22,7 +23,7 @@ export const contactsRouter = createTRPCRouter({
     queryAll({
       table: contacts,
       columns: SORT_COLUMNS,
-      defaultSort: { key: "order", dir: "asc" },
+      defaultOrder: contactsOrderBy(),
       input,
     }),
   ),

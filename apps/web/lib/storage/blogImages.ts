@@ -10,7 +10,6 @@ function isUnderSlug(url: string, slug: string): boolean {
   );
 }
 
-/** Copies a post's images into its slug folder and points the post at the copies. */
 export async function copyBlogImagesToSlug(
   slug: string,
   imageUrl: string | null,

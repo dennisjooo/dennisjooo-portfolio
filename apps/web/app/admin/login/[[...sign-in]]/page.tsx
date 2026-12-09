@@ -1,5 +1,6 @@
 "use client";
 
+import { ADMIN_CONSOLE_LABEL } from "@/lib/constants/adminNav";
 import { ClerkLoaded, ClerkLoading, SignIn } from "@clerk/nextjs";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -75,7 +76,7 @@ export default function AdminLoginPage() {
       <div className="relative z-10 mx-auto w-full max-w-md px-4">
         <div className="mb-8 text-center">
           <h1 className="mb-2 font-serif text-3xl md:text-4xl">
-            Mission Control
+            {ADMIN_CONSOLE_LABEL}
           </h1>
           <p className="font-sans text-sm text-muted-foreground">
             Admin access required

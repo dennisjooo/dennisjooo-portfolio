@@ -19,15 +19,6 @@ async function getOrCreateSiteConfig() {
     return created;
   }
 
-  if (!config.aboutSections?.length) {
-    const [seeded] = await db
-      .update(siteConfig)
-      .set({ aboutSections: defaultAboutContent, updatedAt: new Date() })
-      .where(eq(siteConfig.id, config.id))
-      .returning();
-    return seeded;
-  }
-
   return config;
 }
 

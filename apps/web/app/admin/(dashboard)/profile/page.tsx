@@ -11,18 +11,16 @@ import { LoadingSpinner } from "@/components/admin/shared/LoadingSpinner";
 import { DEFAULT_PROFILE_IMAGE } from "@/lib/constants/site";
 
 export default function ProfileAdminPage() {
-  const { config, loading, updateConfig } = useSiteConfig();
+  const { config, loading, updateConfig, saving } = useSiteConfig();
   const { uploading, onFileChange } = useImageUpload({
     folder: PROFILE_FOLDER,
-    onUploaded: async (url) => {
-      try {
-        await updateConfig({ profileImageUrl: url });
-      } catch {
-        return;
-      }
-      siteToast.success("Profile updated!");
-    },
+    onUploaded: (url) =>
+      updateConfig(
+        { profileImageUrl: url },
+        { onSuccess: () => siteToast.success("Profile updated!") },
+      ),
   });
+  const busy = uploading || saving;
 
   const imageUrl = config?.profileImageUrl || DEFAULT_PROFILE_IMAGE;
 
@@ -49,7 +47,7 @@ export default function ProfileAdminPage() {
                   unoptimized={imageUrl.startsWith("http")}
                 />
               )}
-              {uploading && (
+              {busy && (
                 <div className="absolute inset-0 flex items-center justify-center bg-black/50 backdrop-blur-xs">
                   <ArrowPathIcon className="h-8 w-8 animate-spin text-white" />
                 </div>
@@ -66,7 +64,7 @@ export default function ProfileAdminPage() {
                 type="file"
                 accept="image/*"
                 onChange={onFileChange}
-                disabled={uploading}
+                disabled={busy}
                 className="hidden"
               />
             </label>

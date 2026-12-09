@@ -47,7 +47,7 @@ const securityHeaders = [
 ];
 
 /** @type {import('next').NextConfig} */
-const createConfig = (phase) => {
+const createConfig = () => {
   const sectionRedirects = [
     { source: "/about", destination: "/#about" },
     { source: "/work", destination: "/#work" },
@@ -158,4 +158,4 @@ const createConfig = (phase) => {
   };
 };
 
-export default (phase) => withBundleAnalyzer(createConfig(phase));
+export default withBundleAnalyzer(createConfig());

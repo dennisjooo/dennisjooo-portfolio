@@ -1,5 +1,7 @@
+export const BLOG_FOLDER = "blog";
+
 export function blogFolder(slug: string): string {
-  return `blog/${slug}`;
+  return `${BLOG_FOLDER}/${slug}`;
 }
 
 export const CERTIFICATIONS_FOLDER = "certifications";

@@ -1,6 +1,7 @@
 import { and, eq, ne } from "drizzle-orm";
 import { db, workExperiences } from "@/lib/db";
 import { queryAll } from "@/lib/db/paginate";
+import { workExperienceOrderBy } from "@/lib/db/siteQueries";
 import { reorderRows } from "@/lib/db/reorder";
 import { deleteInBackground } from "@/lib/storage/r2";
 import { isPublicObjectUrl } from "@/lib/storage/urls";
@@ -28,7 +29,7 @@ export const workExperienceRouter = createTRPCRouter({
     queryAll({
       table: workExperiences,
       columns: SORT_COLUMNS,
-      defaultSort: { key: "order", dir: "asc" },
+      defaultOrder: workExperienceOrderBy(),
       input,
     }),
   ),

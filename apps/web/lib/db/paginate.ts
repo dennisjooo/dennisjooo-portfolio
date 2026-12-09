@@ -93,16 +93,26 @@ export async function queryPage<T extends SortableTable>(
   };
 }
 
-export async function queryAll<T extends SortableTable>(
-  query: SortableQuery<T>,
-): Promise<{ items: T["$inferSelect"][]; pagination: PaginationResult }> {
-  const { dir, column } = resolveSort(query);
-  const order = dir === "asc" ? asc : desc;
-  const from: PgTable = query.table;
+/** Unsorted, rows come in `defaultOrder`: the public order, which dragging rewrites. */
+export async function queryAll<T extends SortableTable>({
+  table,
+  columns,
+  defaultOrder,
+  input,
+}: {
+  table: T;
+  columns: Record<string, AnyColumn>;
+  defaultOrder: readonly SQL[];
+  input?: SortInput;
+}): Promise<{ items: T["$inferSelect"][]; pagination: PaginationResult }> {
+  const key = input?.sortBy;
+  const column = key && Object.hasOwn(columns, key) ? columns[key] : null;
+  const order = input?.sortOrder === "asc" ? asc : desc;
+  const from: PgTable = table;
   const rows = await db
     .select()
     .from(from)
-    .orderBy(order(column), order(query.table.id));
+    .orderBy(...(column ? [order(column), order(table.id)] : defaultOrder));
   return {
     items: rows as T["$inferSelect"][],
     pagination: {

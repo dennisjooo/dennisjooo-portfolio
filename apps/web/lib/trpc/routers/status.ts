@@ -1,11 +1,13 @@
-import { neon } from "@neondatabase/serverless";
+import { sql } from "drizzle-orm";
 import { auth } from "@clerk/nextjs/server";
 import packageJson from "@/package.json";
+import { STATUS_CACHE_TTL_MS } from "@/lib/constants/cache";
+import { db } from "@/lib/db";
 import { pingR2 } from "@/lib/storage/r2";
 import { createTRPCRouter, protectedProcedure } from "../init";
 
 interface ServiceStatus {
-  status: "operational" | "degraded" | "down";
+  status: "operational" | "down";
   latency?: number;
   message?: string;
 }
@@ -19,19 +21,13 @@ interface StatusResponse {
   cached: boolean;
 }
 
-const CACHE_TTL_MS = 5 * 60 * 1000;
 let cachedStatus: StatusResponse | null = null;
 let lastChecked = 0;
 
 async function checkDatabase(): Promise<ServiceStatus> {
   const start = Date.now();
   try {
-    const DATABASE_URL = process.env.DATABASE_URL;
-    if (!DATABASE_URL) {
-      return { status: "down", message: "DATABASE_URL not configured" };
-    }
-    const sql = neon(DATABASE_URL);
-    await sql`SELECT 1`;
+    await db.execute(sql`SELECT 1`);
     return { status: "operational", latency: Date.now() - start };
   } catch (error) {
     console.error("Database check failed:", error);
@@ -92,7 +88,7 @@ export const statusRouter = createTRPCRouter({
     const now = Date.now();
     const cacheAge = now - lastChecked;
 
-    if (cachedStatus && cacheAge < CACHE_TTL_MS) {
+    if (cachedStatus && cacheAge < STATUS_CACHE_TTL_MS) {
       return { ...cachedStatus, cached: true };
     }
 

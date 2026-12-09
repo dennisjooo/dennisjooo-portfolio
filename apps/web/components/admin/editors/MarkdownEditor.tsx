@@ -1,5 +1,6 @@
 import { useRef, useMemo } from "react";
 import { cn } from "@/lib/utils";
+import { calculateReadTime, countWords } from "@/lib/utils/projectFormatting";
 import { MarkdownPreview } from "./MarkdownPreview";
 import { MarkdownToolbar } from "./MarkdownToolbar";
 import { MarkdownEditorModeTabs } from "./MarkdownEditorModeTabs";
@@ -31,10 +32,7 @@ export function MarkdownEditor({
 }: MarkdownEditorProps) {
   const previewRef = useRef<HTMLDivElement>(null);
 
-  const wordCount = useMemo(() => {
-    if (!content.trim()) return 0;
-    return content.trim().split(/\s+/).length;
-  }, [content]);
+  const wordCount = useMemo(() => countWords(content), [content]);
 
   const { handleEditorScroll, handlePreviewScroll } =
     useMarkdownEditorScrollSync(textareaRef, previewRef);
@@ -97,7 +95,7 @@ export function MarkdownEditor({
         <span className="text-border">•</span>
         <span>{content.length.toLocaleString()} chars</span>
         <span className="text-border">•</span>
-        <span>~{Math.max(1, Math.ceil(wordCount / 200))} min read</span>
+        <span>~{calculateReadTime(content)} min read</span>
       </div>
     </div>
   );

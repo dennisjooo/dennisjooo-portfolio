@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { eq, inArray } from "drizzle-orm";
 import { deleteInBackground } from "@/lib/storage/r2";
 import { copyBlogImagesToSlug } from "@/lib/storage/blogImages";
+import { BLOG_FOLDER } from "@/lib/storage/paths";
 import { extractStorageUrls } from "@/lib/storage/urls";
 import { db, blogs } from "@/lib/db";
 import { getBlogs } from "@/lib/data/blogs";
@@ -22,24 +23,6 @@ import { createTRPCRouter, protectedProcedure, publicProcedure } from "../init";
 import { revalidateContent } from "../revalidate";
 import { preparePublishAt, prepareSlug } from "../blogPrepare";
 import { notFound } from "../notFound";
-
-async function deletePreviewBySlug(slug: string) {
-  if (!isPreviewSlug(slug)) {
-    throw new TRPCError({
-      code: "BAD_REQUEST",
-      message: "Invalid preview slug",
-    });
-  }
-
-  // A preview shares its images with the post and the open editor, so only the row goes.
-  const deleted = await db
-    .delete(blogs)
-    .where(eq(blogs.slug, slug))
-    .returning({ id: blogs.id });
-  return {
-    message: deleted.length ? "Preview deleted" : "No preview to delete",
-  };
-}
 
 export const blogsRouter = createTRPCRouter({
   list: publicProcedure
@@ -135,7 +118,7 @@ export const blogsRouter = createTRPCRouter({
       deleteInBackground(
         extractStorageUrls(existing.imageUrl, existing.blogPost).filter(
           (url) =>
-            new URL(url).pathname.startsWith("/blog/") &&
+            new URL(url).pathname.startsWith(`/${BLOG_FOLDER}/`) &&
             url !== blog.imageUrl &&
             !blog.blogPost.includes(url),
         ),
@@ -184,11 +167,11 @@ export const blogsRouter = createTRPCRouter({
 
       const previewData = {
         title: input.title,
-        description: input.description || "",
+        description: input.description,
         imageUrl: input.imageUrl || null,
-        blogPost: input.blogPost || "",
+        blogPost: input.blogPost,
         date: input.date || new Date().toISOString().split("T")[0],
-        type: input.type || ("blog" as const),
+        type: input.type,
         links: input.links || [],
         slug: previewSlug,
         status: "draft" as const,
@@ -211,6 +194,13 @@ export const blogsRouter = createTRPCRouter({
   deletePreview: protectedProcedure
     .input(blogPreviewSlugInput)
     .mutation(async ({ input }) => {
-      return deletePreviewBySlug(input.slug);
+      if (!isPreviewSlug(input.slug)) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Invalid preview slug",
+        });
+      }
+      // A preview shares its images with the post and the open editor, so only the row goes.
+      await db.delete(blogs).where(eq(blogs.slug, input.slug));
     }),
 });

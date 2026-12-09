@@ -132,7 +132,7 @@ export function isActiveAdminPath(pathname: string, href: string): boolean {
 export const adminNavItems = adminNavGroups.flatMap((group) => group.items);
 
 export const adminCreateActions = adminNavItems.flatMap((item) =>
-  item.create ? [{ ...item.create, icon: item.icon }] : [],
+  item.create ? [item.create] : [],
 );
 
 export const adminDashboardCards = adminNavGroups.flatMap((group) =>

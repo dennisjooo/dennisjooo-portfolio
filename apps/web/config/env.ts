@@ -25,6 +25,8 @@ const EnvSchema = z.object({
   R2_ACCESS_KEY_ID: z.string().min(1),
   R2_SECRET_ACCESS_KEY: z.string().min(1),
   R2_BUCKET: z.string().min(1),
+  // lib/storage/urls.ts recognises stored media by the r2.dev host, so a custom
+  // domain has to be added there too.
   R2_PUBLIC_ORIGIN: OriginSchema,
   NEXT_PUBLIC_SITE_URL: z.url().optional().or(z.literal("")),
   NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: z.string().optional(),

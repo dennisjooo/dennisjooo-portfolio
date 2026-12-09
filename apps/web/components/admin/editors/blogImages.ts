@@ -4,7 +4,6 @@ import { splitImageSize } from "@/lib/utils/imageSize";
 import { createUrlSlug, resolveBlogSlug } from "@/lib/utils/urlHelpers";
 
 export interface PendingImage {
-  id: string;
   file: File;
   previewUrl: string;
 }
@@ -23,14 +22,9 @@ export async function processBlogContent(
   const uploadPromises: Promise<void>[] = [];
 
   const blobRegex = /!\[.*?\]\((blob:.*?)\)/g;
-  let match;
-
-  const matches: { fullMatch: string; url: string }[] = [];
-  while ((match = blobRegex.exec(content)) !== null) {
-    matches.push({ fullMatch: match[0], url: match[1] });
-  }
-
-  const uniqueUrls = Array.from(new Set(matches.map((m) => m.url)));
+  const uniqueUrls = new Set(
+    Array.from(content.matchAll(blobRegex), (match) => match[1]),
+  );
 
   for (const url of uniqueUrls) {
     const { src, hash = "" } = splitImageSize(url);

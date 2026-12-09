@@ -4,7 +4,6 @@ import { formatRelativeTime } from "@/lib/utils/relativeTime";
 type TimestampRow = {
   createdAt?: Date | string | null;
   updatedAt?: Date | string | null;
-  date?: string;
 };
 
 export function createTimestampColumn<T extends TimestampRow>(
@@ -17,14 +16,12 @@ export function createTimestampColumn<T extends TimestampRow>(
     sortable: true,
     cell: (row: T) => {
       const value = row[accessorKey];
-      const fallback = accessorKey === "updatedAt" ? row.date : undefined;
-
       return (
         <span
           className="text-xs text-muted-foreground"
-          title={value ? new Date(value).toLocaleString() : fallback}
+          title={value ? new Date(value).toLocaleString() : undefined}
         >
-          {value ? formatRelativeTime(value) : (fallback ?? "")}
+          {value ? formatRelativeTime(value) : null}
         </span>
       );
     },

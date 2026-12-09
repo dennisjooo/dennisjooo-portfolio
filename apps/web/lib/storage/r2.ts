@@ -93,8 +93,8 @@ export async function put(
   return { pathname: key, url: publicObjectUrl(key) };
 }
 
-export async function del(urls: string | string[]): Promise<void> {
-  const keys = (Array.isArray(urls) ? urls : [urls])
+async function del(urls: string[]): Promise<void> {
+  const keys = urls
     .filter(isOwnUrl)
     .map((url) => objectKeyFromUrl(url))
     .filter((key): key is string => Boolean(key));
@@ -119,31 +119,29 @@ export async function del(urls: string | string[]): Promise<void> {
   }
 }
 
-export async function list(options: { prefix: string }): Promise<{
-  blobs: StoredObject[];
-}> {
+export async function list(prefix: string): Promise<string[]> {
   const { bucket } = r2Config();
-  const blobs: StoredObject[] = [];
+  const urls: string[] = [];
   let continuationToken: string | undefined;
 
   do {
     const page = await r2Client().send(
       new ListObjectsV2Command({
         Bucket: bucket,
-        Prefix: options.prefix,
+        Prefix: prefix,
         ContinuationToken: continuationToken,
       }),
     );
     for (const item of page.Contents ?? []) {
       if (!item.Key || item.Key.endsWith("/")) continue;
-      blobs.push({ pathname: item.Key, url: publicObjectUrl(item.Key) });
+      urls.push(publicObjectUrl(item.Key));
     }
     continuationToken = page.IsTruncated
       ? page.NextContinuationToken
       : undefined;
   } while (continuationToken);
 
-  return { blobs };
+  return urls;
 }
 
 export async function copy(

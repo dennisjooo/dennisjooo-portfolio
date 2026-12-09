@@ -10,7 +10,7 @@ export const blogLinkSchema = z.object({
   url: z.string(),
 });
 
-export const publishAtSchema = z.union([z.string(), z.date(), z.null()]);
+export const publishAtSchema = z.date().nullable();
 
 export const publicBlogListInput = cursorListInput.extend({
   type: z.enum(["project", "blog", "all"]).optional(),
@@ -41,11 +41,11 @@ export const blogUpdateInput = blogCreateInput.partial().extend({
 
 export const blogPreviewInput = z.object({
   title: z.string().min(1),
-  description: z.string().optional(),
+  description: z.string(),
   imageUrl: z.string().nullable().optional(),
-  blogPost: z.string().optional(),
+  blogPost: z.string(),
   date: z.string().optional(),
-  type: blogTypeSchema.optional(),
+  type: blogTypeSchema,
   links: z.array(blogLinkSchema).nullable().optional(),
   slug: z.string().optional(),
 });

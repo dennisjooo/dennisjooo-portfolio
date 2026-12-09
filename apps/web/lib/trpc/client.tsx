@@ -6,7 +6,6 @@ import { createTRPCContext } from "@trpc/tanstack-react-query";
 import { useState, type ReactNode } from "react";
 import superjson from "superjson";
 import type { AppRouter } from "./router";
-import { getTRPCUrl } from "./getUrl";
 
 export const { TRPCProvider, useTRPC, useTRPCClient } =
   createTRPCContext<AppRouter>();
@@ -37,7 +36,7 @@ function makeTRPCClient() {
   return createTRPCClient<AppRouter>({
     links: [
       httpBatchLink({
-        url: getTRPCUrl(),
+        url: "/api/trpc",
         transformer: superjson,
       }),
     ],

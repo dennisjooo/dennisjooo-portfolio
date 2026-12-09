@@ -8,6 +8,7 @@ import type { Blog } from "@/lib/db/schema";
 import {
   formatProjectDate,
   calculateReadTime,
+  countWords,
 } from "@/lib/utils/projectFormatting";
 import { m } from "@/components/motion";
 import { PhotoPreviewProvider } from "@/components/shared/photo/PhotoPreviewProvider";
@@ -24,7 +25,7 @@ export default function ArticlePageClient({
   headings,
   children,
 }: ArticlePageClientProps) {
-  const wordCount = project.blogPost.split(/\s+/).length;
+  const wordCount = countWords(project.blogPost);
   const readTime = calculateReadTime(project.blogPost);
 
   return (

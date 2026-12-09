@@ -105,7 +105,6 @@ function useUnsavedChangesNavigationGuard(
       const target = event.target as HTMLElement | null;
       const anchor = target?.closest("a");
       if (!anchor) return;
-      if (anchor.hasAttribute("data-bypass-unsaved")) return;
       if (anchor.getAttribute("target") === "_blank") return;
       if (anchor.hasAttribute("download")) return;
 

@@ -15,11 +15,6 @@ import { createTRPCRouter, protectedProcedure, publicProcedure } from "../init";
 import { revalidateContent } from "../revalidate";
 import { notFound } from "../notFound";
 
-async function legacyFolderUrls(id: string) {
-  const { blobs } = await list({ prefix: `${CERTIFICATIONS_FOLDER}/${id}/` });
-  return blobs.map((blob) => blob.url);
-}
-
 const SORT_COLUMNS = {
   title: certifications.title,
   issuer: certifications.issuer,
@@ -94,10 +89,12 @@ export const certificationsRouter = createTRPCRouter({
       .limit(1);
     await db.delete(certifications).where(eq(certifications.id, input.id));
     // Listing is part of the cleanup, so it must not fail the delete either.
-    const urls = await legacyFolderUrls(input.id).catch((err): string[] => {
-      console.error("Failed to list certification objects:", err);
-      return [];
-    });
+    const urls = await list(`${CERTIFICATIONS_FOLDER}/${input.id}/`).catch(
+      (err): string[] => {
+        console.error("Failed to list certification objects:", err);
+        return [];
+      },
+    );
     if (!otherUsage && isPublicObjectUrl(item.link)) urls.push(item.link);
     deleteInBackground(urls);
     revalidateContent();

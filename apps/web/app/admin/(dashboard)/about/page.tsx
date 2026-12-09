@@ -26,10 +26,9 @@ import {
 } from "@/lib/content/aboutContent";
 
 export default function AboutAdminPage() {
-  const { config, loading, updateConfig } = useSiteConfig();
+  const { config, loading, updateConfig, saving } = useSiteConfig();
   const [sections, setSections] = useState<ContentSection[]>([]);
   const [initialized, setInitialized] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
   const { reset } = useFormDirty(sections, initialized);
@@ -46,19 +45,18 @@ export default function AboutAdminPage() {
     }
   }, [loading, config, initialized]);
 
-  const handleSave = async () => {
-    setSaving(true);
-    try {
-      await updateConfig({ aboutSections: sections });
-      reset(sections);
-      setSaved(true);
-      siteToast.success("Changes saved successfully");
-      setTimeout(() => setSaved(false), 2000);
-    } catch {
-      // updateConfig has already reported it.
-    } finally {
-      setSaving(false);
-    }
+  const handleSave = () => {
+    updateConfig(
+      { aboutSections: sections },
+      {
+        onSuccess: () => {
+          reset(sections);
+          setSaved(true);
+          siteToast.success("Changes saved successfully");
+          setTimeout(() => setSaved(false), 2000);
+        },
+      },
+    );
   };
 
   const addSection = () => {
